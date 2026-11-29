@@ -165,7 +165,7 @@ function AreaAlertDetails() {
                 title={t("areaAlert.solvedTitle")}
                 body={t("areaAlert.solvedBody")}
                 actionLabel={t("messages.open")}
-                onAction={() => router.push("/messages")}
+                onAction={() => router.navigate("/inbox")}
                 style={styles.noticeFirst}
               />
             ) : (

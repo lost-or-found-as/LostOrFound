@@ -28,7 +28,8 @@ ok(/AuthRetryableFetchError: "errors\.networkBody"/.test(err) && /load failed/.t
 
 // Home.
 const home = read("app/(tabs)/index.tsx");
-ok(/logo: \{ width: 60, height: 60/.test(home) && /brand: \{[^}]*fontSize: 28/.test(home), "bigger logo and name");
+// T1.9BZ made them bigger still (72 and 32).
+ok(/logo: \{ width: 72, height: 72/.test(home) && /brand: \{[^}]*fontSize: 32/.test(home), "bigger logo and name");
 ok(!/howCard/.test(home) && !/home\.nearbyBody/.test(home) && !/home\.messagesBody/.test(home), "steps card, nearby and messages rows removed");
 ok(/!hasAccount && \(\s*<Pressable[\s\S]*home\.signedOut\.title/.test(home), "sign-in card when signed out");
 ok(/<InfoButton title=\{t\("profile\.how"\)\}>/.test(home), "steps behind the info button");

@@ -15,6 +15,9 @@ export const theme = {
     divider: "#F1F5F9",
     dangerStrong: "#B91C1C",
     unread: "#1D4ED8",
+    // T1.9BZ: the blue of the logo, for the active tab.
+    brand: "#3150CD",
+    brandSoft: "#E8ECFB",
   },
   // Tinted surfaces: text colour, background and border for each meaning.
   tone: {

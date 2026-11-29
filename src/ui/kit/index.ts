@@ -5,6 +5,7 @@ export { Button, type ButtonVariant } from "./Button";
 export { ConfirmSheet } from "./ConfirmSheet";
 export { EmptyState } from "./EmptyState";
 export { IconButton } from "./IconButton";
+export { InTab, useInTab } from "./InTab";
 export { InfoButton, InfoSheet } from "./InfoButton";
 export { ScoreBadge, ScoreLevelsExplained, scoreLevel, SCORE_LABEL_KEYS, type ScoreLevel } from "./ScoreBadge";
 export { ScreenHeader } from "./ScreenHeader";

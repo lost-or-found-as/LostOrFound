@@ -135,7 +135,7 @@ export default function DashboardScreen() {
   // One case: its matches and chats. Several (or unknown): My cases, where each case shows them.
   const openReportMatches = (reportId?: string | null) => {
     if (reportId) router.push({ pathname: "/match", params: { reportId } });
-    else router.push("/my-reports");
+    else router.navigate("/cases");
   };
 
   const openSummaryTarget = () => {
@@ -143,7 +143,7 @@ export default function DashboardScreen() {
       router.push({ pathname: "/match", params: { reportId: summary.focusReportId } });
       return;
     }
-    router.push("/my-reports");
+    router.navigate("/cases");
   };
 
   const showSummary =
@@ -287,7 +287,7 @@ export default function DashboardScreen() {
             <Text style={styles.summaryLabel}>{t("home.summary.title")}</Text>
             <View style={styles.summaryRow}>
               {/* T1.9BH: each count opens what it counts. */}
-              <SummaryCount value={summary.activeCases} label={t("home.summary.active", { count: summary.activeCases })} onPress={() => router.push("/my-reports")} />
+              <SummaryCount value={summary.activeCases} label={t("home.summary.active", { count: summary.activeCases })} onPress={() => router.navigate("/cases")} />
               <SummaryCount
                 value={summary.openMatches}
                 label={t("home.summary.matchesTips", { count: summary.openMatches })}
@@ -297,7 +297,7 @@ export default function DashboardScreen() {
                     : openReportMatches(summary.matchesReportId)
                 }
               />
-              <SummaryCount value={summary.unreadChats} label={t("home.summary.messages", { count: summary.unreadChats })} onPress={() => router.push("/messages")} />
+              <SummaryCount value={summary.unreadChats} label={t("home.summary.messages", { count: summary.unreadChats })} onPress={() => router.navigate("/inbox")} />
             </View>
             <Pressable
               accessibilityRole="button"
@@ -389,9 +389,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.bg },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 110, gap: 12 },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
-  logo: { width: 60, height: 60, borderRadius: 16 },
+  logo: { width: 72, height: 72, borderRadius: 18 },
   headerText: { flex: 1, minWidth: 0 },
-  brand: { color: theme.colors.text, fontWeight: "900", fontSize: 28 },
+  brand: { color: theme.colors.text, fontWeight: "900", fontSize: 32 },
   greeting: { color: theme.colors.textSecondary, fontWeight: "600", fontSize: 14 },
   howList: { gap: 14 },
   howStep: { flexDirection: "row", gap: 12, alignItems: "flex-start" },

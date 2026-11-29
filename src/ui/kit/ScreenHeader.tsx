@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "../../i18n/I18nProvider";
 import { theme } from "../theme";
 import { IconButton } from "./IconButton";
+import { useInTab } from "./InTab";
 
 type Props = {
   title: string;
@@ -20,10 +21,12 @@ type Props = {
 
 export function ScreenHeader({ title, subtitle, onBack, right, raised, children }: Props) {
   const { t } = useI18n();
+  // T1.9BZ: no back button on a tab; the tab bar is the way around.
+  const back = useInTab() ? undefined : onBack;
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, raised && styles.raised]}>
       <View style={styles.row}>
-        {onBack ? <IconButton icon="arrow-back" label={t("common.back")} onPress={onBack} /> : null}
+        {back ? <IconButton icon="arrow-back" label={t("common.back")} onPress={back} /> : null}
         <View style={styles.text}>
           <Text style={[styles.title, raised && styles.titleRaised]} numberOfLines={1} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
             {title}

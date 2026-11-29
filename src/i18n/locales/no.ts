@@ -1,7 +1,7 @@
 import type { TranslationDictionary } from "./en";
 
 export const no: TranslationDictionary = {
-  "tabs.home": "Hjem",
+  "tabs.home": "Forside",
   "tabs.cases": "Mine saker",
   "tabs.report": "Registrer",
   "tabs.matches": "Treff",
@@ -2318,4 +2318,6 @@ export const no: TranslationDictionary = {
   "home.signedOut.body": "Logg inn for å følge sakene dine",
   "profile.signedOut.title": "Ikke innlogget",
   "profile.signedOut.body": "Trykk for å logge inn",
+  // T1.9BZ: Mine saker without register buttons; registering starts on Forside.
+  "cases.empty.activeBodyHome": "Registrer det du har mistet eller funnet fra Forsiden, så leter vi etter treff for deg.",
 };

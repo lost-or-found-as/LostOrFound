@@ -26,10 +26,11 @@ ok(/areasMapRegion \? <SearchAreaShapes areas=\{areas\} \/>/.test(det), "case sc
 ok(/caseDetail\.areasCount/.test(det), "count instead of radius");
 
 const home = read("app/(tabs)/index.tsx");
-ok(/onPress=\{\(\) => router\.push\("\/my-reports"\)\} \/>/.test(home), "active opens My cases");
+// T1.9BZ: the counts open the tabs (Mine saker, Meldinger).
+ok(/onPress=\{\(\) => router\.navigate\("\/cases"\)\} \/>/.test(home), "active opens My cases");
 ok(/openReportMatches\(summary\.matchesReportId\)/.test(home), "matches open the case");
 // T1.9BJ: «new message» opens Meldinger.
-ok(/onPress=\{\(\) => router\.push\("\/messages"\)\} \/>/.test(home), "messages open Meldinger");
+ok(/onPress=\{\(\) => router\.navigate\("\/inbox"\)\} \/>/.test(home), "messages open Meldinger");
 ok(/accessibilityRole="button"\s*accessibilityLabel=\{`\$\{value\} \$\{label\}`\}/.test(home), "counts are buttons");
 const sum = read("src/lib/homeSummary.ts");
 ok(/unreadReportId,\s*matchesReportId: onlyReportWithMatches,/.test(sum), "summary names the cases");

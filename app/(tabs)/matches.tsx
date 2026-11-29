@@ -19,10 +19,10 @@ export default function MatchesTab() {
         </View>
         <Text style={styles.title}>{t("matchesHub.title")}</Text>
         <Text style={styles.body}>{t("matchesHub.body")}</Text>
-        <Pressable style={styles.primary} onPress={() => router.push("/my-reports")}>
+        <Pressable style={styles.primary} onPress={() => router.navigate("/cases")}>
           <Text style={styles.primaryText}>{t("matchesHub.cta")}</Text>
         </Pressable>
-        <Pressable style={styles.secondary} onPress={() => router.push("/notifications")}>
+        <Pressable style={styles.secondary} onPress={() => router.navigate("/alerts")}>
           <Text style={styles.secondaryText}>{t("matchesHub.notifications")}</Text>
         </Pressable>
       </View>

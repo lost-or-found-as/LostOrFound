@@ -54,10 +54,8 @@ import { LongTermSheet } from "../src/ui/LongTermSheet";
 import { useReactivationPrice } from "../src/lib/useReactivationPrice";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { InlineNotice } from "../src/ui/InlineNotice";
-import { registerRoute, useNewRegistration } from "../src/lib/newRegistration";
 import {
   BottomSheet,
-  Button,
   ConfirmSheet,
   EmptyState,
   IconButton,
@@ -204,7 +202,6 @@ function MyReportsScreen() {
   const router = useRouter();
   // T1.9M: extension price from the catalog (the price the server charges); 0 = free in the pilot.
   const reactivationPrice = useReactivationPrice();
-  const [newRegistration] = useNewRegistration();
   const params = useLocalSearchParams<{
     section?: string;
     reportId?: string;
@@ -818,18 +815,7 @@ function MyReportsScreen() {
       <EmptyState
         icon="folder-open-outline"
         title={t("cases.empty.activeTitle")}
-        body={t("cases.empty.activeBody")}
-        action={
-          <View style={styles.emptyActions}>
-            <Button label={t("dashboard.lostCta")} onPress={() => router.push(registerRoute(newRegistration, "LOST"))} style={styles.flex} />
-            <Button
-              label={t("dashboard.foundCta")}
-              variant="neutral"
-              onPress={() => router.push(registerRoute(newRegistration, "FOUND"))}
-              style={styles.flex}
-            />
-          </View>
-        }
+        body={t("cases.empty.activeBodyHome")}
       />
     ) : (
       <EmptyState icon="time-outline" title={t("cases.empty.historyTitle")} body={t("cases.empty.historyBody")} />
@@ -960,7 +946,6 @@ function MyReportsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.bg },
-  flex: { flex: 1 },
   pressed: { opacity: 0.85 },
   segments: {
     flexDirection: "row",
@@ -1029,7 +1014,6 @@ const styles = StyleSheet.create({
   actionPrimaryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 14 },
   actionOutline: { borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: theme.colors.card },
   actionOutlineText: { color: theme.colors.text, fontWeight: "800", fontSize: 14 },
-  emptyActions: { flexDirection: "row", gap: 10, alignSelf: "stretch", marginTop: 8 },
   footnote: { textAlign: "center", fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary, marginTop: 4 },
   infoBlock: { gap: 4 },
   infoHeading: { fontSize: 15, fontWeight: "900", color: theme.colors.text },

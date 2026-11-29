@@ -9,6 +9,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../i18n/I18nProvider";
 import { isAnonymousUser } from "../lib/authGate";
 import { theme } from "./theme";
+import { useInTab } from "./kit/InTab";
 
 export const GUEST_NOT_ALLOWED = "GUEST_NOT_ALLOWED";
 
@@ -23,8 +24,11 @@ export function isGuestNotAllowed(error: unknown): boolean {
   return e === GUEST_NOT_ALLOWED || e?.code === GUEST_NOT_ALLOWED || e?.error === GUEST_NOT_ALLOWED || e?.message === GUEST_NOT_ALLOWED;
 }
 
-export function AccountRequiredView({ showBack = true }: { showBack?: boolean }) {
+export function AccountRequiredView({ showBack: showBackProp = true }: { showBack?: boolean }) {
   const router = useRouter();
+  // T1.9BZ: on a tab the tab bar is the way back.
+  const inTab = useInTab();
+  const showBack = showBackProp && !inTab;
   const { t } = useI18n();
 
   const openLogin = (mode: "signup" | "login") =>

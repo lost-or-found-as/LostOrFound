@@ -2322,6 +2322,8 @@ export const en = {
   "home.signedOut.body": "Sign in to follow your cases",
   "profile.signedOut.title": "Not signed in",
   "profile.signedOut.body": "Tap to sign in",
+  // T1.9BZ: Mine saker without register buttons; registering starts on Forside.
+  "cases.empty.activeBodyHome": "Register what you lost or found from Home, and we'll look for matches for you.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
