@@ -13,6 +13,9 @@ const EXACT: Record<string, TranslationKey> = {
   // Session and access
   UNAUTHORIZED: "errors.authBody",
   LOGIN_REQUIRED: "errors.authBody",
+  // T1.9BZ: no session (signed out) reads as "log in", not as missing information.
+  AUTH_REQUIRED: "errors.authBody",
+  NO_SESSION: "errors.authBody",
   MISSING_BEARER_TOKEN: "errors.authBody",
   INVALID_TOKEN: "errors.authBody",
   GUEST_NOT_ALLOWED: "errors.guestNotAllowed",

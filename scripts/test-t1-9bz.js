@@ -45,4 +45,14 @@ ok(/"tabs\.home": "Forside"/.test(read("src/i18n/locales/no.ts")), "Forside in N
 const home = read("app/(tabs)/index.tsx");
 ok(/logo: \{ width: 72, height: 72/.test(home) && /fontSize: 32 \}/.test(home), "logo 72, name 32");
 
+// Signed out on a tab: the sign-in page, not a failed request.
+const gate = read("src/ui/AccountRequired.tsx");
+ok(/if \(isGuest \|\| !user\) return <AccountRequiredView \/>;/.test(gate) && /if \(!initialized\) return null;/.test(gate), "signed out sees the sign-in page");
+ok(/AUTH_REQUIRED: "errors\.authBody"/.test(read("src/lib/userError.ts")), "AUTH_REQUIRED reads as log in");
+
+// Invitations sent from Supabase end in "choose a password" in the app.
+for (const lang of ["no", "en"]) ok(/type=invite/.test(read(`server/legal/confirmed.${lang}.html`)), `invite handed to the app (${lang})`);
+const cb = read("app/(auth)/auth-callback.tsx");
+ok(/url\.slice\(idx \+ 1\)\.split\("#"\)\[0\]/.test(cb) && /hash\.type === "invite"/.test(cb), "app opens choose-password after an invite");
+
 console.log(`OK: T1.9BZ ${n} checks`);

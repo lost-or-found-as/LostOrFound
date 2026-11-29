@@ -47,7 +47,7 @@ for (const lang of ["no", "en"]) {
 // Reset link sent from Supabase opens the app's "choose a new password".
 for (const lang of ["no", "en"]) {
   const page = read(`server/legal/confirmed.${lang}.html`);
-  ok(/type=recovery/.test(page) && /lostorfound:\/\/auth-callback\?next=new-password#/.test(page), `recovery handed to the app (${lang})`);
+  ok(/type=recovery/.test(page) && /lostorfound:\/\/auth-callback\?next=new-password&from=web#/.test(page), `recovery handed to the app (${lang})`);
   ok(/history\.replaceState/.test(page), `tokens removed from the address bar (${lang})`);
 }
 

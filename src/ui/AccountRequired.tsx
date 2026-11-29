@@ -86,8 +86,12 @@ export function AccountRequiredView({ showBack: showBackProp = true }: { showBac
 // Wrap a screen that needs a registered account: guests see AccountRequiredView instead.
 export function requireAccount<P extends object>(Screen: React.ComponentType<P>) {
   function AccountGatedScreen(props: P) {
-    const isGuest = useIsGuest();
-    if (isGuest) return <AccountRequiredView />;
+    const { user, initialized } = useAuth();
+    const isGuest = isAnonymousUser(user as any);
+    // T1.9BZ: these screens are now tabs, so they are also opened when nobody is signed in.
+    // Signed out gets the same sign-in page as a guest instead of a failed request.
+    if (!initialized) return null;
+    if (isGuest || !user) return <AccountRequiredView />;
     return <Screen {...props} />;
   }
   AccountGatedScreen.displayName = `requireAccount(${Screen.displayName || Screen.name || "Screen"})`;

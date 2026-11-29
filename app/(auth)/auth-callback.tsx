@@ -22,9 +22,10 @@ function getHashParams(url: string) {
 }
 
 function getQueryParam(url: string, key: string) {
+  // T1.9BZ: the query ends where the hash starts (lostorfound://auth-callback?next=…#access_token=…).
   const idx = url.indexOf("?");
   if (idx === -1) return null;
-  const qs = url.slice(idx + 1);
+  const qs = url.slice(idx + 1).split("#")[0];
   const p = new URLSearchParams(qs);
   return p.get(key);
 }
@@ -80,7 +81,9 @@ export default function AuthCallbackScreen() {
 
         // T1.9S: a password-reset link continues to "Velg nytt passord".
         const next = getQueryParam(url, "next");
-        const recovery = next === "new-password" || hash.type === "recovery";
+        // T1.9BZ: an invitation sent from Supabase also ends in "choose a password" (the invited
+        // user has none yet).
+        const recovery = next === "new-password" || hash.type === "recovery" || hash.type === "invite";
         setTimeout(() => {
           router.replace(recovery ? ("/(auth)/new-password" as any) : "/(tabs)");
         }, 250);
