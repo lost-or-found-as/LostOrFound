@@ -6,7 +6,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type Vi
 import { theme } from "../theme";
 import { haptic } from "../../lib/haptics";
 
-export type ButtonVariant = "primary" | "secondary" | "neutral" | "danger";
+// T1.9CA: brand = the blue of the logo, for the main action on a screen (save on the map).
+export type ButtonVariant = "primary" | "secondary" | "neutral" | "danger" | "brand";
 
 type Props = {
   label: string;
@@ -23,6 +24,7 @@ const LOOK: Record<ButtonVariant, { bg: string; fg: string; border: string }> = 
   secondary: { bg: theme.colors.card, fg: theme.colors.primary, border: theme.colors.primary },
   neutral: { bg: theme.colors.card, fg: theme.colors.text, border: theme.colors.border },
   danger: { bg: theme.colors.dangerStrong, fg: "#FFFFFF", border: theme.colors.dangerStrong },
+  brand: { bg: theme.colors.brand, fg: "#FFFFFF", border: theme.colors.brand },
 };
 
 export function Button({ label, onPress, variant = "primary", busy, disabled, style, accessibilityHint }: Props) {
@@ -36,7 +38,7 @@ export function Button({ label, onPress, variant = "primary", busy, disabled, st
       disabled={off}
       onPress={() => {
         // T1.9BQ: a light tap on the main buttons only (sparingly).
-        if (variant === "primary" || variant === "danger") haptic.press();
+        if (variant === "primary" || variant === "danger" || variant === "brand") haptic.press();
         onPress();
       }}
       style={({ pressed }) => [

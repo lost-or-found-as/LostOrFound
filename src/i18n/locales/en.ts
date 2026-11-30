@@ -358,7 +358,7 @@ export const en = {
   "report.map.area": "Area",
   "report.map.selected.area": "Selected area",
   "report.map.adjust.delete.or.continue.with.another":
-    "Adjust, delete, or continue with another area.",
+    "Adjust the radius, or add another area.",
   "report.map.delete": "Delete",
   "report.map.place.2": "Place",
   "report.map.route.2": "Route",
@@ -374,7 +374,7 @@ export const en = {
   "report.map.p0.m.on.each.side.of": "{{p0}} m on each side of the new route.",
   "report.map.radius.for.the.new.place.p0":
     "Radius for the new place: {{p0}} m.",
-  "report.map.save.drawn.area": "Save drawn area",
+  "report.map.save.drawn.area": "Add drawn area",
   "report.map.save.and.add.another.area": "Save and add another area",
   "report.map.my.location.2": "My location",
   "report.map.done.with.areas": "Done with areas",
@@ -2324,6 +2324,8 @@ export const en = {
   "profile.signedOut.body": "Tap to sign in",
   // T1.9BZ: Mine saker without register buttons; registering starts on Forside.
   "cases.empty.activeBodyHome": "Register what you lost or found from Home, and we'll look for matches for you.",
+  // T1.9CA: the map saves the areas to the report and goes back.
+  "report.map.saveAndBack": "Save and go back",
 } as const;
 
 export type TranslationKey = keyof typeof en;

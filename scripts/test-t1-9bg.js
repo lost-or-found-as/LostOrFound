@@ -61,7 +61,7 @@ const store = read("src/lib/alertPlacesStore.ts");
 ok(/export function startPlaces/.test(store) && /export function alertPlacesPayload/.test(store), "store helpers");
 const map = read("app/(report)/map.tsx");
 ok(/const isAlert = params\.purpose === "alert";/.test(map), "map picker has an alert purpose");
-ok(/if \(isAlert\) \{\s*setAlertPlaces\(areas\);\s*router\.back\(\);\s*return;\s*\}/.test(map), "alert places never touch the draft");
+ok(/if \(isAlert\) \{\s*setAlertPlaces\(list\);\s*router\.back\(\);\s*return;\s*\}/.test(map), "alert places never touch the draft");
 const geo = read("app/geo-alert-create.tsx");
 ok(/places: alertPlacesPayload\(places\),\s*durationHours/.test(geo), "preview sends places");
 ok(/geoAlert: \{\s*places: alertPlacesPayload\(places\)/.test(geo), "order sends places");

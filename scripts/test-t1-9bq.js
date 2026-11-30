@@ -16,7 +16,8 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 // Haptics.
 const h = read("src/lib/haptics.ts");
 ok(/selectionAsync/.test(h) && /ImpactFeedbackStyle\.Light/.test(h) && /NotificationFeedbackType\.Success/.test(h) && /NotificationFeedbackType\.Warning/.test(h), "four kinds");
-ok(/variant === "primary" \|\| variant === "danger"\) haptic\.press\(\)/.test(read("src/ui/kit/Button.tsx")), "only main buttons tap");
+// T1.9CA: the brand button is a main button too.
+ok(/variant === "primary" \|\| variant === "danger" \|\| variant === "brand"\) haptic\.press\(\)/.test(read("src/ui/kit/Button.tsx")), "only main buttons tap");
 ok(/screenListeners=\{\{ tabPress: \(\) => haptic\.tap\(\) \}\}/.test(read("app/(tabs)/_layout.tsx")), "tabs tick");
 ok(/haptic\.success\(\);\n\s*router\.replace\(\{ pathname: "\/report-details\/\[id\]", params: \{ id: reportId, created: "1" \} \}\)/.test(read("app/(report)/register.tsx")), "case sent");
 ok(/if \(accept\) haptic\.success\(\)/.test(read("app/chat/[matchId].tsx")) && /if \(accept\) haptic\.success\(\)/.test(read("src/lib/observationResolution.ts")), "case solved");

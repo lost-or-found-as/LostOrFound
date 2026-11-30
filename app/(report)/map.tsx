@@ -22,10 +22,11 @@ import { theme } from "../../src/ui/theme";
 import { getAlertPlaces, setAlertPlaces } from "../../src/lib/alertPlacesStore";
 
 const MAX_SEARCH_AREAS = 3;
-const RADIUS_OPTIONS = [100, 250, 500, 1000, 2000, 5000];
+// T1.9CA: 100 m was too narrow; a saved 100 m area from before stays as it is.
+const RADIUS_OPTIONS = [250, 500, 1000, 2000, 5000];
 // T1.9BG: an area alert reaches further than a search area; a route is at most 2 km each side.
 const ALERT_CIRCLE_OPTIONS = [250, 500, 1000, 1500, 3000, 5000];
-const ALERT_ROUTE_OPTIONS = [100, 250, 500, 1000, 2000];
+const ALERT_ROUTE_OPTIONS = [250, 500, 1000, 2000];
 type Mode = "CIRCLE" | "ROUTE" | "POLYGON";
 type Point = { latitude: number; longitude: number };
 type Notice = { tone: "warning" | "info" | "error"; title: string; body?: string };
@@ -210,11 +211,11 @@ export default function MapPickerScreen() {
     setAreas((current) => current.slice(0, -1));
   };
 
-  const deleteSelected = () => {
-    if (!selectedAreaId) return;
+  // T1.9CA: each area has its own bin, so any of them can go, not only the selected one.
+  const deleteArea = (id: string) => {
     clearNotice();
-    setAreas((current) => current.filter((area) => area.id !== selectedAreaId));
-    setSelectedAreaId(null);
+    setAreas((current) => current.filter((area) => area.id !== id));
+    if (selectedAreaId === id) setSelectedAreaId(null);
   };
 
   const changeSelectedRadius = (nextRadius: number) => {
@@ -303,10 +304,12 @@ export default function MapPickerScreen() {
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const point = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
       setShowUser(true);
-      // Found: the pin goes where you are. Lost: only the map moves to you (with the blue dot), so
-      // the place, route and area tabs stay open and you tap where it may have been lost.
-      if (isFound) placePoint(point);
-      else fitCircle(point, selectedArea?.kind === "CIRCLE" ? Number(selectedArea.radiusMeters || radius) : radius);
+      // Found: the pin goes where you are. Lost (T1.9CA): with the place tab open, a place is put
+      // where you are (Save then works at once); with the route or area tab open only the map
+      // moves to you (with the blue dot) and you tap the points yourself.
+      const placeOpen = selectedArea ? selectedArea.kind === "CIRCLE" : mode === "CIRCLE";
+      if (isFound || placeOpen) placePoint(point);
+      else fitCircle(point, radius);
     } catch {
       setNotice({ tone: "warning", title: t("report.map.location.failedTitle"), body: t("report.map.location.failedBody") });
     } finally {
@@ -321,26 +324,32 @@ export default function MapPickerScreen() {
   };
 
   const confirmLost = () => {
+    // T1.9CA: a route or area that is drawn but not yet added is added on save, when it is whole.
+    let list = areas;
     if (workingPoints.length) {
-      setNotice({
-        tone: "warning",
-        title: t("report.map.finish.the.area"),
-        body: t("report.map.add.or.discard.the.points.currently"),
-      });
-      return;
+      const minimum = mode === "ROUTE" ? 2 : 3;
+      if (workingPoints.length < minimum || atLimit) {
+        setNotice({
+          tone: "warning",
+          title: t("report.map.finish.the.area"),
+          body: t("report.map.add.or.discard.the.points.currently"),
+        });
+        return;
+      }
+      list = [...areas, { id: uid(), kind: mode, radiusMeters: mode === "ROUTE" ? radius : undefined, points: workingPoints }];
     }
-    if (!areas.length) {
+    if (!list.length) {
       setNotice({ tone: "warning", title: t("report.map.no.search.area"), body: t("report.map.add.at.least.one.area") });
       return;
     }
     if (isAlert) {
-      setAlertPlaces(areas);
+      setAlertPlaces(list);
       router.back();
       return;
     }
-    const primary = areas[0].points[0];
-    setField("searchAreas" as any, areas);
-    setLocation({ latitude: primary.latitude, longitude: primary.longitude, radiusMeters: areas[0].radiusMeters ?? radius, confirmed: true });
+    const primary = list[0].points[0];
+    setField("searchAreas" as any, list);
+    setLocation({ latitude: primary.latitude, longitude: primary.longitude, radiusMeters: list[0].radiusMeters ?? radius, confirmed: true });
     router.back();
   };
 
@@ -507,6 +516,15 @@ export default function MapPickerScreen() {
                     <Text style={[styles.areaTitle, selected && styles.areaTitleSelected]}>{kindLabel}</Text>
                     <Text style={styles.areaDetail}>{detail}</Text>
                   </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("report.map.delete")}: ${kindLabel} ${index + 1}`}
+                    onPress={() => deleteArea(area.id)}
+                    hitSlop={8}
+                    style={({ pressed }) => [styles.areaTrash, pressed && styles.disabled]}
+                  >
+                    <Ionicons name="trash-outline" size={18} color={theme.colors.textSecondary} />
+                  </Pressable>
                 </Pressable>
               );
             })}
@@ -514,15 +532,7 @@ export default function MapPickerScreen() {
         )}
 
         {selectedArea ? (
-          <View style={styles.selectedBar}>
-            <View style={styles.flex}>
-              <Text style={styles.selectedTitle}>{t("report.map.selected.area")}</Text>
-              <Text style={styles.selectedText}>{t("report.map.adjust.delete.or.continue.with.another")}</Text>
-            </View>
-            <Pressable accessibilityRole="button" onPress={deleteSelected} style={styles.deleteButton}>
-              <Text style={styles.deleteText}>{t("report.map.delete")}</Text>
-            </Pressable>
-          </View>
+          <Text style={styles.help}>{t("report.map.adjust.delete.or.continue.with.another")}</Text>
         ) : (
           <>
             <View style={styles.modes} accessibilityRole="tablist">
@@ -588,8 +598,9 @@ export default function MapPickerScreen() {
         </>)}
 
         <View style={styles.actions}>
+          {/* T1.9CA: saving is the main action: logo blue and wider. */}
           <Button label={t("report.map.my.location.2")} variant="secondary" busy={locating} onPress={() => void centerOnUser()} style={styles.flex} />
-          <Button label={t("report.map.done")} onPress={confirm} style={styles.flex} />
+          <Button label={t("report.map.saveAndBack")} variant="brand" onPress={confirm} style={styles.saveButton} />
         </View>
       </View>
     </View>
@@ -718,28 +729,9 @@ const styles = StyleSheet.create({
   radiusTextActive: { color: "#FFFFFF" },
   radiusHelp: { fontSize: 13, lineHeight: 18, fontWeight: "600", color: theme.colors.textSecondary },
 
-  selectedBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: theme.tone.warning.bg,
-    borderWidth: 1,
-    borderColor: theme.tone.warning.border,
-  },
-  selectedTitle: { fontWeight: "900", color: theme.tone.warning.fg },
-  selectedText: { fontWeight: "600", fontSize: 13, color: theme.tone.warning.icon, marginTop: 2 },
-  deleteButton: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: theme.colors.dangerStrong,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  deleteText: { color: "#FFFFFF", fontWeight: "900" },
 
   actions: { flexDirection: "row", gap: 10 },
+  saveButton: { flex: 1.4 },
+  areaTrash: { marginLeft: 4, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.4 },
 });

@@ -363,7 +363,7 @@ export const no: TranslationDictionary = {
   "report.map.area": "Område",
   "report.map.selected.area": "Valgt område",
   "report.map.adjust.delete.or.continue.with.another":
-    "Juster, slett eller fortsett med et nytt område.",
+    "Juster radius, eller legg til et nytt område.",
   "report.map.delete": "Slett",
   "report.map.place.2": "Sted",
   "report.map.route.2": "Rute",
@@ -378,7 +378,7 @@ export const no: TranslationDictionary = {
   "report.map.radius.p0.m": "Radius: {{p0}} m.",
   "report.map.p0.m.on.each.side.of": "{{p0}} m på hver side av den nye ruten.",
   "report.map.radius.for.the.new.place.p0": "Radius for nytt sted: {{p0}} m.",
-  "report.map.save.drawn.area": "Lagre tegnet område",
+  "report.map.save.drawn.area": "Legg til tegnet område",
   "report.map.save.and.add.another.area": "Lagre og legg til nytt område",
   "report.map.my.location.2": "Min posisjon",
   "report.map.done.with.areas": "Ferdig med områder",
@@ -2320,4 +2320,6 @@ export const no: TranslationDictionary = {
   "profile.signedOut.body": "Trykk for å logge inn",
   // T1.9BZ: Mine saker without register buttons; registering starts on Forside.
   "cases.empty.activeBodyHome": "Registrer det du har mistet eller funnet fra Forsiden, så leter vi etter treff for deg.",
+  // T1.9CA: the map saves the areas to the report and goes back.
+  "report.map.saveAndBack": "Lagre og gå tilbake",
 };
