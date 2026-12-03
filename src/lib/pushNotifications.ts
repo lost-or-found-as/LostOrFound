@@ -160,9 +160,9 @@ function navigateFromData(router: ReturnType<typeof useRouter>, data: any) {
   if (kind === "report" && id) return router.navigate({ pathname: "/cases", params: { section: data?.section ?? "active", reportId: id } });
   if ((kind === "area_alert_campaign" || kind === "areaAlert") && id) return router.push(`/area-alert/${id}`);
   if (String(data?.type || "").toUpperCase() === "GEO_ALERT" || String(data?.type || "").toUpperCase() === "AREA_ALERT") {
-    return router.navigate({ pathname: "/alerts", params: { tab: "nearby" } });
+    return router.push({ pathname: "/notifications", params: { tab: "nearby" } });
   }
-  router.navigate("/alerts");
+  router.push("/notifications");
 }
 
 export function usePushNotificationNavigation() {

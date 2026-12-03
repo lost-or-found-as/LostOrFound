@@ -19,6 +19,8 @@ import { fetchInbox, inboxFilter, type InboxFilter as Filter, type InboxItem } f
 import { userErrorMessage } from "../src/lib/userError";
 import { levelKey, starText, toHelperStatus } from "../src/lib/helperBonus";
 import type { TranslationKey } from "../src/i18n/locales/en";
+import { fetchNoticeCounts } from "../src/lib/noticeCounts";
+import { NoticeRow } from "../src/ui/NoticeRow";
 
 
 function MessagesScreen() {
@@ -29,8 +31,13 @@ function MessagesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [showSolved, setShowSolved] = useState(false);
+  // T1.9CB: requests for help nearby live here now (Varsler has no tab of its own).
+  const [nearbyNew, setNearbyNew] = useState(0);
 
   const load = useCallback(async () => {
+    void fetchNoticeCounts()
+      .then((c) => setNearbyNew(c.nearby))
+      .catch(() => {});
     try {
       setItems(await fetchInbox());
       setError(null);
@@ -115,6 +122,17 @@ function MessagesScreen() {
           contentContainerStyle={s.list}
           stickySectionHeadersEnabled={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
+          ListHeaderComponent={
+            filter !== "MINE" ? (
+              <NoticeRow
+                icon="location-outline"
+                title={t("messages.nearbyRow.title")}
+                body={nearbyNew > 0 ? t("messages.nearbyRow.new", { count: nearbyNew }) : t("messages.nearbyRow.body")}
+                count={nearbyNew}
+                onPress={() => router.push({ pathname: "/notifications", params: { tab: "nearby" } })}
+              />
+            ) : undefined
+          }
           ListEmptyComponent={items ? <EmptyState icon="chatbubbles-outline" title={t("messages.emptyTitle")} body={t("messages.emptyBody")} /> : undefined}
           renderSectionHeader={({ section }) =>
             section.key === "solved" ? (

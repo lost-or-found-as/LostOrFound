@@ -362,6 +362,8 @@ router.get("/unread-count", requireUser, async (req, res) => {
 
     // T1.9BN: unread nearby notices about solved or deleted cases do not count.
     let hiddenCount = 0;
+    // T1.9CB: the app shows "mine" on Mine saker and "nearby" on Meldinger.
+    let nearbyUnread = 0;
     try {
       const unreadNearby = await supaAdmin
         .from("notifications")
@@ -370,11 +372,16 @@ router.get("/unread-count", requireUser, async (req, res) => {
         .is("read_at", null)
         .or("type.in.(AREA_ALERT,GEO_ALERT),entity_type.eq.area_alert_campaign")
         .limit(200);
-      if (!unreadNearby.error) hiddenCount = (await loadClosedNearbyIds(supaAdmin, unreadNearby.data || [])).size;
+      if (!unreadNearby.error) {
+        hiddenCount = (await loadClosedNearbyIds(supaAdmin, unreadNearby.data || [])).size;
+        nearbyUnread = (unreadNearby.data || []).length;
+      }
     } catch (e) {
       console.warn("[notifications] closed nearby count failed", e?.message ?? e);
     }
-    return res.json({ count: Math.max(0, (count || 0) - hiddenCount) });
+    const total = Math.max(0, (count || 0) - hiddenCount);
+    const nearby = Math.max(0, nearbyUnread - hiddenCount);
+    return res.json({ count: total, mine: Math.max(0, total - nearby), nearby });
   } catch (e) {
     return res.status(500).json({ error: e?.message ?? "Server error" });
   }

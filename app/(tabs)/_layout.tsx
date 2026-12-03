@@ -1,4 +1,7 @@
 // app/(tabs)/_layout.tsx
+// T1.9CB: four tabs: Forside, Mine saker, Meldinger, Profil. Varsler has no tab any more: notices
+// about your own cases count on Mine saker, requests for help nearby count on Meldinger (with the
+// unread chats), and both lists open from a row on those screens.
 // T1.9BZ: five tabs: Forside, Mine saker, Meldinger, Varsler, Profil. The three middle screens are
 // shown inside their tabs, so the bar stays while you move around; it is hidden only in focused
 // tasks (registering, chat, map, payment), which open on top. Registering starts on Forside.
@@ -10,22 +13,11 @@ import { Tabs, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useI18n } from "../../src/i18n/I18nProvider";
-import { API_BASE_URL } from "../../src/lib/config";
-import { supabase } from "../../src/lib/supabase";
 import { fetchInbox } from "../../src/lib/inbox";
+import { fetchNoticeCounts } from "../../src/lib/noticeCounts";
 import { theme } from "../../src/ui/theme";
 import { isAnonymousUser } from "../../src/lib/authGate";
 import { haptic } from "../../src/lib/haptics";
-
-async function getUnreadCount(token: string): Promise<number> {
-  const response = await fetch(`${API_BASE_URL}/notifications/unread-count`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error ?? "Could not fetch unread notifications");
-  const count = Number(data?.count ?? 0);
-  return Number.isFinite(count) && count > 0 ? count : 0;
-}
 
 const badgeText = (n: number) => (n > 0 ? (n > 99 ? "99+" : n) : undefined);
 
@@ -57,34 +49,27 @@ export default function TabsLayout() {
       return <View style={[styles.pill, focused && styles.pillOn]}>{locked ? withLock(icon) : icon}</View>;
     };
 
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [unreadChats, setUnreadChats] = useState(0);
+  const [caseNotices, setCaseNotices] = useState(0);
+  const [inboxCount, setInboxCount] = useState(0);
 
   const refreshUnread = useCallback(async () => {
     try {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) {
-        setUnreadCount(0);
-        setUnreadChats(0);
-        return;
-      }
       const [notices, inbox] = await Promise.all([
-        getUnreadCount(token).catch(() => 0),
+        fetchNoticeCounts().catch(() => ({ mine: 0, nearby: 0 })),
         fetchInbox().catch(() => []),
       ]);
-      setUnreadCount(notices);
-      setUnreadChats(inbox.filter((item) => item.unread).length);
+      setCaseNotices(notices.mine);
+      setInboxCount(inbox.filter((item) => item.unread).length + notices.nearby);
     } catch {
-      setUnreadCount(0);
-      setUnreadChats(0);
+      setCaseNotices(0);
+      setInboxCount(0);
     }
   }, []);
 
   useEffect(() => {
     if (!session || isGuest) {
-      setUnreadCount(0);
-      setUnreadChats(0);
+      setCaseNotices(0);
+      setInboxCount(0);
       return;
     }
     refreshUnread();
@@ -108,25 +93,25 @@ export default function TabsLayout() {
       screenListeners={{ tabPress: () => haptic.tap() }}
     >
       <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: tabIcon("home", "home-outline") }} />
-      <Tabs.Screen name="cases" options={{ title: t("tabs.cases"), tabBarIcon: tabIcon("folder-open", "folder-open-outline", true) }} />
+      <Tabs.Screen
+        name="cases"
+        options={{
+          title: t("tabs.cases"),
+          tabBarBadge: badgeText(caseNotices),
+          tabBarIcon: tabIcon("folder-open", "folder-open-outline", true),
+        }}
+      />
       <Tabs.Screen
         name="inbox"
         options={{
           title: t("messages.title"),
-          tabBarBadge: badgeText(unreadChats),
+          tabBarBadge: badgeText(inboxCount),
           tabBarIcon: tabIcon("chatbubbles", "chatbubbles-outline", true),
-        }}
-      />
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: t("notifications.title"),
-          tabBarBadge: badgeText(unreadCount),
-          tabBarIcon: tabIcon("notifications", "notifications-outline", true),
         }}
       />
       <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person", "person-outline") }} />
 
+      <Tabs.Screen name="alerts" options={{ href: null }} />
       <Tabs.Screen name="report" options={{ href: null }} />
       <Tabs.Screen name="matches" options={{ href: null }} />
     </Tabs>

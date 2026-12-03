@@ -377,11 +377,6 @@ export default function RegisterScreen() {
     setField("occurredPrecision", nextPrecision);
     setField("occurredAtISO", occurredAtFor(d, nextPrecision));
   };
-  const quickDay = (daysBack: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() - daysBack);
-    setDate(d, "EXACT");
-  };
   const dateLabel = !occurred
     ? t("register.when.pickDate")
     : precision === "YEAR"
@@ -1119,32 +1114,8 @@ export default function RegisterScreen() {
                 </View>
               )}
             </View>
-            <View style={s.chips}>
-              {type === "FOUND" && (
-                <Pressable accessibilityRole="button" style={[s.chip, s.chipStrong]} onPress={() => setDate(new Date(), "EXACT")}>
-                  <Text style={[s.chipText, s.chipStrongText]}>{t("register.when.now")}</Text>
-                </Pressable>
-              )}
-              <Pressable accessibilityRole="button" style={s.chip} onPress={() => quickDay(0)}>
-                <Text style={s.chipText}>{t("register.when.today")}</Text>
-              </Pressable>
-              {/* T1.9Q: one choice for old losses; the date then shows only the year. */}
-              {type === "LOST" && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: precision === "YEAR" }}
-                  style={[s.chip, precision === "YEAR" && s.chipStrong]}
-                  onPress={() => {
-                    const d = new Date();
-                    d.setFullYear(d.getFullYear() - 1);
-                    setDate(d, "YEAR");
-                    setPicker("date");
-                  }}
-                >
-                  <Text style={[s.chipText, precision === "YEAR" && s.chipStrongText]}>{t("register.when.longAgo")}</Text>
-                </Pressable>
-              )}
-            </View>
+            {/* T1.9CB: date and time only; the quick choices (now, today, more than a year ago) are
+                gone. A date more than a year back still shows the historic notice below. */}
             {longAgo && (
               <InlineNotice tone="warning" icon="hourglass-outline" title={t("register.when.historicTitle")} body={t("register.when.historicBody")} style={s.notice} />
             )}

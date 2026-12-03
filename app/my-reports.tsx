@@ -54,6 +54,8 @@ import { LongTermSheet } from "../src/ui/LongTermSheet";
 import { useReactivationPrice } from "../src/lib/useReactivationPrice";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { InlineNotice } from "../src/ui/InlineNotice";
+import { NoticeRow } from "../src/ui/NoticeRow";
+import { fetchNoticeCounts } from "../src/lib/noticeCounts";
 import {
   BottomSheet,
   ConfirmSheet,
@@ -209,6 +211,8 @@ function MyReportsScreen() {
   const { user } = useAuth();
   const { language, t } = useI18n();
   const [reports, setReports] = useState<Report[]>([]);
+  // T1.9CB: new notices about the user's cases, shown on the row that opens Varsler.
+  const [caseNoticesNew, setCaseNoticesNew] = useState(0);
   const [unreadByReport, setUnreadByReport] = useState<Record<string, boolean>>(
     {},
   );
@@ -374,6 +378,9 @@ function MyReportsScreen() {
   useFocusEffect(
     useCallback(() => {
       void load();
+      void fetchNoticeCounts()
+        .then((c) => setCaseNoticesNew(c.mine))
+        .catch(() => {});
       return () => {};
     }, [load]),
   );
@@ -839,6 +846,14 @@ function MyReportsScreen() {
             contentContainerStyle={styles.list}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load("refresh")} />}
           >
+            {/* T1.9CB: notices about your cases (Varsler has no tab of its own). */}
+            <NoticeRow
+              icon="notifications-outline"
+              title={t("cases.noticesRow.title")}
+              body={caseNoticesNew > 0 ? t("cases.noticesRow.new", { count: caseNoticesNew }) : t("cases.noticesRow.body")}
+              count={caseNoticesNew}
+              onPress={() => router.push({ pathname: "/notifications", params: { tab: "mine" } })}
+            />
             {reactivationSuccessOpen && (
               <InlineNotice
                 tone="success"

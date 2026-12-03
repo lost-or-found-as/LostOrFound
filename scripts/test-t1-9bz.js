@@ -15,11 +15,12 @@ let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 const tabs = read("app/(tabs)/_layout.tsx");
-const order = ["index", "cases", "inbox", "alerts", "profile"].map((name) => tabs.indexOf(`name="${name}"`));
-ok(order.every((i) => i > 0) && order.every((v, i, a) => i === 0 || a[i - 1] < v), "five tabs in order");
+// T1.9CB: Varsler lost its tab (four tabs).
+const order = ["index", "cases", "inbox", "profile"].map((name) => tabs.indexOf(`name="${name}"`));
+ok(order.every((i) => i > 0) && order.every((v, i, a) => i === 0 || a[i - 1] < v), "tabs in order");
 ok(/name="report" options=\{\{ href: null \}\}/.test(tabs) && !/router\.push\("\/start"\)/.test(tabs), "no + Registrer tab");
 ok(/tabBarActiveTintColor: theme\.colors\.brand/.test(tabs) && /pillOn: \{\s*backgroundColor: theme\.colors\.brandSoft/.test(tabs), "logo blue with a pill");
-ok(/tabBarBadge: badgeText\(unreadChats\)/.test(tabs) && /tabBarBadge: badgeText\(unreadCount\)/.test(tabs), "red counts on Meldinger and Varsler");
+ok(/tabBarBadge: badgeText\(inboxCount\)/.test(tabs) && /tabBarBadge: badgeText\(caseNotices\)/.test(tabs), "red counts on Meldinger and Mine saker");
 ok(/if \(!session \|\| isGuest\)/.test(tabs), "guests fetch no counts");
 ok(/brand: "#3150CD"/.test(read("src/ui/theme.ts")), "brand colour from the logo");
 
@@ -32,8 +33,9 @@ ok(/const inTab = useInTab\(\);/.test(read("src/ui/AccountRequired.tsx")), "acco
 
 // Links go to the tabs, so the bar stays.
 const pushes = ["app/(tabs)/index.tsx", "app/(tabs)/profile.tsx", "app/(tabs)/matches.tsx", "app/area-alert/[id].tsx", "src/lib/pushNotifications.ts"].map(read).join("\n");
-ok(!/router\.push\("\/(my-reports|messages|notifications)"\)/.test(pushes) && !/pathname: "\/(my-reports|notifications|messages)"/.test(pushes), "no links to the stand-alone screens");
-ok(/pathname: "\/cases", params: \{ section/.test(read("src/lib/pushNotifications.ts")) && /pathname: "\/alerts", params: \{ tab: "nearby" \}/.test(read("src/lib/pushNotifications.ts")), "push notices open the tabs");
+// T1.9CB: the notice list (Varsler) is a stand-alone screen again; cases and messages are tabs.
+ok(!/router\.push\("\/(my-reports|messages)"\)/.test(pushes) && !/pathname: "\/(my-reports|messages)"/.test(pushes), "no links to the stand-alone case and message screens");
+ok(/pathname: "\/cases", params: \{ section/.test(read("src/lib/pushNotifications.ts")) && /pathname: "\/notifications", params: \{ tab: "nearby" \}/.test(read("src/lib/pushNotifications.ts")), "push notices open the right screen");
 
 // Mine saker without register buttons.
 const cases = read("app/my-reports.tsx");

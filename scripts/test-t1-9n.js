@@ -15,7 +15,8 @@ const ok = (cond, label) => {
 };
 
 const reg = read("app/(report)/register.tsx");
-ok(/type === "FOUND" && \([\s\S]{0,200}setDate\(new Date\(\), "EXACT"\)[\s\S]{0,120}register\.when\.now/.test(reg), "Nå sets date and time now for found items");
+// T1.9CB: the quick choices were removed; date and time only.
+ok(!/register\.when\.now/.test(reg) && /setPicker\("date"\)/.test(reg) && /setPicker\("time"\)/.test(reg), "date and time fields only");
 ok(/getForegroundPermissionsAsync\(\)[\s\S]{0,80}if \(!permission\.granted\) return;/.test(reg), "the form never asks for location by itself");
 ok(/region=\{here \? \{ \.\.\.here, latitudeDelta: 0\.02, longitudeDelta: 0\.02 \} : NORWAY_REGION\}/.test(reg), "map shows the phone's position, else Norway");
 ok(/params: \{ id: reportId, created: "1" \}/.test(reg), "a registered case opens with the confirmation");

@@ -1899,7 +1899,7 @@ export const no: TranslationDictionary = {
   "messages.unreadCount": "{{count}} uleste",
   "messages.filter.all": "Alle",
   "messages.filter.mine": "Mine saker",
-  "messages.filter.helping": "Jeg hjelper",
+  "messages.filter.helping": "Andres saker",
   "messages.section.active": "Aktive",
   "messages.section.solved": "Løste · {{count}}",
   "messages.info.title": "Om Meldinger",
@@ -2322,4 +2322,11 @@ export const no: TranslationDictionary = {
   "cases.empty.activeBodyHome": "Registrer det du har mistet eller funnet fra Forsiden, så leter vi etter treff for deg.",
   // T1.9CA: the map saves the areas to the report and goes back.
   "report.map.saveAndBack": "Lagre og gå tilbake",
+  // T1.9CB: Varsler without a tab: rows in Meldinger and Mine saker.
+  "messages.nearbyRow.title": "Varsler i nærheten",
+  "messages.nearbyRow.body": "Når noen har mistet noe nær deg",
+  "messages.nearbyRow.new": "{{count}} nye",
+  "cases.noticesRow.title": "Varsler om sakene dine",
+  "cases.noticesRow.body": "Treff, tips og observasjoner",
+  "cases.noticesRow.new": "{{count}} nye",
 };

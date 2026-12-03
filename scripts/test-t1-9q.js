@@ -28,7 +28,8 @@ for (const k of [...sw.COMMON_COLOR_KEYS, ...sw.ALL_COLOR_KEYS]) ok(!!sw.COLOR_S
 const reg = read("app/(report)/register.tsx");
 ok(/allColors \? ALL_COLOR_KEYS : COMMON_COLOR_KEYS/.test(reg), "registration uses the ordered list");
 ok(!/s\.segment|register\.when\.precision|register\.when\.yesterday/.test(reg), "no precision bar and no I går");
-ok(/accessibilityState=\{\{ selected: precision === "YEAR" \}\}[\s\S]{0,400}setDate\(d, "YEAR"\)/.test(reg), "Mer enn ett år siden switches to year only");
+// T1.9CB: the "more than a year ago" choice is gone from the form (the start screen still offers it).
+ok(!/register\.when\.longAgo/.test(reg) && /params\.longAgo === "1"/.test(reg), "long ago only from the start screen");
 ok(/"register\.when\.longAgo":\s*"Mer enn ett år siden"/.test(read("src/i18n/locales/no.ts")), "Norwegian label");
 
 console.log(`OK: T1.9Q checks passed (${n} assertions).`);

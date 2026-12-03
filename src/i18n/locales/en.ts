@@ -1903,7 +1903,7 @@ export const en = {
   "messages.unreadCount": "{{count}} unread",
   "messages.filter.all": "All",
   "messages.filter.mine": "My cases",
-  "messages.filter.helping": "I help",
+  "messages.filter.helping": "Others' cases",
   "messages.section.active": "Active",
   "messages.section.solved": "Solved · {{count}}",
   "messages.info.title": "About Messages",
@@ -2326,6 +2326,13 @@ export const en = {
   "cases.empty.activeBodyHome": "Register what you lost or found from Home, and we'll look for matches for you.",
   // T1.9CA: the map saves the areas to the report and goes back.
   "report.map.saveAndBack": "Save and go back",
+  // T1.9CB: Varsler without a tab: rows in Meldinger and Mine saker.
+  "messages.nearbyRow.title": "Alerts nearby",
+  "messages.nearbyRow.body": "When someone has lost something near you",
+  "messages.nearbyRow.new": "{{count}} new",
+  "cases.noticesRow.title": "Alerts about your cases",
+  "cases.noticesRow.body": "Matches, tips and sightings",
+  "cases.noticesRow.new": "{{count}} new",
 } as const;
 
 export type TranslationKey = keyof typeof en;

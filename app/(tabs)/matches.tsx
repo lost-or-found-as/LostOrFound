@@ -22,7 +22,7 @@ export default function MatchesTab() {
         <Pressable style={styles.primary} onPress={() => router.navigate("/cases")}>
           <Text style={styles.primaryText}>{t("matchesHub.cta")}</Text>
         </Pressable>
-        <Pressable style={styles.secondary} onPress={() => router.navigate("/alerts")}>
+        <Pressable style={styles.secondary} onPress={() => router.push("/notifications")}>
           <Text style={styles.secondaryText}>{t("matchesHub.notifications")}</Text>
         </Pressable>
       </View>

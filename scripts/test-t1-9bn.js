@@ -26,7 +26,7 @@ const camps = [{ id: "c1", report_id: "r1" }, { id: "c2", report_id: "r2" }, { i
 const reps = [{ id: "r1", status: "CLOSED" }, { id: "r2", status: "ACTIVE" }, { id: "r3", status: "ACTIVE", deleted_at: "2026-11-01" }];
 eq([...closedNearbyIds(notes, camps, reps)].sort(), ["a", "c"], "closed and deleted cases leave the nearby list");
 const nr = read("server/routes/notifications.js");
-ok(/filter\(\(n\) => !hidden\.has\(n\.id\)\)/.test(nr) && /count: Math\.max\(0, \(count \|\| 0\) - hiddenCount\)/.test(nr), "list and unread count");
+ok(/filter\(\(n\) => !hidden\.has\(n\.id\)\)/.test(nr) && /const total = Math\.max\(0, \(count \|\| 0\) - hiddenCount\)/.test(nr), "list and unread count");
 
 // Greeting.
 const g = read("src/lib/greeting.ts");
