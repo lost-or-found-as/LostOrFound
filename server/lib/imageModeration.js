@@ -74,7 +74,8 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       // about a bank card or ID). Asking again gives the same answer, so the photo was never
       // checked and stayed visible in matches. Keep it to the owner instead.
       log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}), held`);
-      return { status: "HELD", reason: "OTHER" };
+      // `silent`: no notice to the owner; the case page still shows that a photo is not public.
+      return { status: "HELD", reason: "OTHER", silent: true };
     }
     return verdict;
   } catch (e) {
@@ -147,7 +148,10 @@ async function moderateImageRow(row, { supa, env = process.env, fetchImpl = fetc
     .eq("id", row.id).is("moderation_status", null);
   if (u.error) throw u.error;
   log.log?.(`[image-moderation] ${verdict.status}${verdict.reason ? ` ${verdict.reason}` : ""}`);
-  if (verdict.status === "HELD" && notifyHeld) {
+  // T1.9CB: only a clear finding (person, document, nudity, violence) on a fresh upload is told to
+  // the owner. The hourly catch-up and unreadable answers stay silent: on 3 Dec a backlog of old
+  // test photos was held at once and sent a push for every photo.
+  if (verdict.status === "HELD" && notifyHeld && !verdict.silent) {
     try { await notifyHeld(row, verdict.reason); } catch (e) { log.warn?.("[image-moderation] notice failed", e?.message || e); }
   }
   return verdict.status;
@@ -160,9 +164,11 @@ async function moderatePending({ supa, limit = 20, ...deps }) {
     .is("moderation_status", null).order("created_at", { ascending: true }).limit(limit);
   if (error) throw error;
   let checked = 0;
+  // T1.9CB: the catch-up never sends notices (see moderateImageRow).
+  const { notifyHeld: _quiet, ...rest } = deps;
   for (const row of data || []) {
     try {
-      if (await moderateImageRow(row, { supa, ...deps })) checked += 1;
+      if (await moderateImageRow(row, { supa, ...rest })) checked += 1;
     } catch (e) {
       (deps.log || console).warn?.("[image-moderation] failed", e?.message || e);
     }

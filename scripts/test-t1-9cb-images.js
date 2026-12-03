@@ -19,7 +19,8 @@ const off = { IMAGE_ANALYSIS_ENABLED: "false" };
 
 (async () => {
   const answer = (text, ok = true, status = 200) => async () => ({ ok, status, json: async () => ({ content: [{ type: "text", text }], stop_reason: "end_turn" }) });
-  ok(JSON.stringify(await mod.judgeImage("x", { env: on, fetchImpl: answer("I can't help with that."), log: quiet })) === JSON.stringify({ status: "HELD", reason: "OTHER" }), "unreadable answer holds the photo");
+  const unreadable = await mod.judgeImage("x", { env: on, fetchImpl: answer("I can't help with that."), log: quiet });
+  ok(unreadable.status === "HELD" && unreadable.reason === "OTHER" && unreadable.silent === true, "unreadable answer holds the photo, silently");
   ok((await mod.judgeImage("x", { env: on, fetchImpl: answer('{"public_ok":false,"reason":"DOCUMENT"}'), log: quiet })).reason === "DOCUMENT", "a card is held as a document");
   ok((await mod.judgeImage("x", { env: on, fetchImpl: answer("", false, 529), log: quiet })) === null, "an API error is retried later");
 
@@ -34,5 +35,17 @@ const off = { IMAGE_ANALYSIS_ENABLED: "false" };
 
   ok(/push: true/.test(read("server/lib/adminAlert.js").slice(read("server/lib/adminAlert.js").indexOf("async function notifyImageHeld"))), "owner gets a push");
   for (const lang of ["no", "en", "de"]) ok(/dekket|covered|verdeckt/.test(JSON.parse(read(`server/locales/${lang}.json`))["image.held.DOCUMENT"]), `document text says how to fix it (${lang})`);
+  // The hourly catch-up never sends notices, even with notifyHeld passed in.
+  let notices = 0;
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  const supa = {
+    from: () => ({
+      select: () => ({ is: () => ({ order: () => ({ limit: async () => ({ data: [{ id: 1, path: "report-images/reports/r/a.jpg", created_by: "u" }] }) }) }) }),
+      update: () => ({ eq: () => ({ is: async () => ({ error: null }) }) }),
+    }),
+    storage: { from: () => ({ download: async () => ({ data: { arrayBuffer: async () => jpeg } }) }) },
+  };
+  await mod.moderatePending({ supa, env: on, log: quiet, fetchImpl: answer('{"public_ok":false,"reason":"DOCUMENT"}'), notifyHeld: async () => { notices += 1; } });
+  ok(notices === 0, "catch-up is silent");
   console.log(`OK: T1.9CB images ${n} checks`);
 })().catch((e) => { console.error(e); process.exit(1); });
