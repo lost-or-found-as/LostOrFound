@@ -92,7 +92,7 @@
   "push.imageHeld.body": "The photo is in your case, but it is not shown on the share page, the poster or to the other side of a match. Reason:",
   "image.held.PERSON": "a person is the main subject.",
   "image.held.NUDITY": "it shows nudity.",
-  "image.held.DOCUMENT": "it shows a card or document with personal details.",
+  "image.held.DOCUMENT": "it shows a card or document with personal details. Take a new photo with the number and name covered.",
   "image.held.VIOLENCE": "it shows violence or blood.",
   "image.held.OTHER": "it does not suit a public case.",
   "push.trustQuestion.title": "The finder has a control question",

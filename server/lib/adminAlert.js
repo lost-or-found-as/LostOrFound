@@ -121,7 +121,8 @@ async function notifyImageHeld(row, reason) {
     entityId: row.report_id,
     titles: localizedPair("push.imageHeld.title"),
     bodies,
-    push: false,
+    // T1.9CB: say it at once (push), so the owner can take a new photo straight away.
+    push: true,
   });
 }
 

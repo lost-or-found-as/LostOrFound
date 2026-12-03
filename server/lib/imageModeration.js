@@ -69,7 +69,13 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       return null;
     }
     const verdict = parseVerdict((json?.content || []).filter((b) => b?.type === "text").map((b) => b.text).join("\n"));
-    if (!verdict) log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"})`);
+    if (!verdict) {
+      // T1.9CB: the model looked at the photo but gave no usable answer (it may decline to talk
+      // about a bank card or ID). Asking again gives the same answer, so the photo was never
+      // checked and stayed visible in matches. Keep it to the owner instead.
+      log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}), held`);
+      return { status: "HELD", reason: "OTHER" };
+    }
     return verdict;
   } catch (e) {
     log.warn?.(`[image-moderation] no verdict: request failed (${e?.name || "Error"})`);
@@ -173,22 +179,27 @@ function scheduleImageModeration({ supa, log = console, everyMs = 60 * 60 * 1000
   return t;
 }
 
-/** Paths of HELD photos that this user does not own (they must not see them). */
-async function heldPathsForOthers(supa, userId, paths) {
+/** Paths of HELD photos that this user does not own (they must not see them). T1.9CB: while the
+ *  check is on, a photo that has not been checked yet is also kept from others. */
+async function heldPathsForOthers(supa, userId, paths, env = process.env) {
   const list = [...new Set((paths || []).filter(Boolean))];
   if (!list.length) return new Set();
-  const { data, error } = await supa.from("report_images").select("path,reports(user_id)").in("path", list).eq("moderation_status", "HELD");
+  let query = supa.from("report_images").select("path,reports(user_id)").in("path", list);
+  query = moderationEnabled(env) ? query.or("moderation_status.eq.HELD,moderation_status.is.null") : query.eq("moderation_status", "HELD");
+  const { data, error } = await query;
   if (error) throw error;
   return new Set((data || []).filter((r) => r.reports?.user_id !== userId).map((r) => r.path));
 }
 
-/** Removes HELD photos from the other side of a match (the viewer keeps their own). */
-function dropHeldImages(match, userId) {
+/** Removes HELD photos from the other side of a match (the viewer keeps their own). T1.9CB: while
+ *  the check is on, photos not checked yet are removed too (they are usually checked within seconds). */
+function dropHeldImages(match, userId, env = process.env) {
   if (!match) return match;
+  const strict = moderationEnabled(env);
   for (const side of ["lost", "found"]) {
     const rep = match[side];
     if (!rep || rep.user_id === userId || !Array.isArray(rep.report_images)) continue;
-    rep.report_images = rep.report_images.filter((img) => img.moderation_status !== "HELD");
+    rep.report_images = rep.report_images.filter((img) => img.moderation_status !== "HELD" && !(strict && img.moderation_status == null));
   }
   for (const side of ["lost", "found"]) {
     for (const img of match[side]?.report_images || []) delete img.moderation_status;

@@ -85,7 +85,7 @@
   "push.imageHeld.body": "Das Foto ist in deinem Fall, wird aber nicht auf der Teilen-Seite, dem Plakat oder bei einem Treffer gezeigt. Grund:",
   "image.held.PERSON": "eine Person ist das Hauptmotiv.",
   "image.held.NUDITY": "es zeigt Nacktheit.",
-  "image.held.DOCUMENT": "es zeigt eine Karte oder ein Dokument mit persönlichen Daten.",
+  "image.held.DOCUMENT": "es zeigt eine Karte oder ein Dokument mit persönlichen Daten. Mach am besten ein neues Foto, auf dem Nummer und Name verdeckt sind.",
   "image.held.VIOLENCE": "es zeigt Gewalt oder Blut.",
   "image.held.OTHER": "es passt nicht zu einem öffentlichen Fall.",
   "push.trustQuestion.title": "Der Finder hat eine Kontrollfrage",

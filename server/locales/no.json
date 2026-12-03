@@ -92,7 +92,7 @@
   "push.imageHeld.body": "Bildet ligger i saken din, men vises ikke på delingssiden, plakaten eller for den andre ved et treff. Grunn:",
   "image.held.PERSON": "en person er hovedmotivet.",
   "image.held.NUDITY": "bildet viser nakenhet.",
-  "image.held.DOCUMENT": "bildet viser et kort eller dokument med personopplysninger.",
+  "image.held.DOCUMENT": "bildet viser et kort eller dokument med personopplysninger. Ta gjerne et nytt bilde der nummer og navn er dekket.",
   "image.held.VIOLENCE": "bildet viser vold eller blod.",
   "image.held.OTHER": "bildet passer ikke for en offentlig sak.",
   "push.trustQuestion.title": "Finneren har et kontrollspørsmål",
