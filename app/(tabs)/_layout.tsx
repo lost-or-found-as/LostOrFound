@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Tabs, usePathname } from "expo-router";
+import * as Notifications from "expo-notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useI18n } from "../../src/i18n/I18nProvider";
@@ -58,8 +59,11 @@ export default function TabsLayout() {
         fetchNoticeCounts().catch(() => ({ mine: 0, nearby: 0 })),
         fetchInbox().catch(() => []),
       ]);
+      const chats = inbox.filter((item) => item.unread).length;
       setCaseNotices(notices.mine);
-      setInboxCount(inbox.filter((item) => item.unread).length + notices.nearby);
+      setInboxCount(chats + notices.nearby);
+      // T1.9CB: the red number on the app icon is the same as the two tab counts together.
+      void Notifications.setBadgeCountAsync(notices.mine + notices.nearby + chats).catch(() => {});
     } catch {
       setCaseNotices(0);
       setInboxCount(0);
@@ -70,6 +74,7 @@ export default function TabsLayout() {
     if (!session || isGuest) {
       setCaseNotices(0);
       setInboxCount(0);
+      void Notifications.setBadgeCountAsync(0).catch(() => {});
       return;
     }
     refreshUnread();

@@ -56,6 +56,17 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
 
   if (q.error || !q.data?.length) return { inApp: !inserted.error, push: 0 };
 
+  // T1.9CB: the red number on the app icon. iOS only changes it when a push carries it, so each
+  // push sends the user's unread notices. The app sets the exact number (with unread chats) when
+  // it is opened.
+  let badge;
+  try {
+    const unread = await supaAdmin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null);
+    if (!unread.error && Number.isFinite(unread.count)) badge = Math.min(99, Math.max(0, unread.count));
+  } catch (e) {
+    console.warn("[notify] badge count failed", e?.message ?? e);
+  }
+
   const deliveries = q.data.map((x) => ({
     installation: x,
     message: {
@@ -64,6 +75,7 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
       title: localized(titles || title, x.language),
       body: localized(bodies || body, x.language),
       data: { type, targetKind: entityType, targetId: entityId, ...data },
+      ...(badge != null ? { badge } : {}),
     },
   }));
 

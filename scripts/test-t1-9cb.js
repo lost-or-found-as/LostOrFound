@@ -15,7 +15,7 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 const tabs = read("app/(tabs)/_layout.tsx");
 ok(/name="alerts" options=\{\{ href: null \}\}/.test(tabs), "no Varsler tab");
-ok(/setCaseNotices\(notices\.mine\)/.test(tabs) && /item\.unread\)\.length \+ notices\.nearby/.test(tabs), "mine on Mine saker, nearby on Meldinger");
+ok(/setCaseNotices\(notices\.mine\)/.test(tabs) && /setInboxCount\(chats \+ notices\.nearby\)/.test(tabs), "mine on Mine saker, nearby on Meldinger");
 
 const server = read("server/routes/notifications.js");
 ok(/return res\.json\(\{ count: total, mine: Math\.max\(0, total - nearby\), nearby \}\);/.test(server), "server splits the count");
@@ -33,5 +33,9 @@ for (const key of ["messages.nearbyRow.title", "messages.nearbyRow.body", "messa
 
 const reg = read("app/(report)/register.tsx");
 ok(!/register\.when\.today/.test(reg) && !/register\.when\.now/.test(reg) && !/register\.when\.longAgo/.test(reg), "date and time only");
+
+// App icon number: pushes carry it, the app keeps it in step with the tab counts.
+ok(/\.\.\.\(badge != null \? \{ badge \} : \{\}\)/.test(read("server/lib/userNotify.js")), "push carries the icon number");
+ok(/setBadgeCountAsync\(notices\.mine \+ notices\.nearby \+ chats\)/.test(tabs) && /setBadgeCountAsync\(0\)/.test(tabs), "app sets the icon number");
 
 console.log(`OK: T1.9CB ${n} checks`);
