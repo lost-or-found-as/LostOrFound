@@ -33,6 +33,8 @@ function Screen() {
   const { t } = useI18n();
   const [tags, setTags] = useState<ItemTag[] | null>(null);
   const [maxTags, setMaxTags] = useState(20);
+  // T1.9CC: "enter the code from a tag" only once printed tags from Lost or Found exist.
+  const [printedTags, setPrintedTags] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [mode, setMode] = useState<Mode>("none");
   const [kind, setKind] = useState<TagKind>("KEYS");
@@ -44,7 +46,7 @@ function Screen() {
   const load = useCallback(() => {
     let live = true;
     void fetchMyTags()
-      .then((r) => live && (setTags(r.tags), setMaxTags(r.maxTags), setLoadError(false)))
+      .then((r) => live && (setTags(r.tags), setMaxTags(r.maxTags), setPrintedTags(!!r.printedTags), setLoadError(false)))
       .catch(() => live && (setTags((prev) => prev ?? []), setLoadError(true)));
     return () => {
       live = false;
@@ -147,7 +149,7 @@ function Screen() {
         ) : (
           <>
             <Button label={t("tags.new.button")} onPress={() => open("new")} />
-            <Button label={t("tags.claim.button")} variant="neutral" onPress={() => open("claim")} />
+            {printedTags && <Button label={t("tags.claim.button")} variant="neutral" onPress={() => open("claim")} />}
           </>
         )
       ) : null}

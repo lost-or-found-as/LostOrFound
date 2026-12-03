@@ -2241,7 +2241,7 @@ export const en = {
   "tags.new.button": "Make a new tag",
   "tags.new.title": "New QR tag",
   "tags.new.save": "Make the tag",
-  "tags.claim.button": "Have a printed tag? Enter the code",
+  "tags.claim.button": "Have a tag from Lost or Found? Enter the code",
   "tags.claim.title": "Activate a printed tag",
   "tags.claim.codeLabel": "The code on the tag",
   "tags.claim.save": "Activate",
@@ -2333,6 +2333,10 @@ export const en = {
   "cases.noticesRow.title": "Alerts about your cases",
   "cases.noticesRow.body": "Matches, tips and sightings",
   "cases.noticesRow.new": "{{count}} new",
+  // T1.9CC
+  "alertAreas.defaultName": "Area {{n}}",
+  "trust.thanksOpen": "Send a thank-you card to the finder",
+  "bonus.returnedBefore": "Has returned {{count}} things before",
 } as const;
 
 export type TranslationKey = keyof typeof en;

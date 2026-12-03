@@ -7,6 +7,23 @@ import { supabase } from "./supabase";
 
 export type NoticeCounts = { mine: number; nearby: number };
 
+// T1.9CC: screens that read notices or chats say so, and the tab counts and the icon number update
+// at once (before, the red dot stayed until the next tab change).
+const listeners = new Set<() => void>();
+export function onNoticesChanged(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+export function noticesChanged(): void {
+  for (const cb of [...listeners]) {
+    try {
+      cb();
+    } catch {
+      // A listener must never break the screen that reports the change.
+    }
+  }
+}
+
 const whole = (v: unknown) => {
   const n = Number(v ?? 0);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;

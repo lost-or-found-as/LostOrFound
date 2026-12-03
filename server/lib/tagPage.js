@@ -119,4 +119,19 @@ function renderPrintSheet({ lang, code, qrSvg }) {
   return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(message(lang, "tag.print.title"))}</title><style>${style}</style></head><body>${body}</body></html>`;
 }
 
-module.exports = { BIG_STICKERS, SMALL_STICKERS, renderTagPage, renderThreadPage, renderPrintSheet };
+// T1.9CC: A4 sheets for printed tags. One sticker per code (each code is a tag of its own that
+// someone claims later), 4 columns, for the print shop or a sticker printer.
+function renderBatchSheet({ lang, items }) {
+  const stickers = items
+    .map(({ code, qrSvg }) => `<div class="s"><div class="q">${qrSvg}</div><b>${esc(message(lang, "tag.print.found"))}</b><span>${esc(message(lang, "tag.print.scan"))}</span><span class="c">${esc(formatCode(code))}</span></div>`)
+    .join("");
+  const style = `@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font:12px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#0F172A;background:#FFFFFF}
+.sheet{width:190mm;margin:0 auto;display:flex;flex-wrap:wrap;gap:4mm}
+.s{width:calc(25% - 3mm);height:58mm;border:1px dashed #94A3B8;border-radius:3mm;padding:2.5mm;display:flex;flex-direction:column;align-items:center;gap:1mm;break-inside:avoid;text-align:center}
+.q{width:32mm;height:32mm}.q svg{width:100%;height:100%;display:block}
+b{font-size:13px;font-weight:900}span{font-size:10px;font-weight:700;color:#334155}
+.c{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:11px;letter-spacing:.06em;color:#0F172A}`;
+  return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(message(lang, "tag.print.title"))}</title><style>${style}</style></head><body><div class="sheet">${stickers}</div></body></html>`;
+}
+
+module.exports = { BIG_STICKERS, SMALL_STICKERS, renderTagPage, renderThreadPage, renderPrintSheet, renderBatchSheet };

@@ -2237,7 +2237,7 @@ export const no: TranslationDictionary = {
   "tags.new.button": "Lag nytt merke",
   "tags.new.title": "Nytt QR-merke",
   "tags.new.save": "Lag merket",
-  "tags.claim.button": "Har du et trykt merke? Skriv inn koden",
+  "tags.claim.button": "Har du et merke fra Lost or Found? Skriv inn koden",
   "tags.claim.title": "Ta i bruk et trykt merke",
   "tags.claim.codeLabel": "Koden på merket",
   "tags.claim.save": "Ta i bruk",
@@ -2329,4 +2329,8 @@ export const no: TranslationDictionary = {
   "cases.noticesRow.title": "Varsler om sakene dine",
   "cases.noticesRow.body": "Treff, tips og observasjoner",
   "cases.noticesRow.new": "{{count}} nye",
+  // T1.9CC
+  "alertAreas.defaultName": "Område {{n}}",
+  "trust.thanksOpen": "Send takkekort til finneren",
+  "bonus.returnedBefore": "Har levert tilbake {{count}} ting før",
 };

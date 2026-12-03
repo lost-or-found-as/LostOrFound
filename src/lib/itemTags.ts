@@ -69,7 +69,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function fetchMyTags() {
-  return request<{ tags: ItemTag[]; maxTags: number }>("/mine");
+  return request<{ tags: ItemTag[]; maxTags: number; printedTags?: boolean }>("/mine");
 }
 
 export async function createTag(input: { label: string; kind: TagKind }) {

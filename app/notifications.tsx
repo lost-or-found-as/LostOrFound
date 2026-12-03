@@ -3,6 +3,7 @@
 // T1.9G: tap a card to open it, small trash button per card, "Merk alle som lest", grouped by
 // I dag / Tidligere, icon per type. Errors show in the screen instead of system dialogs.
 import { requireAccount } from "../src/ui/AccountRequired";
+import { noticesChanged } from "../src/lib/noticeCounts";
 import { SkeletonDetail, SkeletonList } from "../src/ui/Skeleton";
 import { animateNextLayout } from "../src/lib/haptics";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -252,6 +253,7 @@ function NotificationsScreen() {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
         });
+        noticesChanged();
       } catch {
         // Read state is best effort; the next load shows the server state.
       }
@@ -287,6 +289,7 @@ function NotificationsScreen() {
         if (!r.ok) throw Object.assign(new Error(data?.error || `HTTP_${r.status}`), { status: r.status });
         animateNextLayout();
         setItems((prev) => prev.filter((x) => x.id !== id));
+        noticesChanged();
       } catch (e: any) {
         setNotice({
           titleKey: "notifications.could.not.delete.notification",
@@ -454,6 +457,7 @@ function NotificationsScreen() {
       if (!r.ok) throw Object.assign(new Error(`HTTP_${r.status}`), { status: r.status });
       const readAt = new Date().toISOString();
       setItems((prev) => prev.map((item) => ({ ...item, read_at: item.read_at || readAt })));
+      noticesChanged();
     } catch (e: any) {
       setNotice({ titleKey: "notifications.error", body: userErrorMessage(e, t, "notifications.unknown.error", "notifications.readAll") });
     } finally {

@@ -13,4 +13,6 @@ export async function setLastSeen(matchId: string) {
   const map = await getLastSeenMap();
   map[matchId] = new Date().toISOString();
   await AsyncStorage.setItem(KEY, JSON.stringify(map));
+  // T1.9CC: the Meldinger count and the icon number update at once.
+  require("./noticeCounts").noticesChanged();
 }

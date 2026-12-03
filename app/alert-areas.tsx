@@ -481,13 +481,15 @@ function AlertAreasScreen() {
     setEditorNotice(null);
     if (!editingId && saved.length >= MAX_SAVED_AREAS)
       return setEditorNotice({ tone: "warning", title: t("alertAreas.maximumReached"), body: t("alertAreas.maximumReachedBody") });
-    if (!name.trim()) return setEditorNotice({ tone: "warning", title: t("alertAreas.nameRequired") });
+    // T1.9CC: no error for a missing name; the area gets one («Område 2») that can be changed later.
+    const areaName = name.trim() || t("alertAreas.defaultName", { n: saved.length + (editingId ? 0 : 1) });
+    if (!name.trim()) setName(areaName);
     if (mode === "POLYGON" && points.length < 3)
       return setEditorNotice({ tone: "warning", title: t("alertAreas.morePointsTitle"), body: t("alertAreas.morePointsBody") });
     try {
       setEditorBusy(true);
       const body: any = {
-        name: name.trim(),
+        name: areaName,
         areaType: mode,
         allCategories: areaAllCategories,
         categoryKeys: areaCategories,

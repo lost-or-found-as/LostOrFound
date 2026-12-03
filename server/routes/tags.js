@@ -119,9 +119,12 @@ router.get("/mine", requireUser, async (req, res) => {
       s.threads += 1;
       if (t.unread) s.unread += 1;
     }
+    // T1.9CC: the app offers "enter the code from a tag" only once printed, unclaimed tags exist.
+    const printed = await supaAdmin.from("item_tags").select("id").is("owner_id", null).limit(1);
     return res.json({
       tags: (q.data || []).map((t) => present(req, t, { threads: byTag[t.id]?.threads || 0, unread: byTag[t.id]?.unread || 0 })),
       maxTags: tags.LIMITS.tagsPerOwner,
+      printedTags: !printed.error && (printed.data || []).length > 0,
     });
   } catch (e) {
     console.error("[tags] list failed", e?.message ?? e);

@@ -40,6 +40,10 @@ export const THANKS_TONES: Record<ThanksDesign, { bg: string; fg: string }> = {
 
 type Props = { kind: TrustKind; id: string; refreshKey?: unknown; onResolved?: () => void; hidden?: boolean };
 
+// T1.9CC: the control question and the handover code («Trygg overlevering») are hidden for now;
+// the case is solved through the close proposal. Set to true to bring them back.
+const SHOW_HANDOVER_TOOLS = false;
+
 export function TrustPanel({ kind, id, refreshKey, onResolved, hidden }: Props) {
   const { t } = useI18n();
   const [state, setState] = useState<TrustState | null>(null);
@@ -47,6 +51,8 @@ export function TrustPanel({ kind, id, refreshKey, onResolved, hidden }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
+  // T1.9CC: the thank-you card opens from one button, so the chat has one text field at a time.
+  const [thanksOpen, setThanksOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -132,6 +138,13 @@ export function TrustPanel({ kind, id, refreshKey, onResolved, hidden }: Props) 
       );
     }
     if (!owner) return null;
+    if (!thanksOpen) {
+      return (
+        <View style={s.card}>
+          <Button label={t("trust.thanksOpen")} variant="neutral" onPress={() => setThanksOpen(true)} />
+        </View>
+      );
+    }
     return (
       <View style={s.card}>
         <Text style={s.title}>{t("trust.thanksTitle")}</Text>
@@ -171,7 +184,7 @@ export function TrustPanel({ kind, id, refreshKey, onResolved, hidden }: Props) 
     );
   }
 
-  if (!state.canHandOver) return null;
+  if (!state.canHandOver || !SHOW_HANDOVER_TOOLS) return null;
 
   // ---- Control question ----
   let questionView: React.ReactNode = null;

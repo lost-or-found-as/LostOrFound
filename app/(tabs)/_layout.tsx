@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useI18n } from "../../src/i18n/I18nProvider";
 import { fetchInbox } from "../../src/lib/inbox";
-import { fetchNoticeCounts } from "../../src/lib/noticeCounts";
+import { fetchNoticeCounts, onNoticesChanged } from "../../src/lib/noticeCounts";
 import { theme } from "../../src/ui/theme";
 import { isAnonymousUser } from "../../src/lib/authGate";
 import { haptic } from "../../src/lib/haptics";
@@ -79,6 +79,12 @@ export default function TabsLayout() {
     }
     refreshUnread();
   }, [session, isGuest, pathname, refreshUnread]);
+
+  // T1.9CC: reading a notice or a chat updates the counts at once.
+  useEffect(() => {
+    if (!session || isGuest) return;
+    return onNoticesChanged(() => void refreshUnread());
+  }, [session, isGuest, refreshUnread]);
 
   return (
     <Tabs
