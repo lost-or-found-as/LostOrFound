@@ -2,7 +2,9 @@
 // T1.9BJ: «Meldinger» – every conversation in one place: match chats (as owner or finder) and
 // sightings from area alerts (as owner or helper), also after the case is solved.
 // T1.9BL: filter (all, my cases, I help), active first and solved folded away below, the item's
-// photo, the other person's helper level and a clear unread count.
+// photo and a clear unread count.
+// T1.9CB: the other person's helper level is no longer shown in the list ("Hjelper" read as
+// noise); the chat itself still shows it.
 import { requireAccount } from "../src/ui/AccountRequired";
 import { SkeletonDetail, SkeletonList } from "../src/ui/Skeleton";
 import React, { useCallback, useMemo, useState } from "react";
@@ -17,7 +19,6 @@ import { InlineNotice } from "../src/ui/InlineNotice";
 import { caseTitle } from "../src/lib/caseDisplay";
 import { fetchInbox, inboxFilter, type InboxFilter as Filter, type InboxItem } from "../src/lib/inbox";
 import { userErrorMessage } from "../src/lib/userError";
-import { levelKey, starText, toHelperStatus } from "../src/lib/helperBonus";
 import type { TranslationKey } from "../src/i18n/locales/en";
 import { fetchNoticeCounts } from "../src/lib/noticeCounts";
 import { NoticeRow } from "../src/ui/NoticeRow";
@@ -152,7 +153,6 @@ function MessagesScreen() {
           renderItem={({ item }) => {
             const title = item.subject ? caseTitle(item.subject as any, language) : t("messages.unknownCase");
             const icon = item.kind === "MATCH" ? "chatbubbles-outline" : item.observationType === "FOUND" ? "hand-left-outline" : "eye-outline";
-            const helper = toHelperStatus(item.counterpart_helper);
             const preview = item.last
               ? `${item.last.mine ? t("messages.you") : ""}${item.last.body}`
               : item.kind === "OBSERVATION" ? t("messages.noChatYet") : t("messages.noMessagesYet");
@@ -196,13 +196,6 @@ function MessagesScreen() {
                   </View>
                   <Text style={s.meta} numberOfLines={1}>
                     {t(roleKey(item))}
-                    {helper ? (
-                      <Text style={s.helper}>
-                        {"  "}
-                        {t(levelKey(helper.level))}
-                        {helper.stars > 0 ? ` ${starText(helper.stars)}` : ""}
-                      </Text>
-                    ) : null}
                   </Text>
                   <Text style={[s.preview, item.unread && s.previewUnread]} numberOfLines={2}>{preview}</Text>
                 </View>
