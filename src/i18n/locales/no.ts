@@ -2333,4 +2333,8 @@ export const no: TranslationDictionary = {
   "alertAreas.defaultName": "Område {{n}}",
   "trust.thanksOpen": "Send takkekort til finneren",
   "bonus.returnedBefore": "Har levert tilbake {{count}} ting før",
+  // T1.9CC: the owner marks the case solved alone.
+  "resolution.owner.title": "Marker saken som løst?",
+  "resolution.owner.body": "Har du fått tingen tilbake? Begge sakene flyttes til historikken med en gang, og den som hjalp deg får beskjed.",
+  "resolution.owner.confirm": "Ja, marker som løst",
 };

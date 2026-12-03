@@ -42,7 +42,7 @@ import { unblockChatPartner } from "../../src/lib/chatSafety";
 import type { Lang } from "../../src/i18n/languages";
 
 type Msg = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string };
-type Resolution = { proposal?: { id: string; status: string } | null; role?: "PROPOSER" | "RESPONDER" | "PARTY" } | null;
+type Resolution = { proposal?: { id: string; status: string } | null; role?: "PROPOSER" | "RESPONDER" | "PARTY"; isOwner?: boolean } | null;
 type MatchInfo = { lost?: any; found?: any } | null;
 
 function dayKey(iso: string) {
@@ -485,9 +485,10 @@ function ChatScreen() {
 
       <ConfirmSheet
         visible={proposeOpen}
-        title={t("observation.resolution.proposeTitle")}
-        body={t("chat.resolution.proposeBody")}
-        confirmLabel={t("observation.resolution.sendProposal")}
+        // T1.9CC: the owner marks the case solved alone; the helper sends a proposal.
+        title={t(resolution?.isOwner ? "resolution.owner.title" : "observation.resolution.proposeTitle")}
+        body={t(resolution?.isOwner ? "resolution.owner.body" : "chat.resolution.proposeBody")}
+        confirmLabel={t(resolution?.isOwner ? "resolution.owner.confirm" : "observation.resolution.sendProposal")}
         cancelLabel={t("common.cancel")}
         onConfirm={() => void proposeResolution()}
         onCancel={() => setProposeOpen(false)}

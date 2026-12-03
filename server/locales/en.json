@@ -22,6 +22,8 @@
   "push.resolutionRejected.body": "The other party did not confirm that the case is resolved.",
   "push.resolutionConfirmed.title": "The case is confirmed resolved",
   "push.resolutionConfirmed.body": "The other party confirmed that the case is resolved.",
+  "push.resolutionClosedByOwner.title": "The owner has marked the case as solved",
+  "push.resolutionClosedByOwner.body": "Thank you for helping! The case has moved to history.",
   "push.observationMessage.title": "New observation message",
   "push.observationMessage.body": "You received a new message about an observation or possible find.",
   "push.safetyReport.title": "New chat report",

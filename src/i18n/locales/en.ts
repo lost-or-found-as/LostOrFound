@@ -2337,6 +2337,10 @@ export const en = {
   "alertAreas.defaultName": "Area {{n}}",
   "trust.thanksOpen": "Send a thank-you card to the finder",
   "bonus.returnedBefore": "Has returned {{count}} things before",
+  // T1.9CC: the owner marks the case solved alone.
+  "resolution.owner.title": "Mark the case as solved?",
+  "resolution.owner.body": "Did you get it back? Both cases move to history at once, and the person who helped you is told.",
+  "resolution.owner.confirm": "Yes, mark as solved",
 } as const;
 
 export type TranslationKey = keyof typeof en;

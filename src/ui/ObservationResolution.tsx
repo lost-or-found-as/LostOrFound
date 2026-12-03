@@ -22,7 +22,7 @@ type Props = {
 export function ObservationResolution({ controller, variant = "card", canPropose = true, proposeLabel }: Props) {
   const { t } = useI18n();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { status, role, busy, error, notice, propose, respond } = controller;
+  const { resolution, status, role, busy, error, notice, propose, respond } = controller;
 
   const confirmPropose = async () => {
     await propose();
@@ -107,9 +107,9 @@ export function ObservationResolution({ controller, variant = "card", canPropose
       {body}
       <ConfirmSheet
         visible={confirmOpen}
-        title={t("observation.resolution.confirmTitle")}
-        body={t("observation.resolution.proposeBody")}
-        confirmLabel={t("observation.resolution.sendProposal")}
+        title={t(resolution?.isOwner ? "resolution.owner.title" : "observation.resolution.confirmTitle")}
+        body={t(resolution?.isOwner ? "resolution.owner.body" : "observation.resolution.proposeBody")}
+        confirmLabel={t(resolution?.isOwner ? "resolution.owner.confirm" : "observation.resolution.sendProposal")}
         cancelLabel={t("common.cancel")}
         onConfirm={() => void confirmPropose()}
         onCancel={() => setConfirmOpen(false)}

@@ -22,6 +22,8 @@
   "push.resolutionRejected.body": "Die andere Person hat nicht bestätigt, dass der Fall gelöst ist.",
   "push.resolutionConfirmed.title": "Der Fall ist als gelöst bestätigt",
   "push.resolutionConfirmed.body": "Die andere Person hat bestätigt, dass der Fall gelöst ist.",
+  "push.resolutionClosedByOwner.title": "Die Person hat den Fall als gelöst markiert",
+  "push.resolutionClosedByOwner.body": "Danke für deine Hilfe! Der Fall ist jetzt im Verlauf.",
   "push.observationMessage.title": "Neue Nachricht zu einer Beobachtung",
   "push.observationMessage.body": "Du hast eine neue Nachricht zu einer Beobachtung oder einem möglichen Fund erhalten.",
   "push.safetyReport.title": "Neue Chat-Meldung",

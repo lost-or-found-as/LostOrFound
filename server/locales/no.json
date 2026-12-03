@@ -22,6 +22,8 @@
   "push.resolutionRejected.body": "Motparten bekreftet ikke at saken er løst.",
   "push.resolutionConfirmed.title": "Saken er bekreftet løst",
   "push.resolutionConfirmed.body": "Motparten har bekreftet at saken er løst.",
+  "push.resolutionClosedByOwner.title": "Eieren har markert saken som løst",
+  "push.resolutionClosedByOwner.body": "Takk for at du hjalp! Saken er flyttet til historikken.",
   "push.observationMessage.title": "Ny melding om observasjon",
   "push.observationMessage.body": "Du har fått en ny melding om en observasjon eller et mulig funn.",
   "push.safetyReport.title": "Ny rapport i chat",

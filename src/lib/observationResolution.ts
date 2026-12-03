@@ -14,6 +14,7 @@ import { codedError, userErrorMessage } from "./userError";
 export type ObservationResolution = {
   proposal?: { id: string; status: string } | null;
   role?: "PROPOSER" | "RESPONDER" | "PARTY";
+  isOwner?: boolean;
 } | null;
 
 // Result of the user's own last action, shown as a short notice.
@@ -73,8 +74,9 @@ export function useObservationResolution(observationId: string | undefined) {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ contextType: "OBSERVATION", contextId: String(observationId) }),
       });
-      await failIfNotOk(r, "RESOLUTION_PROPOSE_FAILED", "RESOLUTION_ALREADY_PENDING");
-      setNotice("sent");
+      const j = await failIfNotOk(r, "RESOLUTION_PROPOSE_FAILED", "RESOLUTION_ALREADY_PENDING");
+      // T1.9CC: the owner's own "solved" closes the case at once.
+      setNotice(j?.closed ? "closed" : "sent");
       await reload();
       return true;
     } catch (e) {
