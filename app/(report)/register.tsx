@@ -12,6 +12,9 @@
 // endringer» sends PATCH /reports/:id (emptied fields are cleared). The server keeps the rules for
 // big changes (what, when, where): free during the first 15 minutes, then at most three, an hour
 // apart. The old form (create-report.tsx) is gone.
+// T1.9CL: camera first. A new registration opens on PhotoStart (take or choose a photo, or skip);
+// the photo goes straight into the existing analysis. A found item photographed with the camera
+// gets the phone's position as its place and "now" as its time; the user can change both.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -70,6 +73,7 @@ import {
 import { ALL_COLOR_KEYS, COLOR_SWATCHES, COMMON_COLOR_KEYS, nextColors } from "../../src/ui/colorSwatches";
 import { theme } from "../../src/ui/theme";
 import { InlineNotice } from "../../src/ui/InlineNotice";
+import { PhotoStart } from "../../src/ui/PhotoStart";
 import { BottomSheet, Button, ConfirmSheet, InfoButton, ScreenHeader } from "../../src/ui/kit";
 import type { TranslationKey } from "../../src/i18n/locales/en";
 
@@ -132,7 +136,7 @@ export default function RegisterScreen() {
   const editId = typeof params.editReportId === "string" && params.editReportId ? params.editReportId : null;
   const isEdit = !!editId;
   const { language, t } = useI18n();
-  const { draft, setField, reset, flush, loading: draftLoading } = useReportDraft();
+  const { draft, setField, setLocation, reset, flush, loading: draftLoading } = useReportDraft();
   const rewardEnabled = useMemo(rewardEnabledForLocale, []);
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -173,6 +177,12 @@ export default function RegisterScreen() {
   const editSavedRef = useRef(false);
   const editPointRef = useRef<string | null>(null);
   const maxNewImages = Math.max(0, MAX_IMAGES - storedImages.length);
+  // T1.9CL: the photo step before the form (new registrations only).
+  const [photoStart, setPhotoStart] = useState(!isEdit);
+  const [startBusy, setStartBusy] = useState(false);
+  // T1.9CL: "lat,lng" of the place taken from the phone with the photo (the note hides when it moves).
+  const [placeFromPhoto, setPlaceFromPhoto] = useState<string | null>(null);
+  const autoPlaceRun = useRef(0);
 
   const type: "LOST" | "FOUND" = draft.type === "FOUND" ? "FOUND" : "LOST";
   const precision: OccurredPrecision = draft.occurredPrecision || "EXACT";
@@ -186,6 +196,12 @@ export default function RegisterScreen() {
     if (!draft.occurredAtISO) setField("occurredAtISO", new Date().toISOString());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftLoading, params.type, params.longAgo]);
+
+  // T1.9CL: a restored draft that already has an item goes straight to the form.
+  useEffect(() => {
+    if (!draftLoading && draft.subcategoryKey) setPhotoStart(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftLoading]);
 
   // T1.9BC: load the case into the form (once), with its stored photos.
   useEffect(() => {
@@ -315,12 +331,49 @@ export default function RegisterScreen() {
     setPhotoAi({ state: "done", suggestion: suggestion && suggestion.status !== "NO_ITEM" ? suggestion : null });
   };
 
-  const chooseImage = async (camera: boolean) => {
-    const uri = camera ? await captureOneImage() : await pickOneImage();
-    if (!uri) return;
+  const addImage = (uri: string) => {
     const next = [...images, uri].slice(0, maxNewImages);
     setImages(next);
     void runPhotoAnalysis(next, !!draft.subcategoryKey);
+  };
+
+  const chooseImage = async (camera: boolean) => {
+    const uri = camera ? await captureOneImage() : await pickOneImage();
+    if (!uri) return;
+    addImage(uri);
+  };
+
+  /** T1.9CL: a found item photographed now: the place is where the phone is, the time is now. */
+  const placeFromHere = async () => {
+    const run = ++autoPlaceRun.current;
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted || run !== autoPlaceRun.current) return;
+      const pos =
+        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null)) ??
+        (await Location.getLastKnownPositionAsync({ maxAge: 2 * 60 * 1000 }));
+      if (!pos || run !== autoPlaceRun.current) return;
+      const { latitude, longitude } = pos.coords;
+      setLocation({ latitude, longitude, radiusMeters: 10, confirmed: true });
+      setField("occurredPrecision", "EXACT");
+      setField("occurredAtISO", new Date().toISOString());
+      setPlaceFromPhoto(`${latitude},${longitude}`);
+    } catch {}
+  };
+
+  /** T1.9CL: the photo step: camera or album, then the form with the analysis running. */
+  const startWithPhoto = async (camera: boolean) => {
+    if (startBusy) return;
+    setStartBusy(true);
+    try {
+      const uri = camera ? await captureOneImage() : await pickOneImage();
+      if (!uri) return;
+      addImage(uri);
+      setPhotoStart(false);
+      if (camera && type === "FOUND" && !confirmed) void placeFromHere();
+    } finally {
+      setStartBusy(false);
+    }
   };
 
   /** T1.9AW: fills the empty fields the new photos found. */
@@ -583,6 +636,21 @@ export default function RegisterScreen() {
       <View style={[s.safe, s.center]}>
         <ActivityIndicator color={theme.colors.primary} />
       </View>
+    );
+
+  if (photoStart && !isEdit)
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <PhotoStart
+          type={type}
+          busy={startBusy}
+          onCamera={() => void startWithPhoto(true)}
+          onAlbum={() => void startWithPhoto(false)}
+          onSkip={() => setPhotoStart(false)}
+          onBack={() => router.back()}
+        />
+      </>
     );
 
   const selectedItem = draft.subcategoryKey
@@ -1124,7 +1192,11 @@ export default function RegisterScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("register.where.open")}
-              onPress={() => router.push({ pathname: "/(report)/map", params: { reportType: type } })}
+              onPress={() => {
+                // T1.9CL: a place chosen on the map wins over a position still on its way.
+                autoPlaceRun.current++;
+                router.push({ pathname: "/(report)/map", params: { reportType: type } });
+              }}
               style={s.mapBox}
             >
               {confirmed && lat != null && lng != null && type === "LOST" && usableAreas(draft.searchAreas).length > 0 ? (
@@ -1156,6 +1228,7 @@ export default function RegisterScreen() {
                 <Text style={s.mapPillText}>{confirmed ? t("register.where.change") : t("register.where.choose")}</Text>
               </View>
             </Pressable>
+            {confirmed && placeFromPhoto === `${lat},${lng}` && <Text style={s.mutedSmall}>{t("register.where.fromHere")}</Text>}
             {confirmed && (
               <View style={s.field}>
                 <Text style={s.label}>
