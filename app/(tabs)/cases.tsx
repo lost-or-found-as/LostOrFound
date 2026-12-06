@@ -3,10 +3,13 @@
 import React from "react";
 import MyReportsScreen from "../my-reports";
 import { InTab } from "../../src/ui/kit";
+import { useBackToProfile } from "../../src/lib/useBackToProfile";
 
 export default function CasesTab() {
+  // T1.9CF: back to Profile when opened from there.
+  const onBack = useBackToProfile();
   return (
-    <InTab>
+    <InTab onBack={onBack}>
       <MyReportsScreen />
     </InTab>
   );

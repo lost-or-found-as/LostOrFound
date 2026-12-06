@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "../../i18n/I18nProvider";
 import { theme } from "../theme";
 import { IconButton } from "./IconButton";
-import { useInTab } from "./InTab";
+import { useInTab, useTabBack } from "./InTab";
 
 type Props = {
   title: string;
@@ -22,7 +22,10 @@ type Props = {
 export function ScreenHeader({ title, subtitle, onBack, right, raised, children }: Props) {
   const { t } = useI18n();
   // T1.9BZ: no back button on a tab; the tab bar is the way around.
-  const back = useInTab() ? undefined : onBack;
+  // T1.9CF: except when the tab was opened from Profile: then back goes to Profile.
+  const inTab = useInTab();
+  const tabBack = useTabBack();
+  const back = inTab ? tabBack : onBack;
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, raised && styles.raised]}>
       <View style={styles.row}>

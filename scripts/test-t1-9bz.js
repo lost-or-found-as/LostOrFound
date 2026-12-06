@@ -26,9 +26,10 @@ ok(/brand: "#3150CD"/.test(read("src/ui/theme.ts")), "brand colour from the logo
 
 for (const [file, screen] of [["cases", "my-reports"], ["inbox", "messages"], ["alerts", "notifications"]]) {
   const s = read(`app/(tabs)/${file}.tsx`);
-  ok(new RegExp(`from "\\.\\./${screen}"`).test(s) && /<InTab>/.test(s) && !/Redirect|router\.push/.test(s), `${file} shows ${screen} inside the tab`);
+  ok(new RegExp(`from "\\.\\./${screen}"`).test(s) && /<InTab( onBack=\{onBack\})?>/.test(s) && !/Redirect|router\.push/.test(s), `${file} shows ${screen} inside the tab`);
 }
-ok(/const back = useInTab\(\) \? undefined : onBack;/.test(read("src/ui/kit/ScreenHeader.tsx")), "no back button on a tab");
+// T1.9CF: on a tab only the tab's own way back (from Profile) is shown.
+ok(/const back = inTab \? tabBack : onBack;/.test(read("src/ui/kit/ScreenHeader.tsx")), "no back button on a tab");
 ok(/const inTab = useInTab\(\);/.test(read("src/ui/AccountRequired.tsx")), "account view without back on a tab");
 
 // Links go to the tabs, so the bar stays.

@@ -103,9 +103,9 @@ export default function ProfileTab() {
   };
 
   const caseRows: MenuRow[] = [
-    { key: "cases", icon: "folder-open-outline", title: t("profile.cases"), onPress: () => router.navigate("/cases") },
+    { key: "cases", icon: "folder-open-outline", title: t("profile.cases"), onPress: () => router.navigate({ pathname: "/cases", params: { from: "profile" } }) },
     // T1.9BJ: all conversations in one place.
-    { key: "messages", icon: "chatbubbles-outline", title: t("messages.title"), onPress: () => router.navigate("/inbox") },
+    { key: "messages", icon: "chatbubbles-outline", title: t("messages.title"), onPress: () => router.navigate({ pathname: "/inbox", params: { from: "profile" } }) },
     { key: "alertAreas", icon: "map-outline", title: t("profile.alertAreas"), onPress: () => router.push("/alert-areas") },
     {
       key: "push",
