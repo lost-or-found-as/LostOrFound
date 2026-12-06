@@ -15,6 +15,10 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 
 process.env.SUPABASE_URL = process.env.SUPABASE_URL || "https://example.supabase.co";
 process.env.SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || "test";
+// CI installs no server packages: the database client is replaced by an empty stand-in, so
+// modules that load it can still be checked for their pure parts.
+const supaPath = path.join(root, "server/supabaseClient.js");
+require.cache[supaPath] = { id: supaPath, filename: supaPath, loaded: true, exports: { supaAdmin: {} } };
 
 const P = require(path.join(root, "server/lib/pushPolicy.js"));
 eq(P.RULES.dailyCap, 20, "20 a day");
