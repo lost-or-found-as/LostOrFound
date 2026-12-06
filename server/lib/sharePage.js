@@ -92,14 +92,69 @@ h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}.sub{margin:0;
 .btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--ink);color:var(--ink-text);font-weight:900;text-decoration:none}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1px solid var(--border);color:var(--text);font-weight:800;text-decoration:none;background:var(--card)}
 h2{margin:0;font-size:20px}p{margin:0}
+.stores{display:flex;gap:8px;flex-wrap:wrap}.stores .btn{flex:1;min-width:140px}.get{background:#E8ECFB;border-color:#C7D2FE}.kicker.home{background:#DCFCE7;color:#14532D}
 .opt{display:block;padding:8px 0}textarea{width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}.report-link{text-align:center}.report-link a{color:var(--muted)}`;
 
-function shell(lang, title, body, { noindex = true } = {}) {
-  return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${noindex ? '<meta name="robots" content="noindex">' : ""}<title>${esc(title)}</title><style>${STYLE}</style></head><body>${body}</body></html>`;
+// T1.9CJ: Open Graph, so Facebook and other apps show a picture, a title and a line of text when
+// the link is posted (og: { title, description, image, url }).
+function ogTags(og) {
+  if (!og) return "";
+  const tags = [
+    ["og:type", "website"],
+    ["og:site_name", "Lost or Found"],
+    ["og:title", og.title],
+    ["og:description", og.description],
+    ["og:url", og.url],
+    ["og:image", og.image],
+    ["og:image:width", og.image ? "1200" : ""],
+    ["og:image:height", og.image ? "630" : ""],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`);
+  if (og.image) tags.push(`<meta name="twitter:card" content="summary_large_image">`);
+  if (og.description) tags.push(`<meta name="description" content="${esc(og.description)}">`);
+  return tags.join("");
+}
+
+function shell(lang, title, body, { noindex = true, og = null } = {}) {
+  return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${noindex ? '<meta name="robots" content="noindex">' : ""}<title>${esc(title)}</title>${ogTags(og)}<style>${STYLE}</style></head><body>${body}</body></html>`;
+}
+
+// T1.9CJ: the stores. Google Play only once its listing exists (PLAY_STORE_URL on the server).
+const APP_STORE_URL = "https://apps.apple.com/app/id6778803831";
+function storeLinks(lang, env = process.env) {
+  const play = String(env.PLAY_STORE_URL || "").trim();
+  return `<section class="card get">
+<h2>${esc(message(lang, "share.getTitle"))}</h2>
+<p>${esc(message(lang, "share.getBody"))}</p>
+<div class="stores"><a class="btn" href="${APP_STORE_URL}">App Store</a>${play ? `<a class="btn" href="${esc(play)}">Google Play</a>` : ""}</div>
+</section>`;
+}
+
+/** Texts for the Open Graph preview and the share picture. kind: LOST | FOUND | HOME. */
+function shareText(report, lang, kind) {
+  const c = pageContent(report, lang);
+  const area = areaName(report?.location_label);
+  if (kind === "HOME") {
+    return {
+      kicker: message(lang, "share.home.kicker"),
+      heading: c.found ? c.subheading || c.shortName : c.heading,
+      meta: [area, report?.solved_at ? message(lang, "share.home.on", { date: formatDate(report.solved_at, lang) }) : ""].filter(Boolean).join(" · "),
+      ask: message(lang, "share.home.ask"),
+      footer: message(lang, "share.home.footer"),
+    };
+  }
+  return {
+    kicker: c.kicker,
+    heading: c.found ? c.subheading || c.shortName : c.heading,
+    meta: [area, c.since].filter(Boolean).join(" · "),
+    ask: message(lang, c.found ? "share.card.askFound" : "share.card.ask"),
+    footer: "lostorfound.app",
+  };
 }
 
 /** The public page. photoUrl may be null. */
-function renderSharePage({ report, lang, photoUrl, posterUrl, reportUrl }) {
+function renderSharePage({ report, lang, photoUrl, posterUrl, reportUrl, og = null }) {
   const c = pageContent(report, lang);
   const body = `<main>
 <span class="brand">Lost or Found</span>
@@ -117,12 +172,29 @@ ${c.temperament ? `<div class="warn">${esc(c.temperament)}</div>` : ""}
 <h2>${esc(message(lang, c.found ? "share.foundCta" : "share.seenIt"))}</h2>
 <p>${esc(message(lang, c.found ? "share.foundCtaBody" : "share.seenItBody"))}</p>
 <a class="btn" href="lostorfound://">${esc(message(lang, "share.openApp"))}</a>
-<a class="btn2" href="https://lostorfound.app">${esc(message(lang, "share.getApp"))}</a>
 </section>
 ${posterUrl ? `<a class="btn2" href="${esc(posterUrl)}">${esc(message(lang, "share.posterPrint"))}</a>` : ""}
+${storeLinks(lang)}
 ${reportUrl ? `<p class="meta report-link"><a href="${esc(reportUrl)}" rel="nofollow">${esc(message(lang, "share.report.link"))}</a></p>` : ""}
 </main>`;
-  return shell(lang, `${c.kicker}: ${c.heading}`, body);
+  return shell(lang, `${c.kicker}: ${c.heading}`, body, { og });
+}
+
+/** T1.9CJ: the good news page for a solved case («Kom hjem»). */
+function renderHomePage({ report, lang, photoUrl, og = null }) {
+  const t = shareText(report, lang, "HOME");
+  const body = `<main>
+<span class="brand">Lost or Found</span>
+<section class="card">
+${photoUrl ? `<img class="photo" src="${esc(photoUrl)}" alt="${esc(t.heading)}">` : ""}
+<span class="kicker home">${esc(t.kicker)}</span>
+<h1>${esc(t.heading)}</h1>
+${t.meta ? `<p class="meta">${esc(t.meta)}</p>` : ""}
+<p>${esc(t.ask)}</p>
+</section>
+${storeLinks(lang)}
+</main>`;
+  return shell(lang, `${t.kicker}: ${t.heading}`, body, { og });
 }
 
 function renderClosedPage({ lang }) {
@@ -196,4 +268,4 @@ ${qrSvg ? posterTabs(c.shortName, qrSvg) : ""}
   return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(`${c.kicker}: ${c.heading}`)}</title><style>${style}</style></head><body>${body}</body></html>`;
 }
 
-module.exports = { isAnimal, TEAR_OFF_TABS, posterTabs, esc, shell, areaName, pageContent, renderSharePage, renderClosedPage, renderPoster, renderReportForm, renderReportThanks, REPORT_REASONS };
+module.exports = { isAnimal, TEAR_OFF_TABS, posterTabs, esc, shell, ogTags, storeLinks, shareText, renderHomePage, APP_STORE_URL, areaName, pageContent, renderSharePage, renderClosedPage, renderPoster, renderReportForm, renderReportThanks, REPORT_REASONS };

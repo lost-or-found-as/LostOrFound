@@ -181,5 +181,13 @@
   "email.pushFlood.subject": "Lost or Found: the push flood guard has tripped",
   "email.pushFlood.body": "The server sent {{sentInWindow}} pushes in {{minutes}} minutes. Pushes that can wait are stopped for {{pauseMinutes}} minutes. The notices are still in the app.\n\nLook for [push][alarm] in the Render log and in Sentry.",
   "email.pushFailures.subject": "Lost or Found: many pushes are failing",
-  "email.pushFailures.body": "{{failed}} of {{sent}} pushes in the last hour failed.\n\nLook for [notify] in the Render log and in Sentry."
+  "email.pushFailures.body": "{{failed}} of {{sent}} pushes in the last hour failed.\n\nLook for [notify] in the Render log and in Sentry.",
+  "share.getTitle": "Lost something yourself?",
+  "share.getBody": "Lost or Found compares what you lost with everything that is found – and tells you when something looks similar.",
+  "share.home.kicker": "Back home",
+  "share.home.on": "solved {{date}}",
+  "share.home.ask": "Thanks to a helpful neighbour who said so in Lost or Found.",
+  "share.home.footer": "Lost something? lostorfound.app",
+  "share.card.ask": "Have you seen it? Tap and tell us – fully anonymous.",
+  "share.card.askFound": "Is it yours? Tap and describe it, and the finder gets in touch."
 }

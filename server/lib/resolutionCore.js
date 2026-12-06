@@ -28,7 +28,10 @@ function canHandOver(kind, p) {
 /** Closes the cases, ends paid reach, marks the observation, and gives the helper the bonus. */
 async function closeAndAward(kind, id, p, now = new Date().toISOString()) {
   for (const rid of p.reportIds.filter(Boolean)) {
-    await supaAdmin.from("reports").update({ status: "CLOSED", closed_at: now }).eq("id", rid).is("deleted_at", null);
+    // T1.9CJ: solved_at lets the owner share «Kom hjem». Before that migration, close without it.
+    const closedSolved = await supaAdmin.from("reports").update({ status: "CLOSED", closed_at: now, solved_at: now }).eq("id", rid).is("deleted_at", null);
+    if (closedSolved.error && /solved_at/.test(String(closedSolved.error.message || "")))
+      await supaAdmin.from("reports").update({ status: "CLOSED", closed_at: now }).eq("id", rid).is("deleted_at", null);
     await supaAdmin.from("geo_alert_campaigns").update({ status: "COMPLETED", completed_at: now, updated_at: now }).eq("report_id", rid).eq("status", "ACTIVE");
     await supaAdmin
       .from("report_entitlements")

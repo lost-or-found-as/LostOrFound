@@ -9,7 +9,8 @@
 const express = require("express");
 const { supaAdmin } = require("../supabaseClient");
 const { pickLanguage } = require("../lib/pageLanguage");
-const { renderSharePage, renderClosedPage, renderPoster, renderReportForm, renderReportThanks, isAnimal } = require("../lib/sharePage");
+const { renderSharePage, renderClosedPage, renderPoster, renderReportForm, renderReportThanks, renderHomePage, shareText, isAnimal } = require("../lib/sharePage");
+const shareCard = require("../lib/shareCard");
 const contentReports = require("../lib/contentReports");
 const { notifyAdminsContent, notifyOwnerHidden } = require("../lib/adminAlert");
 const { splitImagePath, firstImagePathByReport } = require("../lib/reportThumbnails");
@@ -18,7 +19,8 @@ const { clientIp } = require("../lib/clientIp");
 const router = express.Router();
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,40}$/;
 const PHOTO_TTL_SECONDS = 60 * 60;
-const SHARE_COLUMNS = "id, type, status, category, subcategory_key, subcategory_custom, color, brand, occurred_at, location_label, description, pet_name, pet_breed, pet_temperament, deleted_at, closed_at, hidden_at";
+const SHARE_COLUMNS = "id, type, status, category, subcategory_key, subcategory_custom, color, brand, occurred_at, location_label, description, pet_name, pet_breed, pet_temperament, deleted_at, closed_at, hidden_at, solved_at";
+const SHARE_COLUMNS_OLD = SHARE_COLUMNS.replace(", solved_at", "");
 
 function publicBase(req) {
   const configured = String(process.env.PUBLIC_API_URL || "").replace(/\/+$/, "");
@@ -27,14 +29,53 @@ function publicBase(req) {
 
 async function sharedReport(token) {
   if (!TOKEN_RE.test(String(token || ""))) return null;
-  const { data, error } = await supaAdmin.from("reports").select(SHARE_COLUMNS).eq("share_token", token).maybeSingle();
-  if (error) throw error;
-  return data || null;
+  let q = await supaAdmin.from("reports").select(SHARE_COLUMNS).eq("share_token", token).maybeSingle();
+  // Before the T1.9CJ migration solved_at is missing: read without it.
+  if (q.error && /solved_at/.test(String(q.error.message || ""))) q = await supaAdmin.from("reports").select(SHARE_COLUMNS_OLD).eq("share_token", token).maybeSingle();
+  if (q.error) throw q.error;
+  return q.data || null;
 }
 
 // T1.9BR: a found animal can be shared too.
 const isOpen = (r) =>
   r && (r.type === "LOST" || (r.type === "FOUND" && isAnimal(r))) && r.status === "ACTIVE" && !r.deleted_at && !r.closed_at && !r.hidden_at;
+
+// T1.9CJ: a solved case («Kom hjem») keeps its link, for the good news.
+const isHome = (r) => r && !!r.solved_at && !r.deleted_at && !r.hidden_at;
+const shareKind = (r) => (isOpen(r) ? (r.type === "FOUND" ? "FOUND" : "LOST") : isHome(r) ? "HOME" : null);
+
+/** The first checked photo as a data URI for the share picture (at most 6 MB), or null. */
+async function photoDataUri(reportId) {
+  try {
+    const { data, error } = await supaAdmin.from("report_images").select("id, report_id, path, sort_order").eq("report_id", reportId).eq("moderation_status", "OK");
+    if (error) throw error;
+    const split = splitImagePath(firstImagePathByReport(data).get(reportId));
+    if (!split) return null;
+    const ext = String(split.objectPath.split(".").pop() || "").toLowerCase();
+    const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    const file = await supaAdmin.storage.from(split.bucket).download(split.objectPath);
+    if (file.error || !file.data) return null;
+    const buf = Buffer.from(await file.data.arrayBuffer());
+    if (buf.length > 6 * 1024 * 1024) return null;
+    return `data:${mime};base64,${buf.toString("base64")}`;
+  } catch (e) {
+    console.warn("[share] card photo failed", e?.message || e);
+    return null;
+  }
+}
+
+function ogFor(req, report, lang, kind) {
+  const base = `${publicBase(req)}/s/${encodeURIComponent(req.params.token)}`;
+  const t = shareText(report, lang, kind);
+  // The picture changes when the case is solved; otherwise Facebook keeps its copy.
+  const stamp = report.solved_at ? "home" : "open";
+  return {
+    title: `${t.kicker}: ${t.heading}`,
+    description: [t.meta, t.ask].filter(Boolean).join(". "),
+    url: `${base}?lang=${lang}`,
+    image: `${base}/card.png?lang=${lang}&v=${stamp}`,
+  };
+}
 
 async function photoUrl(reportId) {
   try {
@@ -77,9 +118,13 @@ router.get("/:token", async (req, res) => {
   const lang = pickLanguage(req.query.lang, req.header("Accept-Language"));
   try {
     const report = await sharedReport(req.params.token);
+    if (isHome(report) && !isOpen(report)) {
+      return send(res, 200, renderHomePage({ report, lang, photoUrl: await photoUrl(report.id), og: ogFor(req, report, lang, "HOME") }));
+    }
     if (!isOpen(report)) return send(res, report ? 410 : 404, renderClosedPage({ lang }));
     const base = publicBase(req);
     const html = renderSharePage({
+      og: ogFor(req, report, lang, shareKind(report)),
       report,
       lang,
       photoUrl: await photoUrl(report.id),
@@ -90,6 +135,31 @@ router.get("/:token", async (req, res) => {
   } catch (e) {
     console.error("[share] page failed", e?.message || e);
     return send(res, 500, renderClosedPage({ lang }));
+  }
+});
+
+// T1.9CJ: the share picture (PNG 1200 × 630) that Facebook shows with the link.
+router.get("/:token/card.png", async (req, res) => {
+  const lang = pickLanguage(req.query.lang, req.header("Accept-Language"));
+  try {
+    const report = await sharedReport(req.params.token);
+    const kind = shareKind(report);
+    if (!kind) return res.status(404).end();
+    const key = `${req.params.token}:${lang}:${kind}`;
+    let png = shareCard.cacheGet(key);
+    if (!png) {
+      const t = shareText(report, lang, kind);
+      png = shareCard.renderPng(shareCard.cardSvg({ kind, ...t, photo: await photoDataUri(report.id) }));
+      if (!png) return res.status(503).end();
+      shareCard.cacheSet(key, png);
+    }
+    res.set("Content-Type", "image/png");
+    res.set("Cache-Control", "public, max-age=3600");
+    res.set("X-Robots-Tag", "noindex");
+    return res.send(png);
+  } catch (e) {
+    console.error("[share] card failed", e?.message || e);
+    return res.status(500).end();
   }
 });
 

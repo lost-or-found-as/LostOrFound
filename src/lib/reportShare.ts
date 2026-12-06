@@ -29,8 +29,9 @@ export async function stopSharing(reportId: string): Promise<void> {
 }
 
 /** Page and poster addresses; the public pages exist in Norwegian and English. */
-export function shareUrls(token: string, language: Lang): { page: string; poster: string } {
+export function shareUrls(token: string, language: Lang, home = false): { page: string; poster: string; card: string } {
   const lang = language === "no" ? "no" : "en";
   const base = `${API_BASE_URL}/s/${encodeURIComponent(token)}`;
-  return { page: `${base}?lang=${lang}`, poster: `${base}/poster?lang=${lang}` };
+  // T1.9CJ: the picture Facebook shows (the server sends the same address in og:image).
+  return { page: `${base}?lang=${lang}`, poster: `${base}/poster?lang=${lang}`, card: `${base}/card.png?lang=${lang}&v=${home ? "home" : "open"}` };
 }

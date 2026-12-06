@@ -174,5 +174,13 @@
   "email.pushFlood.subject": "Lost or Found: Push-Flutschutz ausgelöst",
   "email.pushFlood.body": "Der Server hat {{sentInWindow}} Pushes in {{minutes}} Minuten gesendet. Pushes, die warten können, sind für {{pauseMinutes}} Minuten gestoppt.",
   "email.pushFailures.subject": "Lost or Found: viele Pushes schlagen fehl",
-  "email.pushFailures.body": "{{failed}} von {{sent}} Pushes in der letzten Stunde sind fehlgeschlagen."
+  "email.pushFailures.body": "{{failed}} von {{sent}} Pushes in der letzten Stunde sind fehlgeschlagen.",
+  "share.getTitle": "Selbst etwas verloren?",
+  "share.getBody": "Lost or Found vergleicht, was du verloren hast, mit allem, was gefunden wird – und sagt Bescheid.",
+  "share.home.kicker": "Wieder zu Hause",
+  "share.home.on": "gelöst am {{date}}",
+  "share.home.ask": "Danke an einen hilfsbereiten Nachbarn, der in Lost or Found Bescheid gesagt hat.",
+  "share.home.footer": "Etwas verloren? lostorfound.app",
+  "share.card.ask": "Hast du es gesehen? Tippe und sag Bescheid – ganz anonym.",
+  "share.card.askFound": "Gehört es dir? Tippe und beschreibe es, dann meldet sich der Finder."
 }

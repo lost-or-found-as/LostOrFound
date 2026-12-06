@@ -66,6 +66,7 @@ import { PetSightingsCard } from "../../src/ui/PetSightingsCard";
 import { PetSearchTips } from "../../src/ui/PetSearchTips";
 import { LiveActivityCard } from "../../src/ui/LiveActivityCard";
 import { PushAskSheet } from "../../src/ui/PushAskSheet";
+import { ShareCaseSheet } from "../../src/ui/ShareCaseSheet";
 import { reachOffer } from "../../src/lib/areaVisibility";
 import type { TranslationKey } from "../../src/i18n/locales/en";
 
@@ -102,6 +103,8 @@ function Screen() {
   // T1.9AK: share link and poster.
   const [shareBusy, setShareBusy] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
+  // T1.9CJ: the share sheet (Facebook first) and its addresses.
+  const [shareSheet, setShareSheet] = useState<{ page: string; card: string; poster: string } | null>(null);
   // T1.9R: consent before a paid extension (reset each time the sheet opens).
   const [consent, setConsent] = useState(false);
   useEffect(() => setConsent(false), [confirm]);
@@ -281,15 +284,18 @@ function Screen() {
   // T1.9AK: a lost, open case can be shared as a page and a poster.
   // T1.9BR: a found animal too (picture, kind, area and date only).
   const canShare = (lost || animal) && !closed && !expired;
+  // T1.9CJ: a solved case can share the good news («Kom hjem»).
+  const solved = closed && !!(r as any).solved_at;
+  const canShareHome = (lost || animal) && solved;
   const shareCase = async (kind: "link" | "poster") => {
     setShareError(null);
     setShareBusy(true);
     try {
       const token = r.share_token || (await startSharing(String(r.id)));
       if (!r.share_token) setData((prev) => (prev ? { ...prev, report: { ...prev.report, share_token: token } } : prev));
-      const urls = shareUrls(token, language);
+      const urls = shareUrls(token, language, solved);
       if (kind === "poster") await WebBrowser.openBrowserAsync(urls.poster);
-      else await Share.share({ message: `${t(lost ? "caseDetail.share.message" : "caseDetail.share.messageFound", { title })}\n${urls.page}` });
+      else setShareSheet(urls);
     } catch (e) {
       setShareError(userErrorMessage(e, t, "caseDetail.share.failed", "report.share"));
     } finally {
@@ -571,6 +577,16 @@ function Screen() {
           />
         )}
 
+        {/* T1.9CJ: the good news, once the case is solved */}
+        {canShareHome && (
+          <View style={s.card}>
+            <Text style={s.h2}>{t("caseDetail.shareHome.title")}</Text>
+            <Text style={s.shareBody}>{t("caseDetail.shareHome.body")}</Text>
+            <Button label={t("caseDetail.shareHome.button")} variant="brand" busy={shareBusy} onPress={() => void shareCase("link")} />
+            {!!shareError && <InlineNotice tone="warning" title={shareError} style={s.notice} />}
+          </View>
+        )}
+
         {/* T1.9AK: share link and poster */}
         {canShare && (
           <View style={s.card}>
@@ -742,6 +758,16 @@ mapType={APP_MAP_TYPE}
       >
         {confirm === "reactivate" && <WithdrawalConsent checked={consent} onChange={setConsent} />}
       </ConfirmSheet>
+
+      <ShareCaseSheet
+        visible={!!shareSheet}
+        onClose={() => setShareSheet(null)}
+        pageUrl={shareSheet?.page ?? ""}
+        cardUrl={shareSheet?.card ?? ""}
+        home={solved}
+        message={t(solved ? "caseDetail.shareHome.message" : lost ? "caseDetail.share.message" : "caseDetail.share.messageFound", { title })}
+        onPoster={!solved && shareSheet ? () => void WebBrowser.openBrowserAsync(shareSheet.poster) : undefined}
+      />
 
       <PushAskSheet ready={justCreated && !createdOpen && !viewer && !!data} item={data ? title.toLowerCase() : undefined} />
 

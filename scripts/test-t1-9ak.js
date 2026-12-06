@@ -73,6 +73,7 @@ for (const lang of ["no", "en", "de"]) {
 const screen = read("app/report-details/[id].tsx");
 ok(/const canShare = \(lost \|\| animal\) && !closed && !expired/.test(screen), "share card only for open lost cases (T1.9BR: and found animals)");
 ok(/caseDetail\.share\.stop/.test(screen) && /stopSharing\(/.test(screen), "owner can stop sharing");
-ok(/WebBrowser\.openBrowserAsync\(urls\.poster\)/.test(screen) && /Share\.share\(/.test(screen), "poster opens in the browser, link via the share sheet");
+// T1.9CJ: the link goes through ShareCaseSheet (Facebook first).
+ok(/WebBrowser\.openBrowserAsync\(urls\.poster\)/.test(screen) && /Share\.share\(/.test(read("src/ui/ShareCaseSheet.tsx")), "poster opens in the browser, link via the share sheet");
 
 console.log(`OK: T1.9AK checks passed (${n} assertions).`);

@@ -181,5 +181,13 @@
   "email.pushFlood.subject": "Lost or Found: flomvernet for push har slått inn",
   "email.pushFlood.body": "Serveren sendte {{sentInWindow}} push på {{minutes}} minutter. Push som kan vente, er stoppet i {{pauseMinutes}} minutter. Varslene ligger fortsatt i appen.\n\nSe i Render-loggen etter [push][alarm] og i Sentry.",
   "email.pushFailures.subject": "Lost or Found: mange push feiler",
-  "email.pushFailures.body": "{{failed}} av {{sent}} push den siste timen feilet.\n\nSe i Render-loggen etter [notify] og i Sentry."
+  "email.pushFailures.body": "{{failed}} av {{sent}} push den siste timen feilet.\n\nSe i Render-loggen etter [notify] og i Sentry.",
+  "share.getTitle": "Mistet du noe selv?",
+  "share.getBody": "Lost or Found sammenligner det du har mistet med alt som blir funnet – og sier fra når noe ligner.",
+  "share.home.kicker": "Kom hjem",
+  "share.home.on": "løst {{date}}",
+  "share.home.ask": "Takk til en hjelpsom nabo som sa fra i Lost or Found.",
+  "share.home.footer": "Mistet noe? lostorfound.app",
+  "share.card.ask": "Har du sett den? Trykk og si fra – helt anonymt.",
+  "share.card.askFound": "Er det ditt? Trykk og beskriv det, så tar finneren kontakt."
 }
