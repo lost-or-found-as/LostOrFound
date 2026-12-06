@@ -7,7 +7,22 @@ import { noticesChanged } from "../src/lib/noticeCounts";
 import { SkeletonDetail, SkeletonList } from "../src/ui/Skeleton";
 import { animateNextLayout } from "../src/lib/haptics";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, SectionList, Pressable, StyleSheet, ActivityIndicator, RefreshControl } from "react-native";
+import { View, Text, SectionList, Pressable, StyleSheet, ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import * as Location from "expo-location";
+import { categoryName } from "../src/i18n/catalog";
+import {
+  DEFAULT_NEARBY_FILTERS,
+  DISTANCES,
+  PERIODS,
+  distanceMeters,
+  filterNearby,
+  kmText,
+  presentCategories,
+  readNearbyFilters,
+  saveNearbyFilters,
+  type NearbyFilters,
+  type Point,
+} from "../src/lib/nearbyFilters";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
@@ -200,6 +215,46 @@ function NotificationsScreen() {
   const [notice, setNotice] = useState<ScreenNotice>(null);
   const [pendingDelete, setPendingDelete] = useState<Notif | null>(null);
   const [selectedTab, setSelectedTab] = useState<"mine" | "nearby">(params.tab === "nearby" ? "nearby" : "mine");
+  // T1.9CD: paging (the server sends 80 at a time) and filters for «I nærheten».
+  const [hasMore, setHasMore] = useState(false);
+  const [oldest, setOldest] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [filters, setFilters] = useState<NearbyFilters>(DEFAULT_NEARBY_FILTERS);
+  const [me, setMe] = useState<Point | null>(null);
+  useEffect(() => {
+    void readNearbyFilters().then(setFilters);
+    // The phone's last known position, only if location is already allowed (no prompt here).
+    void Location.getForegroundPermissionsAsync()
+      .then(async (p) => {
+        if (p.status !== "granted") return;
+        const pos = await Location.getLastKnownPositionAsync();
+        if (pos) setMe({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      })
+      .catch(() => {});
+  }, []);
+  const changeFilters = useCallback((patch: Partial<NearbyFilters>) => {
+    setFilters((current) => {
+      const next = { ...current, ...patch };
+      saveNearbyFilters(next);
+      return next;
+    });
+  }, []);
+  // Choosing a distance asks for location the first time.
+  const chooseDistance = useCallback(async () => {
+    const next = DISTANCES[(DISTANCES.indexOf(filters.distance) + 1) % DISTANCES.length];
+    changeFilters({ distance: next });
+    if (next && !me) {
+      try {
+        const p = await Location.requestForegroundPermissionsAsync();
+        if (p.status === "granted") {
+          const pos = (await Location.getLastKnownPositionAsync()) || (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+          if (pos) setMe({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+        }
+      } catch {
+        // Without a position the distance filter keeps every case.
+      }
+    }
+  }, [filters.distance, me, changeFilters]);
   useEffect(() => {
     if (params.tab === "nearby") setSelectedTab("nearby");
   }, [params.tab]);
@@ -226,6 +281,8 @@ function NotificationsScreen() {
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw Object.assign(new Error(data?.error || `HTTP_${r.status}`), { status: r.status });
         setItems(compactNotifications((data?.notifications ?? []) as Notif[]));
+        setHasMore(data?.hasMore === true);
+        setOldest(typeof data?.oldest === "string" ? data.oldest : null);
         setNotice(null);
       } catch (e: any) {
         setNotice({
@@ -243,6 +300,31 @@ function NotificationsScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // T1.9CD: the next 80, older than what is shown.
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore || !oldest) return;
+    setLoadingMore(true);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const r = await fetch(`${API_BASE_URL}/notifications?limit=80&lang=${language}&before=${encodeURIComponent(oldest)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) return;
+      setItems((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        return compactNotifications([...prev, ...((data?.notifications ?? []) as Notif[]).filter((x) => !seen.has(x.id))]);
+      });
+      setHasMore(data?.hasMore === true);
+      setOldest(typeof data?.oldest === "string" ? data.oldest : null);
+    } catch {
+      // The list stays as it is; scrolling again tries once more.
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, oldest, getToken, language]);
 
   const markRead = useCallback(
     async (id: string) => {
@@ -430,7 +512,10 @@ function NotificationsScreen() {
   }, []);
   const mineItems = useMemo(() => items.filter((item) => !isNearbyNotification(item)), [items, isNearbyNotification]);
   const nearbyItems = useMemo(() => items.filter(isNearbyNotification), [items, isNearbyNotification]);
-  const visibleItems = selectedTab === "nearby" ? nearbyItems : mineItems;
+  const nearbyCategories = useMemo(() => presentCategories(nearbyItems as any[]), [nearbyItems]);
+  const nearbyShown = useMemo(() => filterNearby(nearbyItems as any[], filters, me) as Notif[], [nearbyItems, filters, me]);
+  const filtering = filters.category != null || filters.onlyNew || filters.period !== "ALL" || filters.distance !== 0;
+  const visibleItems = selectedTab === "nearby" ? nearbyShown : mineItems;
   const mineUnread = useMemo(() => mineItems.filter((x) => !x.read_at).length, [mineItems]);
   const nearbyUnread = useMemo(() => nearbyItems.filter((x) => !x.read_at).length, [nearbyItems]);
   const unreadCount = mineUnread + nearbyUnread;
@@ -535,19 +620,75 @@ function NotificationsScreen() {
             stickySectionHeadersEnabled={false}
             contentContainerStyle={styles.list}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load("refresh")} />}
+            onEndReachedThreshold={0.4}
+            onEndReached={() => void loadMore()}
             ListEmptyComponent={
-              <EmptyState
-                icon="notifications-outline"
-                title={selectedTab === "nearby" ? t("notifications.no.nearby.alerts.yet") : t("notifications.no.case.notifications.yet")}
-                body={selectedTab === "nearby" ? t("notifications.emptyBodyNearby") : t("notifications.emptyBody")}
-              />
+              selectedTab === "nearby" && filtering && nearbyItems.length ? (
+                <EmptyState icon="funnel-outline" title={t("notifications.filter.noneTitle")} body={t("notifications.filter.noneBody")} />
+              ) : (
+                <EmptyState
+                  icon="notifications-outline"
+                  title={selectedTab === "nearby" ? t("notifications.no.nearby.alerts.yet") : t("notifications.no.case.notifications.yet")}
+                  body={selectedTab === "nearby" ? t("notifications.emptyBodyNearby") : t("notifications.emptyBody")}
+                />
+              )
             }
             renderSectionHeader={({ section }) => <Text style={styles.sectionTitle}>{section.title}</Text>}
             ListHeaderComponent={
-              selectedTab === "nearby" && sections.length ? <Text style={styles.nearbyHeading}>{t("notifications.nearbyHeading")}</Text> : undefined
+              selectedTab === "nearby" && nearbyItems.length ? (
+                <View style={styles.filterBlock}>
+                  <Text style={styles.nearbyHeading}>{t("notifications.nearbyHeading")}</Text>
+                  <Text style={styles.filterCount}>{t("notifications.filter.count", { count: nearbyShown.length })}</Text>
+                  {/* T1.9CD: categories that are in the list; then only new, period and distance. */}
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                    {[null, ...nearbyCategories].map((c) => {
+                      const on = filters.category === c;
+                      return (
+                        <Pressable
+                          key={c || "ALL"}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: on }}
+                          onPress={() => changeFilters({ category: c })}
+                          style={[styles.chip, on && styles.chipOn]}
+                        >
+                          <Text style={[styles.chipText, on && styles.chipTextOn]}>{c ? categoryName(c, language as any) : t("notifications.filter.all")}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                  <View style={styles.chipRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: filters.onlyNew }}
+                      onPress={() => changeFilters({ onlyNew: !filters.onlyNew })}
+                      style={[styles.chipSmall, filters.onlyNew && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, filters.onlyNew && styles.chipTextOn]}>{t("notifications.filter.onlyNew")}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => changeFilters({ period: PERIODS[(PERIODS.indexOf(filters.period) + 1) % PERIODS.length] })}
+                      style={[styles.chipSmall, filters.period !== "ALL" && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, filters.period !== "ALL" && styles.chipTextOn]}>{t(`notifications.filter.period.${filters.period}` as TranslationKey)} ▾</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void chooseDistance()}
+                      style={[styles.chipSmall, filters.distance !== 0 && styles.chipOn]}
+                    >
+                      <Text style={[styles.chipText, filters.distance !== 0 && styles.chipTextOn]}>
+                        {filters.distance ? t("notifications.filter.within", { km: filters.distance / 1000 }) : t("notifications.filter.anyDistance")} ▾
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : undefined
             }
             ListFooterComponent={
-              selectedTab === "nearby" ? (
+              loadingMore ? (
+                <View style={styles.loadingMore}><SkeletonList rows={2} thumb={false} /></View>
+              ) : selectedTab === "nearby" ? (
                 <View style={styles.nearbyFooter}>
                   <Text style={styles.nearbyFooterText}>{t("notifications.nearbyFooter")}</Text>
                   <Pressable accessibilityRole="link" onPress={() => router.push("/alert-areas")} style={styles.nearbyFooterLink} hitSlop={6}>
@@ -595,6 +736,13 @@ function NotificationsScreen() {
                         {caseLabel}
                       </Text>
                     )}
+                    {/* T1.9CD: where, and about how far from you. */}
+                    {selectedTab === "nearby" && (() => {
+                      const ctx: any = item.report_context;
+                      const d = distanceMeters(me, ctx?.point || null);
+                      const where = [ctx?.location_label, d != null ? t("notifications.about.km", { km: kmText(d, language) }) : ""].filter(Boolean).join(" · ");
+                      return where ? <Text style={styles.caseContext} numberOfLines={1}>{where}</Text> : null;
+                    })()}
                     {/* T1.9AM: area alerts (with push) are marked; «Synlig i nærheten» is not. */}
                     {selectedTab === "nearby" && String(item.title || "") !== "AREA_VISIBILITY" && (
                       <Text style={styles.alertedTag}>{t("notifications.alertedTag")}</Text>
@@ -654,6 +802,15 @@ const styles = StyleSheet.create({
   noticeWrap: { paddingHorizontal: 16, paddingTop: 8 },
   notice: { marginTop: 0 },
   list: { padding: 16, paddingTop: 4, paddingBottom: 32, flexGrow: 1 },
+  filterBlock: { gap: 8, marginBottom: 4 },
+  filterCount: { fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary, marginTop: -4 },
+  chipRow: { flexDirection: "row", gap: 8, flexWrap: "nowrap" },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
+  chipSmall: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
+  chipOn: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
+  chipText: { fontSize: 13, fontWeight: "700", color: theme.colors.text },
+  chipTextOn: { color: "#FFFFFF" },
+  loadingMore: { marginVertical: 16 },
   // T1.9AM
   alertedTag: {
     alignSelf: "flex-start",

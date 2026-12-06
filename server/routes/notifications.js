@@ -19,6 +19,7 @@ const { isAdmin } = require("../lib/chatSafety");
 const { loadClosedNearbyIds } = require("../lib/nearbyClosed");
 const { normalizeLanguage } = require("../lib/languages");
 const { localizedStored } = require("../lib/messages");
+const { roundedPoint } = require("../lib/roundedPoint");
 
 if (!supaAdmin || typeof supaAdmin.from !== "function") {
   throw new Error(
@@ -273,34 +274,43 @@ async function getReportContext(notification, userId) {
   const result = await supaAdmin
     .from("reports")
     .select(
-      "id,type,category,subcategory_key,subcategory_custom,color,brand,location_label",
+      "id,type,category,subcategory_key,subcategory_custom,color,brand,location_label,lat,lng",
     )
     .eq("id", reportId)
     .is("deleted_at", null)
     .maybeSingle();
-  return result.error ? null : result.data || null;
+  if (result.error || !result.data) return null;
+  // T1.9CD: a rounded point (about 1 km) so «I nærheten» can show and filter by distance; the
+  // exact position never leaves the server.
+  const { lat, lng, ...context } = result.data;
+  return { ...context, point: roundedPoint(lat, lng) };
 }
 // GET /notifications?limit=50
 router.get("/", requireUser, async (req, res) => {
   try {
     const userId = req.user?.id;
     const limit = Math.max(1, Math.min(100, Number(req.query.limit || 50)));
+    // T1.9CD: the next page starts before the oldest notice the app already has.
+    const before = req.query.before && Number.isFinite(Date.parse(String(req.query.before))) ? new Date(String(req.query.before)).toISOString() : null;
+    const page = (q) => (before ? q.lt("created_at", before) : q);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
     const listColumns = "id, user_id, type, entity_type, entity_id, title, body, created_at, read_at, agg_count, notification_key";
-    let { data, error } = await supaAdmin
+    let { data, error } = await page(supaAdmin
       .from("notifications")
       .select(`${listColumns}, title_key, body_key, text_params`)
-      .eq("user_id", userId)
+      .eq("user_id", userId))
       .order("created_at", { ascending: false })
       .limit(limit);
     // Before the T1.9BT migration the key columns are missing: list the stored text.
     if (error && /title_key|body_key|text_params/.test(String(error.message || ""))) {
-      ({ data, error } = await supaAdmin.from("notifications").select(listColumns).eq("user_id", userId).order("created_at", { ascending: false }).limit(limit));
+      ({ data, error } = await page(supaAdmin.from("notifications").select(listColumns).eq("user_id", userId)).order("created_at", { ascending: false }).limit(limit));
     }
 
     if (error) return res.status(400).json({ error: error.message });
+    const hasMore = (data || []).length === limit;
+    const oldest = (data || []).length ? data[data.length - 1].created_at : null;
 
     // T1.9BT fix: written in the app's language (?lang=), whatever the phone's push language was.
     // Older app builds send no language: they get the stored text, as before.
@@ -340,7 +350,7 @@ router.get("/", requireUser, async (req, res) => {
       }),
     );
 
-    return res.json({ notifications });
+    return res.json({ notifications, hasMore, oldest });
   } catch (e) {
     return res.status(500).json({ error: e?.message ?? "Server error" });
   }
