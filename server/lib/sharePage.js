@@ -93,6 +93,7 @@ h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}.sub{margin:0;
 .btn2{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1px solid var(--border);color:var(--text);font-weight:800;text-decoration:none;background:var(--card)}
 h2{margin:0;font-size:20px}p{margin:0}
 .stores{display:flex;gap:8px;flex-wrap:wrap}.stores .btn{flex:1;min-width:140px}.get{background:#E8ECFB;border-color:#C7D2FE}.kicker.home{background:#DCFCE7;color:#14532D}
+@media (prefers-color-scheme: dark){.get{background:#17203A;border-color:#2B3A66}}
 .opt{display:block;padding:8px 0}textarea{width:100%;margin:8px 0 12px;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}.report-link{text-align:center}.report-link a{color:var(--muted)}`;
 
 // T1.9CJ: Open Graph, so Facebook and other apps show a picture, a title and a line of text when

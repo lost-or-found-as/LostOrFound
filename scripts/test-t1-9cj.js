@@ -18,6 +18,8 @@ const page = sp.renderSharePage({ report: lost, lang: "no", photoUrl: null, post
 ok(/<meta property="og:image" content="https:\/\/api\.lostorfound\.app\/s\/abc\/card\.png/.test(page), "og:image");
 ok(/<meta property="og:title"/.test(page) && /twitter:card" content="summary_large_image"/.test(page), "og:title and large card");
 ok(/og:image:width" content="1200"/.test(page), "picture size given");
+// T1.9CM: the store box has its own dark colours (light box with light text was unreadable in dark mode).
+ok(/@media \(prefers-color-scheme: dark\)\{\.get\{background:#17203A/.test(page), "store box readable in dark mode");
 ok(/apps\.apple\.com\/app\/id6778803831/.test(page), "App Store button");
 ok(!/play\.google\.com/.test(sp.storeLinks("no", {})), "no Google Play button before the listing exists");
 ok(/play\.google\.com/.test(sp.storeLinks("no", { PLAY_STORE_URL: "https://play.google.com/store/apps/details?id=com.kjfok.lostorfound" })), "Google Play button when set");
