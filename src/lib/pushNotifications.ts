@@ -188,3 +188,32 @@ export function usePushNotificationNavigation() {
     return () => subscription.remove();
   }, [router]);
 }
+
+// T1.9CG: the three switches in Pushvarsler (server keeps them; missing = all on).
+export type PushPreferences = { matches: boolean; nearby: boolean; bonus: boolean };
+export const DEFAULT_PUSH_PREFERENCES: PushPreferences = { matches: true, nearby: true, bonus: true };
+
+function readPreferences(data: any): PushPreferences {
+  const p = data?.preferences || {};
+  return { matches: p.matches !== false, nearby: p.nearby !== false, bonus: p.bonus !== false };
+}
+
+export async function getPushPreferences(): Promise<PushPreferences> {
+  const headers = await authHeaders();
+  const response = await fetch(`${API_BASE_URL}/push/preferences`, { headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error ?? "PUSH_PREFERENCES_LOAD_FAILED");
+  return readPreferences(data);
+}
+
+export async function savePushPreference(key: keyof PushPreferences, value: boolean): Promise<PushPreferences> {
+  const headers = await authHeaders();
+  const response = await fetch(`${API_BASE_URL}/push/preferences`, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ preferences: { [key]: value } }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error ?? "PUSH_PREFERENCES_SAVE_FAILED");
+  return readPreferences(data);
+}

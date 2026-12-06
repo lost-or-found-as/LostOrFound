@@ -291,7 +291,7 @@ const s = StyleSheet.create({
   mapFrame: { height: 190, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: theme.colors.border },
   map: { flex: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card, justifyContent: "center" },
+  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.colors.fieldBorder, backgroundColor: theme.colors.card, justifyContent: "center" },
   chipOn: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
   chipText: { fontSize: 14, fontWeight: "800", color: theme.colors.text },
   chipTextOn: { color: "#fff" },

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.inputBg,
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     paddingHorizontal: theme.space.md,
     paddingVertical: 12,
     fontSize: theme.type.body,

@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "#F1F5F9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.fieldBorder,
   },
   chipActive: {
     backgroundColor: theme.colors.primary,

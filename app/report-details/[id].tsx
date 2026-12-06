@@ -65,6 +65,7 @@ import { isAnimal } from "../../src/lib/registerForm";
 import { PetSightingsCard } from "../../src/ui/PetSightingsCard";
 import { PetSearchTips } from "../../src/ui/PetSearchTips";
 import { LiveActivityCard } from "../../src/ui/LiveActivityCard";
+import { PushAskSheet } from "../../src/ui/PushAskSheet";
 import { reachOffer } from "../../src/lib/areaVisibility";
 import type { TranslationKey } from "../../src/i18n/locales/en";
 
@@ -106,6 +107,8 @@ function Screen() {
   useEffect(() => setConsent(false), [confirm]);
   // T1.9N: right after registration the case opens with a confirmation and the first matches.
   const [createdOpen, setCreatedOpen] = useState(created === "1");
+  // T1.9CG: after the confirmation closes, ask once to turn on notices (signed-in owner only).
+  const justCreated = useRef(created === "1").current;
   const [activityReady, setActivityReady] = useState(false);
 
   const load = useCallback(
@@ -739,6 +742,8 @@ mapType={APP_MAP_TYPE}
       >
         {confirm === "reactivate" && <WithdrawalConsent checked={consent} onChange={setConsent} />}
       </ConfirmSheet>
+
+      <PushAskSheet ready={justCreated && !createdOpen && !viewer && !!data} item={data ? title.toLowerCase() : undefined} />
 
       <BottomSheet
         visible={createdOpen && activityReady}

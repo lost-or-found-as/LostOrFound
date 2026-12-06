@@ -157,7 +157,7 @@ function bannerTone(level: number) {
     case 2:
       return { bg: "#F59E0B", fg: "#111" }; // amber
     default:
-      return { bg: "#64748B", fg: "#fff" }; // slate (normally hidden)
+      return { bg: "#5E6B7F", fg: "#fff" }; // slate (normally hidden)
   }
 }
 function reportCore(rep: any, language: AppLang = "no") {
@@ -376,7 +376,7 @@ function similarityAccent(tone: SimilarityTone) {
     case "red":
       return { color: "#DC2626", icon: "•" };
     default:
-      return { color: "#64748B", icon: "•" };
+      return { color: "#5E6B7F", icon: "•" };
   }
 }
 function detailRowsForMatch(

@@ -141,4 +141,22 @@ for (const l of ["no", "en", "de"]) {
 const app = read("src/lib/pushNotifications.ts");
 ok(/getCalendars\(\)/.test(app) && (app.match(/timeZone: phoneTimeZone\(\)/g) || []).length === 2, "app sends its time zone");
 
+// App: contrast, intro, ask after the first case, switches.
+const theme = read("src/ui/theme.ts");
+ok(/muted: "#5E6B7F"/.test(theme) && /fieldBorder: "#868FA0"/.test(theme), "contrast colours");
+ok(/borderColor: theme\.colors\.fieldBorder/.test(read("src/ui/components/AppInput.tsx")), "inputs use the field border");
+const intro = read("app/intro.tsx");
+ok(/intro\.notify\.title/.test(intro) && (intro.match(/title: "intro\./g) || []).length === 4, "intro has four pages");
+const ask = read("src/lib/pushAsk.ts");
+ok(/MAX_ASKS = 2/.test(ask) && /permission === "undetermined"/.test(ask), "asks at most twice, never when blocked or on");
+ok(/<PushAskSheet ready=\{justCreated && !createdOpen/.test(read("app/report-details/[id].tsx")), "asked after the confirmation");
+ok(/useIsFocused/.test(read("src/ui/PushAskSheet.tsx")), "only while the screen is in front");
+const ps = read("app/push-settings.tsx");
+ok(/SWITCHES/.test(ps) && /savePushPreference\(/.test(ps) && /setPrefs\(before\)/.test(ps), "three switches, undo on failure");
+for (const l of ["no", "en"]) {
+  const loc = read(`src/i18n/locales/${l}.ts`);
+  for (const k of ["intro.notify.title", "pushAsk.title", "pushAsk.turnOn", "pushSettings.kind.matches.title", "pushSettings.kind.nearby.title", "pushSettings.kind.bonus.title", "pushSettings.kinds.night"])
+    ok(loc.includes(`"${k}"`), `${l}: ${k}`);
+}
+
 console.log(`test-t1-9cg: ${n} checks passed`);

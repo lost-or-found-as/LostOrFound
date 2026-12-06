@@ -4,14 +4,18 @@
 // notices for success and errors, and a confirmation before turning notifications off.
 import { requireAccount } from "../src/ui/AccountRequired";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../src/ui/theme";
 import { useI18n } from "../src/i18n/I18nProvider";
 import {
+  DEFAULT_PUSH_PREFERENCES,
   getCurrentPushInstallationState,
   getPushPermissionState,
+  getPushPreferences,
+  savePushPreference,
+  type PushPreferences,
   openPushNotificationSettings,
   registerPushInstallation,
   sendPushTest,
@@ -20,6 +24,14 @@ import {
 } from "../src/lib/pushNotifications";
 import { Button, ConfirmSheet, InfoButton, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
+import type { TranslationKey } from "../src/i18n/locales/en";
+
+// T1.9CG: what each switch covers (sketch «Push og intro»).
+const SWITCHES: { key: keyof PushPreferences; title: TranslationKey; body: TranslationKey }[] = [
+  { key: "matches", title: "pushSettings.kind.matches.title", body: "pushSettings.kind.matches.body" },
+  { key: "nearby", title: "pushSettings.kind.nearby.title", body: "pushSettings.kind.nearby.body" },
+  { key: "bonus", title: "pushSettings.kind.bonus.title", body: "pushSettings.kind.bonus.body" },
+];
 
 type Feedback = { tone: "success" | "error"; body: string };
 type VisualState = "on" | "off" | "blocked";
@@ -40,6 +52,26 @@ function PushSettingsScreen() {
   const [installationActive, setInstallationActive] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [confirmDisable, setConfirmDisable] = useState(false);
+  const [prefs, setPrefs] = useState<PushPreferences>(DEFAULT_PUSH_PREFERENCES);
+  const [prefsError, setPrefsError] = useState(false);
+  useEffect(() => {
+    void getPushPreferences()
+      .then(setPrefs)
+      .catch(() => {
+        // Not signed in or offline: the switches show the default (all on).
+      });
+  }, []);
+  const toggle = async (key: keyof PushPreferences, value: boolean) => {
+    const before = prefs;
+    setPrefs({ ...prefs, [key]: value });
+    setPrefsError(false);
+    try {
+      setPrefs(await savePushPreference(key, value));
+    } catch {
+      setPrefs(before);
+      setPrefsError(true);
+    }
+  };
 
   const refresh = useCallback(async () => {
     try {
@@ -150,7 +182,7 @@ function PushSettingsScreen() {
           // T1.9BA
           right={<InfoButton title={t("pushSettings.info.title")} body={t("pushSettings.info.body")} />}
         />
-        <View style={styles.container}>
+        <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.card}>
             {loading ? (
               <ActivityIndicator color={theme.colors.primary} style={styles.loader} />
@@ -215,8 +247,39 @@ function PushSettingsScreen() {
             </Pressable>
           )}
 
+          {!loading && installationActive && permission !== "denied" && (
+            <>
+              <Text style={styles.sectionLabel} accessibilityRole="header">
+                {t("pushSettings.kinds.title")}
+              </Text>
+              <View style={[styles.card, styles.switchCard]}>
+                {SWITCHES.map((sw, i) => (
+                  <View key={sw.key} style={[styles.switchRow, i > 0 && styles.switchDivider]}>
+                    <View style={styles.switchText}>
+                      <Text style={styles.switchTitle}>{t(sw.title)}</Text>
+                      <Text style={styles.switchBody}>{t(sw.body)}</Text>
+                    </View>
+                    <Switch
+                      accessibilityLabel={t(sw.title)}
+                      value={prefs[sw.key]}
+                      onValueChange={(v) => void toggle(sw.key, v)}
+                      trackColor={{ false: theme.colors.fieldBorder, true: theme.colors.brand }}
+                      thumbColor="#FFFFFF"
+                      ios_backgroundColor={theme.colors.fieldBorder}
+                    />
+                  </View>
+                ))}
+              </View>
+              {prefsError && (
+                <InlineNotice tone="error" icon="alert-circle-outline" title={t("pushSettings.could.not.complete")} body={t("pushSettings.kinds.saveError")} style={styles.notice} />
+              )}
+              <Text style={styles.note}>{t("pushSettings.kinds.night")}</Text>
+              <Text style={styles.note}>{t("pushSettings.kinds.account")}</Text>
+            </>
+          )}
+
           <Text style={styles.note}>{t("pushSettings.simplePermissionNote")}</Text>
-        </View>
+        </ScrollView>
       </View>
 
       <ConfirmSheet
@@ -236,7 +299,7 @@ function PushSettingsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.bg },
-  container: { paddingHorizontal: 16, paddingTop: 4, gap: 12 },
+  container: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32, gap: 12 },
   card: {
     backgroundColor: theme.colors.card,
     borderWidth: 1,
@@ -257,6 +320,13 @@ const styles = StyleSheet.create({
   textButtonText: { fontSize: 15, fontWeight: "800", color: theme.colors.dangerStrong },
   disabled: { opacity: 0.5 },
   note: { fontSize: 13, lineHeight: 19, fontWeight: "600", color: theme.colors.textSecondary },
+  sectionLabel: { marginTop: 8, fontSize: 13, fontWeight: "800", letterSpacing: 0.5, color: theme.colors.muted, textTransform: "uppercase" },
+  switchCard: { paddingVertical: 4, gap: 0 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 },
+  switchDivider: { borderTopWidth: 1, borderTopColor: theme.colors.divider },
+  switchText: { flex: 1, gap: 3 },
+  switchTitle: { fontSize: 16, fontWeight: "800", color: theme.colors.text },
+  switchBody: { fontSize: 13, lineHeight: 18, color: theme.colors.muted },
 });
 
 // T1.9A: registered accounts only; guests see the account-required screen.

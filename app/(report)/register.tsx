@@ -814,7 +814,7 @@ export default function RegisterScreen() {
                   value={query}
                   onChangeText={setQuery}
                   placeholder={t("register.what.searchPlaceholder")}
-                  placeholderTextColor="#64748B"
+                  placeholderTextColor="#5E6B7F"
                   style={s.input}
                 />
                 {/* T1.9BO: a small nudge for lost keys before the results. */}
@@ -890,7 +890,7 @@ export default function RegisterScreen() {
                   autoCapitalize="characters"
                   autoCorrect={false}
                   placeholder={t("register.identifier.placeholder")}
-                  placeholderTextColor="#64748B"
+                  placeholderTextColor="#5E6B7F"
                   style={s.input}
                 />
                 <View style={s.itemHint}>
@@ -1221,7 +1221,7 @@ export default function RegisterScreen() {
                   value={draft.rewardNOK === "0" ? "" : draft.rewardNOK || ""}
                   onChangeText={(v) => setField("rewardNOK", cleanRewardInput(v))}
                   placeholder={t("register.reward.placeholder")}
-                  placeholderTextColor="#64748B"
+                  placeholderTextColor="#5E6B7F"
                   autoFocus={rewardOther}
                   keyboardType="number-pad"
                   style={s.input}
@@ -1276,7 +1276,7 @@ export default function RegisterScreen() {
                     value={draft.custodyPlace || ""}
                     onChangeText={(v) => setField("custodyPlace", v)}
                     placeholder={t("register.custody.wherePlaceholder")}
-                    placeholderTextColor="#64748B"
+                    placeholderTextColor="#5E6B7F"
                     style={s.input}
                     maxLength={200}
                   />
@@ -1432,7 +1432,7 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     backgroundColor: theme.colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
@@ -1490,7 +1490,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     backgroundColor: theme.colors.card,
     justifyContent: "center",
   },

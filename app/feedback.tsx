@@ -80,7 +80,7 @@ export default function FeedbackScreen() {
                 multiline
                 maxLength={FEEDBACK_MAX_LENGTH}
                 placeholder={t("feedback.placeholder")}
-                placeholderTextColor="#64748B"
+                placeholderTextColor="#5E6B7F"
                 style={s.input}
                 textAlignVertical="top"
               />
@@ -115,7 +115,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     backgroundColor: theme.colors.card,
     justifyContent: "center",
   },
@@ -126,7 +126,7 @@ const s = StyleSheet.create({
   input: {
     minHeight: 150,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: theme.colors.fieldBorder,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,

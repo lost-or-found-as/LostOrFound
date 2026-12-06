@@ -1,5 +1,5 @@
 // app/intro.tsx
-// T1.9BQ: a short intro the first time the app opens: three screens, then straight in.
+// T1.9BQ: a short intro the first time the app opens: four screens (T1.9CG), then straight in.
 import React, { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -16,6 +16,8 @@ const PAGES: { icon: string; bg: string; fg: string; title: TranslationKey; body
   { icon: "search", bg: "#FEE2E2", fg: "#B91C1C", title: "intro.lost.title", body: "intro.lost.body" },
   { icon: "checkmark-circle", bg: "#DBEAFE", fg: "#1D4ED8", title: "intro.found.title", body: "intro.found.body" },
   { icon: "people", bg: "#DCFCE7", fg: "#15803D", title: "intro.help.title", body: "intro.help.body" },
+  // T1.9CG: what the notices are for. Permission is asked after the first case (signed in).
+  { icon: "notifications", bg: "#E8ECFB", fg: "#3150CD", title: "intro.notify.title", body: "intro.notify.body" },
 ];
 
 export default function IntroScreen() {

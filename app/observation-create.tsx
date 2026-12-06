@@ -308,7 +308,7 @@ const s = StyleSheet.create({
   label: { fontSize: 15, fontWeight: "900", color: theme.colors.text },
   input: {
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     borderRadius: 14,
     paddingHorizontal: 12,
     minHeight: 48,

@@ -307,7 +307,7 @@ const s = StyleSheet.create({
     maxHeight: 120,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: theme.colors.fieldBorder,
     backgroundColor: "#F8FAFC",
     paddingHorizontal: 16,
     paddingTop: 12,

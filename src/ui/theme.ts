@@ -4,8 +4,11 @@ export const theme = {
     bg: "#F7F8FA",
     card: "#FFFFFF",
     text: "#0F172A",
-    muted: "#64748B",
+    // T1.9CG: a little darker, so grey text passes 4.5:1 on the light background too.
+    muted: "#5E6B7F",
     border: "#E5E7EB",
+    // T1.9CG: edges of inputs and unselected chips (3:1 against white; cards keep the border colour).
+    fieldBorder: "#868FA0",
     primary: "#111827",
     danger: "#DC2626",
     inputBg: "#FFFFFF",

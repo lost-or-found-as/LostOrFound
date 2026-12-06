@@ -98,7 +98,7 @@ function Screen() {
               autoCorrect={false}
               maxLength={9}
               placeholder="ABCD-2345"
-              placeholderTextColor="#64748B"
+              placeholderTextColor="#5E6B7F"
               style={[s.input, s.codeInput]}
             />
           </>
@@ -125,7 +125,7 @@ function Screen() {
           onChangeText={setLabel}
           maxLength={TAG_LABEL_MAX}
           placeholder={t("tags.form.labelPlaceholder")}
-          placeholderTextColor="#64748B"
+          placeholderTextColor="#5E6B7F"
           style={s.input}
         />
         <Text style={s.note}>{t("tags.form.labelNote")}</Text>
@@ -222,7 +222,7 @@ const s = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: theme.colors.fieldBorder,
     borderRadius: 12,
     paddingHorizontal: 14,
     fontSize: 16,
@@ -239,7 +239,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.fieldBorder,
     backgroundColor: theme.colors.card,
   },
   chipOn: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },

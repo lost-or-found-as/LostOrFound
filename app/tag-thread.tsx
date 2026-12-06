@@ -151,7 +151,7 @@ function Screen() {
                 multiline
                 maxLength={TAG_MESSAGE_MAX}
                 placeholder={t("tags.thread.placeholder")}
-                placeholderTextColor="#64748B"
+                placeholderTextColor="#5E6B7F"
                 style={s.input}
               />
               <Button label={t("tags.thread.send")} onPress={send} busy={busy} disabled={text.trim().length < 2} />
@@ -193,7 +193,7 @@ const s = StyleSheet.create({
     minHeight: 48,
     maxHeight: 140,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: theme.colors.fieldBorder,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
