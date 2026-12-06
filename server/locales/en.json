@@ -172,5 +172,14 @@
   "liveActivity.matches.other": "{{count}} possible matches",
   "liveActivity.none": "No tips yet",
   "liveActivity.since": "Missing for",
-  "liveActivity.ended": "The case is closed"
+  "liveActivity.ended": "The case is closed",
+  "push.newMatch.title": "Possible match",
+  "push.newMatch.itemFallback": "your case",
+  "push.newMatch.body": "Someone reported something that looks like {{item}}. See if it is yours.",
+  "push.newMatch.bodyMany": "{{count}} possible matches for {{item}}. See if one of them is yours.",
+  "push.newMessages.body": "You have {{count}} new messages.",
+  "email.pushFlood.subject": "Lost or Found: the push flood guard has tripped",
+  "email.pushFlood.body": "The server sent {{sentInWindow}} pushes in {{minutes}} minutes. Pushes that can wait are stopped for {{pauseMinutes}} minutes. The notices are still in the app.\n\nLook for [push][alarm] in the Render log and in Sentry.",
+  "email.pushFailures.subject": "Lost or Found: many pushes are failing",
+  "email.pushFailures.body": "{{failed}} of {{sent}} pushes in the last hour failed.\n\nLook for [notify] in the Render log and in Sentry."
 }

@@ -1,6 +1,8 @@
 "use strict";
 const { supaAdmin } = require("../supabaseClient");
 const { normalizeLanguage } = require("./languages");
+const { localizedPair } = require("./messages");
+const policy = require("./pushPolicy");
 
 function localized(value, language) {
   if (typeof value === "string") return value;
@@ -47,14 +49,69 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
     console.warn("[notify] live activity nudge failed", e?.message ?? e);
   }
   if (!push) return { inApp: !inserted.error, push: 0 };
+  return deliverPush({
+    userId,
+    type,
+    entityType,
+    entityId,
+    notificationId: inserted.data?.id || null,
+    title,
+    body,
+    titles,
+    bodies,
+    data,
+    inApp: !inserted.error,
+  });
+}
 
-  const q = await supaAdmin
+const CHAT_TYPES = new Set(["NEW_MESSAGE", "OBSERVATION_MESSAGE"]);
+
+function isDeadToken(ticket) {
+  return ticket?.status === "error" && ticket?.details?.error === "DeviceNotRegistered";
+}
+
+/**
+ * T1.9CG: sends the push for a stored notice, if the push rules allow it (lib/pushPolicy.js).
+ * Marks the notice with push_sent_at, or push_skipped and the reason. Used for new notices and by
+ * the match push job for notices the database made.
+ */
+async function deliverPush({ userId, type, entityType, entityId, notificationId = null, title, body, titles, bodies, data = {}, inApp = true }) {
+  const result = { inApp, push: 0 };
+  let q = await supaAdmin
     .from("push_installations")
-    .select("installation_id,expo_push_token,language")
+    .select("installation_id,expo_push_token,language,time_zone,last_seen_at")
     .eq("user_id", userId)
-    .eq("active", true);
+    .eq("active", true)
+    .order("last_seen_at", { ascending: false });
+  // Before the T1.9CG migration the time_zone column is missing: carry on without it.
+  if (q.error && /time_zone/.test(String(q.error.message || ""))) {
+    q = await supaAdmin
+      .from("push_installations")
+      .select("installation_id,expo_push_token,language,last_seen_at")
+      .eq("user_id", userId)
+      .eq("active", true)
+      .order("last_seen_at", { ascending: false });
+  }
+  if (q.error || !q.data?.length) return result;
 
-  if (q.error || !q.data?.length) return { inApp: !inserted.error, push: 0 };
+  const mark = async (fields) => {
+    if (!notificationId) return;
+    const u = await supaAdmin.from("notifications").update(fields).eq("id", notificationId);
+    if (u.error && !/push_sent_at|push_skipped/.test(String(u.error.message || ""))) console.warn("[notify] push mark failed", u.error.message);
+  };
+
+  const decision = await policy.checkPush(supaAdmin, { userId, type, entityId, notificationId, timeZone: q.data[0].time_zone });
+  if (!decision.send) {
+    await mark({ push_skipped: decision.reason });
+    return { ...result, skipped: decision.reason };
+  }
+
+  // Several unread messages in one chat: "3 new messages" instead of "a new message".
+  let chatBodies = null;
+  if (CHAT_TYPES.has(String(type))) {
+    const unread = await policy.unreadCount(supaAdmin, { userId, type, entityId });
+    if (unread > 1) chatBodies = localizedPair("push.newMessages.body", { count: unread });
+  }
 
   // T1.9CB: the red number on the app icon. iOS only changes it when a push carries it, so each
   // push sends the user's unread notices. The app sets the exact number (with unread chats) when
@@ -73,7 +130,7 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
       to: x.expo_push_token,
       sound: "default",
       title: localized(titles || title, x.language),
-      body: localized(bodies || body, x.language),
+      body: localized(chatBodies || bodies || body, x.language),
       data: { type, targetKind: entityType, targetId: entityId, ...data },
       ...(badge != null ? { badge } : {}),
     },
@@ -89,13 +146,14 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
     body: JSON.stringify(deliveries.map((x) => x.message)),
   });
 
-  const result = await response.json().catch(() => ({}));
+  const sent = await response.json().catch(() => ({}));
   if (!response.ok) {
-    console.warn("[notify] push failed", result);
-    return { inApp: !inserted.error, push: 0 };
+    console.warn("[notify] push failed", sent);
+    policy.noteTickets(0, deliveries.length);
+    return result;
   }
 
-  const tickets = Array.isArray(result?.data) ? result.data : [];
+  const tickets = Array.isArray(sent?.data) ? sent.data : [];
   const now = new Date().toISOString();
   const rows = deliveries.map((delivery, index) => {
     const ticket = tickets[index] || {};
@@ -104,7 +162,7 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
       user_id: userId,
       installation_id: delivery.installation.installation_id,
       notification_type: type,
-      notification_key: `${type}:${entityType}:${entityId}:${inserted.data?.id || now}:${delivery.installation.installation_id}`,
+      notification_key: `${type}:${entityType}:${entityId}:${notificationId || now}:${delivery.installation.installation_id}`,
       status: ok ? "TICKET_OK" : "TICKET_ERROR",
       expo_ticket_id: ticket.id || null,
       error_code: ticket?.details?.error || null,
@@ -118,11 +176,23 @@ async function notifyUser({ userId, type, entityType, entityId, title, body, tit
     if (logged.error) console.warn("[notify] delivery log failed", logged.error.message);
   }
 
-  return {
-    inApp: !inserted.error,
-    push: rows.filter((row) => row.status === "TICKET_OK").length,
-    tickets,
-  };
+  // T1.9CG: a phone that no longer exists (app removed) gets no more pushes.
+  const dead = deliveries.filter((d, i) => isDeadToken(tickets[i])).map((d) => d.installation.installation_id);
+  if (dead.length) {
+    const off = await supaAdmin
+      .from("push_installations")
+      .update({ active: false, disabled_at: now, disabled_reason: "DeviceNotRegistered", updated_at: now })
+      .eq("user_id", userId)
+      .in("installation_id", dead);
+    if (off.error) console.warn("[notify] dead token cleanup failed", off.error.message);
+  }
+
+  const okCount = rows.filter((row) => row.status === "TICKET_OK").length;
+  policy.noteSent(okCount);
+  policy.noteTickets(okCount, rows.length - okCount);
+  if (okCount) await mark({ push_sent_at: now, push_skipped: null });
+
+  return { ...result, push: okCount, tickets };
 }
 
-module.exports = { notifyUser };
+module.exports = { notifyUser, deliverPush };

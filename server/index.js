@@ -293,6 +293,11 @@ app.listen(PORT, () => {
   const { notifyImageHeld } = require("./lib/adminAlert");
   scheduleImageModeration({ supa: supaAdmin, log: console, notifyHeld: notifyImageHeld });
   console.log(`[BOOT] imageModeration=${moderationEnabled() ? "on" : "off"}`);
+  // T1.9CG: push for new possible matches (every 5 minutes, with the push rules).
+  const { scheduleMatchPush } = require("./lib/matchPush");
+  const { deliverPush } = require("./lib/userNotify");
+  scheduleMatchPush({ supa: supaAdmin, deliverPush, log: console });
+  console.log("[BOOT] matchPush=on");
   // T1.9BT: Live Activities are recounted every 15 minutes while switched on.
   const { scheduleLiveActivities, liveActivitiesEnabled } = require("./lib/liveActivities");
   const { apnsConfigured } = require("./lib/apns");

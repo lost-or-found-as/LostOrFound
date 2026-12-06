@@ -172,5 +172,14 @@
   "liveActivity.matches.other": "{{count}} mulige treff",
   "liveActivity.none": "Ingen tips ennå",
   "liveActivity.since": "Savnet i",
-  "liveActivity.ended": "Saken er avsluttet"
+  "liveActivity.ended": "Saken er avsluttet",
+  "push.newMatch.title": "Mulig treff",
+  "push.newMatch.itemFallback": "saken din",
+  "push.newMatch.body": "Noen har meldt inn noe som ligner på {{item}}. Se om det er ditt.",
+  "push.newMatch.bodyMany": "{{count}} mulige treff på {{item}}. Se om noen av dem er ditt.",
+  "push.newMessages.body": "Du har {{count}} nye meldinger.",
+  "email.pushFlood.subject": "Lost or Found: flomvernet for push har slått inn",
+  "email.pushFlood.body": "Serveren sendte {{sentInWindow}} push på {{minutes}} minutter. Push som kan vente, er stoppet i {{pauseMinutes}} minutter. Varslene ligger fortsatt i appen.\n\nSe i Render-loggen etter [push][alarm] og i Sentry.",
+  "email.pushFailures.subject": "Lost or Found: mange push feiler",
+  "email.pushFailures.body": "{{failed}} av {{sent}} push den siste timen feilet.\n\nSe i Render-loggen etter [notify] og i Sentry."
 }

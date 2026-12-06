@@ -5,12 +5,19 @@ const { supaAdmin } = require("../supabaseClient");
 const { message } = require("../lib/messages");
 const { requireUser } = require("../mw/auth");
 const { isSupportedLanguage, normalizeLanguage } = require("../lib/languages");
+const { validTimeZone, CATEGORIES } = require("../lib/pushPolicy");
 
 const isExpoToken = (value) => /^ExponentPushToken\[[^\]]+\]$|^ExpoPushToken\[[^\]]+\]$/.test(String(value || ""));
 const testUserIds = () => new Set(String(process.env.PUSH_TEST_USER_IDS || "").split(",").map(x => x.trim()).filter(Boolean));
 
 // T1.9F: the app reports its language whenever it changes, so push texts follow the app
 // language and not the language that was active when push was first turned on.
+// T1.9CG: the phone's time zone, for quiet hours. Unknown or odd values are left out.
+function zoneField(value) {
+  const tz = validTimeZone(value);
+  return tz ? { time_zone: tz } : {};
+}
+
 router.post("/language", requireUser, async (req, res) => {
   try {
     const installationId = String(req.body?.installationId || "").trim();
@@ -19,7 +26,7 @@ router.post("/language", requireUser, async (req, res) => {
     if (!language) return res.status(400).json({ error: "INVALID_LANGUAGE" });
     const { data, error } = await supaAdmin
       .from("push_installations")
-      .update({ language, last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .update({ language, ...zoneField(req.body?.timeZone), last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("user_id", req.user.id)
       .eq("installation_id", installationId)
       .select("installation_id");
@@ -62,6 +69,7 @@ if (removeOldTokenError) throw removeOldTokenError;
       language,
       permission_status: permissionStatus,
       app_version: appVersion,
+      ...zoneField(body.timeZone),
       active: true,
       last_registered_at: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
@@ -154,6 +162,38 @@ router.post("/test", requireUser, async (req, res) => {
     return res.json({ ok: true, sent: messages.length, tickets });
   } catch (e) {
     return res.status(500).json({ error: e?.message || "PUSH_TEST_FAILED" });
+  }
+});
+
+// T1.9CG: the three switches in Pushvarsler. Missing row = all on.
+router.get("/preferences", requireUser, async (req, res) => {
+  try {
+    const q = await supaAdmin.from("push_preferences").select("matches,nearby,bonus").eq("user_id", req.user.id).maybeSingle();
+    if (q.error) throw q.error;
+    const row = q.data || {};
+    return res.json({ preferences: Object.fromEntries(CATEGORIES.map((c) => [c, row[c] !== false])) });
+  } catch (e) {
+    console.error("[push/preferences] load failed", e?.message ?? e);
+    return res.status(500).json({ error: "PUSH_PREFERENCES_LOAD_FAILED" });
+  }
+});
+
+router.put("/preferences", requireUser, async (req, res) => {
+  try {
+    const input = req.body?.preferences || {};
+    const patch = {};
+    for (const c of CATEGORIES) if (typeof input[c] === "boolean") patch[c] = input[c];
+    if (!Object.keys(patch).length) return res.status(400).json({ error: "INVALID_PREFERENCES" });
+    const q = await supaAdmin
+      .from("push_preferences")
+      .upsert({ user_id: req.user.id, ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id" })
+      .select("matches,nearby,bonus")
+      .single();
+    if (q.error) throw q.error;
+    return res.json({ preferences: Object.fromEntries(CATEGORIES.map((c) => [c, q.data[c] !== false])) });
+  } catch (e) {
+    console.error("[push/preferences] save failed", e?.message ?? e);
+    return res.status(500).json({ error: "PUSH_PREFERENCES_SAVE_FAILED" });
   }
 });
 

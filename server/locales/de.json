@@ -165,5 +165,14 @@
   "liveActivity.matches.other": "{{count}} mögliche Treffer",
   "liveActivity.none": "Noch keine Hinweise",
   "liveActivity.since": "Vermisst seit",
-  "liveActivity.ended": "Der Fall ist abgeschlossen"
+  "liveActivity.ended": "Der Fall ist abgeschlossen",
+  "push.newMatch.title": "Möglicher Treffer",
+  "push.newMatch.itemFallback": "deine Meldung",
+  "push.newMatch.body": "Jemand hat etwas gemeldet, das wie {{item}} aussieht. Sieh nach, ob es deins ist.",
+  "push.newMatch.bodyMany": "{{count}} mögliche Treffer für {{item}}. Sieh nach, ob einer davon deins ist.",
+  "push.newMessages.body": "Du hast {{count}} neue Nachrichten.",
+  "email.pushFlood.subject": "Lost or Found: Push-Flutschutz ausgelöst",
+  "email.pushFlood.body": "Der Server hat {{sentInWindow}} Pushes in {{minutes}} Minuten gesendet. Pushes, die warten können, sind für {{pauseMinutes}} Minuten gestoppt.",
+  "email.pushFailures.subject": "Lost or Found: viele Pushes schlagen fehl",
+  "email.pushFailures.body": "{{failed}} von {{sent}} Pushes in der letzten Stunde sind fehlgeschlagen."
 }

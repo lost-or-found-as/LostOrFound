@@ -3,6 +3,7 @@ const { supaAdmin } = require("../supabaseClient");
 const { message } = require("./messages");
 const { reportItemText } = require("./reportItemText");
 const { SAME_CASE_DAYS, SENT_STATUSES, applyRecipientCaps } = require("./areaAlertCaps");
+const pushPolicy = require("./pushPolicy");
 
 async function expoSend(messages) {
   const response = await fetch("https://exp.host/--/api/v2/push/send", {
@@ -21,6 +22,42 @@ async function expoSend(messages) {
     throw error;
   }
   return Array.isArray(body?.data) ? body.data : [body?.data].filter(Boolean);
+}
+
+/**
+ * T1.9CG: the push rules for area alerts. People who switched off «Varsler i nærheten», and
+ * phones where it is night (22–07 local time), get no push; the alert is still in their
+ * Nearby list. Pure: preferences and time zones are passed in.
+ */
+function splitByPushRules(candidates, { prefsByUser = new Map(), zoneByInstallation = new Map(), now = Date.now() } = {}) {
+  const send = [];
+  const skipped = [];
+  for (const c of candidates) {
+    const d = pushPolicy.decidePush({
+      type: "AREA_ALERT",
+      now,
+      timeZone: zoneByInstallation.get(c.installation_id) || null,
+      prefs: prefsByUser.get(c.recipient_user_id) || null,
+    });
+    (d.send ? send : skipped).push(c);
+  }
+  return { send, skipped };
+}
+
+async function applyPushRules(candidates) {
+  const users = [...new Set(candidates.map((c) => c.recipient_user_id).filter(Boolean))];
+  const installs = [...new Set(candidates.map((c) => c.installation_id).filter(Boolean))];
+  const prefsByUser = new Map();
+  const zoneByInstallation = new Map();
+  if (users.length) {
+    const p = await supaAdmin.from("push_preferences").select("user_id,matches,nearby,bonus").in("user_id", users);
+    if (!p.error) for (const row of p.data || []) prefsByUser.set(row.user_id, row);
+  }
+  if (installs.length) {
+    const z = await supaAdmin.from("push_installations").select("installation_id,time_zone").in("installation_id", installs);
+    if (!z.error) for (const row of z.data || []) zoneByInstallation.set(row.installation_id, row.time_zone);
+  }
+  return splitByPushRules(candidates, { prefsByUser, zoneByInstallation });
 }
 
 /** Loads what each candidate already got and applies the per-person limits. */
@@ -121,6 +158,13 @@ async function dispatchAreaAlertCampaign(campaignId) {
     capResult = await capRecipients(id, allCandidates);
   } catch (capError) {
     console.error("[geo-alert][recipient-caps-failed]", { campaignId: id, error: capError?.message || String(capError) });
+  }
+  // T1.9CG: switched off or night: no push, still in Nearby. A failed lookup sends as before.
+  try {
+    const ruled = await applyPushRules(capResult.send);
+    capResult = { send: ruled.send, skipped: [...capResult.skipped, ...ruled.skipped] };
+  } catch (ruleError) {
+    console.error("[geo-alert][push-rules-failed]", { campaignId: id, error: ruleError?.message || String(ruleError) });
   }
   const { send: candidates, skipped: capped } = capResult;
   for (const c of capped) {
@@ -305,4 +349,4 @@ async function dispatchAreaVisibilityCampaign(campaignId) {
   return result;
 }
 
-module.exports = { dispatchAreaAlertCampaign, dispatchAreaVisibilityCampaign };
+module.exports = { dispatchAreaAlertCampaign, dispatchAreaVisibilityCampaign, splitByPushRules };

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Linking, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
+import * as Localization from "expo-localization";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { supabase } from "./supabase";
@@ -10,6 +11,15 @@ import { API_BASE_URL } from "./config";
 import type { Lang } from "../i18n/languages";
 
 const INSTALLATION_KEY = "@lostfound:pushInstallationId:v1";
+
+// T1.9CG: the phone's time zone, so the server can hold pushes that can wait at night (22–07).
+function phoneTimeZone(): string | null {
+  try {
+    return Localization.getCalendars()?.[0]?.timeZone ?? null;
+  } catch {
+    return null;
+  }
+}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -93,6 +103,7 @@ export async function registerPushInstallation(language: Lang) {
       language,
       permissionStatus: status,
       appVersion: Constants.expoConfig?.version ?? null,
+      timeZone: phoneTimeZone(),
     }),
   });
   const data = await response.json().catch(() => ({}));
@@ -110,7 +121,7 @@ export async function syncPushLanguage(language: Lang) {
     await fetch(`${API_BASE_URL}/push/language`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ installationId, language }),
+      body: JSON.stringify({ installationId, language, timeZone: phoneTimeZone() }),
     });
   } catch {
     // Not signed in, offline or push never turned on: nothing to update.

@@ -98,4 +98,16 @@ function captureServerException(error, tags = {}) {
   });
 }
 
-module.exports = { initSentry, sentryResponseMonitor, captureServerException, isDatabaseFault };
+// T1.9CG: an operational alarm (push flood, failing pushes). One Sentry issue per code, so an
+// alert rule in Sentry can e-mail on it.
+function captureAlarm(code, text, tags = {}) {
+  if (!Sentry) return;
+  Sentry.withScope((scope) => {
+    for (const [k, v] of Object.entries(tags)) scope.setTag(k, String(v));
+    scope.setTag("alarm", code);
+    scope.setFingerprint(["ALARM", code]);
+    Sentry.captureMessage(`ALARM ${code}: ${text}`, "error");
+  });
+}
+
+module.exports = { initSentry, sentryResponseMonitor, captureServerException, captureAlarm, isDatabaseFault };
