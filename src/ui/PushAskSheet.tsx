@@ -4,7 +4,9 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useIsFocused } from "@react-navigation/native";
+// expo-router 58 has its own copy of React Navigation: hooks must come from expo-router, never
+// from @react-navigation/native (a second copy has no navigation and throws, T1.9CH).
+import { useIsFocused } from "expo-router";
 import { useI18n } from "../i18n/I18nProvider";
 import { BottomSheet, Button } from "./kit";
 import { theme } from "./theme";
