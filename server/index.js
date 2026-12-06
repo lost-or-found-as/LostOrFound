@@ -27,6 +27,15 @@ const app = express();
 app.disable("x-powered-by");
 // T1.9BN: security headers, and (when ORIGIN_SHARED_SECRET is set) only traffic through Cloudflare.
 app.use(securityHeaders);
+// T1.9CI: gzip for JSON and pages. Render warned on 30.11 that the team had used over 70 % of the
+// 5 GB monthly bandwidth; app answers are JSON that shrink to about a fifth. The server still
+// starts if the package is missing (install: npm install compression --prefix server).
+try {
+  app.use(require("compression")({ threshold: 1024 }));
+  console.log("[BOOT] compression=on");
+} catch {
+  console.warn("[BOOT] compression=off (package missing)");
+}
 app.use(originGuard());
 // T1.9BN: say once which header gives the caller's address (never the address itself).
 let ipSourceLogged = false;

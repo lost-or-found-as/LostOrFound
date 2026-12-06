@@ -388,7 +388,8 @@ function SummaryCount({ value, label, onPress }: { value: number; label: string;
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.bg },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 110, gap: 12 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
+  // T1.9CI: more air between the logo and the rest (owner, 06.12).
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 10, paddingBottom: 6, marginBottom: 28 },
   logo: { width: 72, height: 72, borderRadius: 18 },
   headerText: { flex: 1, minWidth: 0 },
   brand: { color: theme.colors.text, fontWeight: "900", fontSize: 32 },
