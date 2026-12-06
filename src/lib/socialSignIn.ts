@@ -7,6 +7,7 @@
 // - Google on iPhone: Supabase's sign-in page in a secure in-app browser that hands the session
 //   straight back. Android keeps the earlier flow through the auth-callback link.
 import { Platform } from "react-native";
+import * as Localization from "expo-localization";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
@@ -93,9 +94,45 @@ export async function completeSignInFromUrl(url: string): Promise<void> {
 
 /** Google on iPhone: a secure in-app browser that returns straight to the app. */
 export async function signInWithGoogleInApp(): Promise<void> {
+  await signInInApp("google");
+}
+
+// T1.9CE: Vipps Login is a custom OIDC provider in Supabase ("custom:vipps"). The secure in-app
+// browser opens Vipps' page, which hands over to the Vipps app on the phone and comes back.
+// Only identity is used: no payments go through Vipps.
+export const VIPPS_PROVIDER = "custom:vipps";
+
+/** Vipps is only offered to people in Norway: phone region Norway, or the app in Norwegian. */
+export function vippsMarket(language: string): boolean {
+  let region = "";
+  try {
+    region = String(Localization.getLocales()?.[0]?.regionCode || "").toUpperCase();
+  } catch {
+    region = "";
+  }
+  return region === "NO" || language === "no";
+}
+
+/** True when the server says Vipps Login is switched on. Any failure hides the button. */
+export async function vippsLoginEnabled(): Promise<boolean> {
+  try {
+    const r = await fetch(`${API_BASE_URL}/auth/providers`);
+    if (!r.ok) return false;
+    const data = await r.json().catch(() => ({}));
+    return data?.vipps === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function signInWithVipps(): Promise<void> {
+  await signInInApp(VIPPS_PROVIDER);
+}
+
+async function signInInApp(provider: string): Promise<void> {
   await rememberGuestForClaim();
   const redirectTo = Linking.createURL("auth-callback");
-  const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } });
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider: provider as any, options: { redirectTo, skipBrowserRedirect: true } });
   if (error) throw error;
   if (!data?.url) throw codedError("OAUTH_NOT_READY");
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);

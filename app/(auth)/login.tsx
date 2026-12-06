@@ -32,7 +32,15 @@ import { openLegal } from "../../src/lib/legal";
 import { InlineNotice } from "../../src/ui/InlineNotice";
 import { BottomSheet, Button, IconButton } from "../../src/ui/kit";
 import * as AppleAuthentication from "expo-apple-authentication";
-import { appleSignInAvailable, isCancelled, signInWithApple, signInWithGoogleInApp } from "../../src/lib/socialSignIn";
+import {
+  appleSignInAvailable,
+  isCancelled,
+  signInWithApple,
+  signInWithGoogleInApp,
+  signInWithVipps,
+  vippsLoginEnabled,
+  vippsMarket,
+} from "../../src/lib/socialSignIn";
 
 type Mode = "login" | "signup" | "checkEmail";
 const SHOW_GOOGLE = true;
@@ -55,7 +63,17 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [busy, setBusy] = useState<null | "email" | "google" | "apple" | "guest" | "resend">(null);
+  const [busy, setBusy] = useState<null | "email" | "google" | "apple" | "vipps" | "guest" | "resend">(null);
+  // T1.9CE: Vipps only in Norway, and only when the server has it switched on.
+  const [vippsOn, setVippsOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (vippsMarket(language)) void vippsLoginEnabled().then((ok) => live && setVippsOn(ok));
+    else setVippsOn(false);
+    return () => {
+      live = false;
+    };
+  }, [language]);
   const [appleReady, setAppleReady] = useState(false);
   useEffect(() => {
     let live = true;
@@ -161,6 +179,19 @@ export default function LoginScreen() {
       await finishSocial();
     } catch (e) {
       if (!isCancelled(e)) setError(userErrorMessage(e, t, "auth.login.unknown.error", "auth.apple"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const signInVipps = async () => {
+    setBusy("vipps");
+    setError(null);
+    try {
+      await signInWithVipps();
+      await finishSocial();
+    } catch (e) {
+      if (!isCancelled(e)) setError(userErrorMessage(e, t, "auth.login.unknown.error", "auth.oauth"));
     } finally {
       setBusy(null);
     }
@@ -346,6 +377,19 @@ export default function LoginScreen() {
             <View style={s.line} />
           </View>
 
+          {vippsOn && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("signin.vipps")}
+              disabled={!!busy}
+              onPress={() => void signInVipps()}
+              style={({ pressed }) => [s.vipps, pressed && s.pressed]}
+            >
+              {busy === "vipps" ? <ActivityIndicator color="#FFFFFF" /> : null}
+              <Text style={s.vippsText}>{t("signin.vipps")}</Text>
+            </Pressable>
+          )}
+
           {appleReady && (
             <View pointerEvents={busy ? "none" : "auto"} style={busy === "apple" ? s.pressed : undefined}>
               <AppleAuthentication.AppleAuthenticationButton
@@ -468,6 +512,9 @@ const s = StyleSheet.create({
     gap: 10,
   },
   socialText: { fontSize: 16, fontWeight: "800", color: theme.colors.text },
+  // Vipps orange; replace the text with Vipps' official button artwork before launch.
+  vipps: { height: 52, borderRadius: 14, backgroundColor: "#FF5B24", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  vippsText: { fontSize: 16, fontWeight: "800", color: "#FFFFFF" },
   apple: { width: "100%", height: 52 },
   guest: {
     minHeight: 76,

@@ -1660,6 +1660,7 @@ export const en = {
   "signin.haveAccount": "Have an account?",
   "signin.or": "or",
   "signin.google": "Continue with Google",
+  "signin.vipps": "Continue with Vipps",
   "signin.guestTitle": "Explore the app as a guest",
   "signin.guestBody": "Report finds without an account. Create one whenever you like.",
   "signin.guestLostBlocked": "As a guest you can only report finds. Create an account or sign in to report something you have lost.",
@@ -2341,6 +2342,19 @@ export const en = {
   "resolution.owner.title": "Mark the case as solved?",
   "resolution.owner.body": "Did you get it back? Both cases move to history at once, and the person who helped you is told.",
   "resolution.owner.confirm": "Yes, mark as solved",
+  // T1.9CD: filters in «I nærheten».
+  "notifications.filter.all": "All",
+  "notifications.filter.count": "Newest first · {{count}} cases",
+  "notifications.filter.onlyNew": "Only new",
+  "notifications.filter.period.ALL": "Any time",
+  "notifications.filter.period.TODAY": "Today",
+  "notifications.filter.period.7": "Last 7 days",
+  "notifications.filter.period.30": "Last 30 days",
+  "notifications.filter.anyDistance": "Any distance",
+  "notifications.filter.within": "Within {{km}} km",
+  "notifications.filter.noneTitle": "No cases match these choices",
+  "notifications.filter.noneBody": "Try another category, a longer period or a larger distance.",
+  "notifications.about.km": "about {{km}} km",
 } as const;
 
 export type TranslationKey = keyof typeof en;
