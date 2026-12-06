@@ -142,6 +142,10 @@ function builder(resolveRows) {
       assert.strictEqual(r.ok, true);
       return Object.fromEntries(sent.map((m) => [m.to, m]));
     };
+    // T1.9CL: push rules (T1.9CG) hold nearby pushes at night, so the clock is fixed to midday.
+    const realNow = Date.now;
+    Date.now = () => Date.parse("2026-06-15T10:00:00Z");
+    try {
     const byToken = await run({ category: "PERSONAL", subcategory_key: "WALLET", color: "black", brand: null });
     assert.strictEqual(byToken.t1.title, en["push.areaAlert.title"]);
     assert.strictEqual(byToken.t1.body, "Wallet (black) was reported lost near an area you follow.");
@@ -150,6 +154,9 @@ function builder(resolveRows) {
     const fallback = await run(null);
     assert.strictEqual(fallback.t2.body, `${no["push.areaAlert.itemFallback"]} er meldt mistet nær et område du følger.`);
     assert.strictEqual(fallback.t1.body, `${en["push.areaAlert.itemFallback"]} was reported lost near an area you follow.`);
+    } finally {
+      Date.now = realNow;
+    }
   });
 
   await scenario("Closed orders cannot be activated; open orders proceed to the guarded rpc", async () => {

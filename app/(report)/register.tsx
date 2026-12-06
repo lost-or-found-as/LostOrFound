@@ -12,8 +12,9 @@
 // endringer» sends PATCH /reports/:id (emptied fields are cleared). The server keeps the rules for
 // big changes (what, when, where): free during the first 15 minutes, then at most three, an hour
 // apart. The old form (create-report.tsx) is gone.
-// T1.9CL: camera first. A new registration opens on PhotoStart (take or choose a photo, or skip);
-// the photo goes straight into the existing analysis. A found item photographed with the camera
+// T1.9CL: camera first for found items. A new found registration opens on PhotoStart (take or
+// choose a photo, or skip); the photo goes straight into the existing analysis. Lost items open the
+// form directly: the owner is rarely where the item was lost and seldom has a photo. A found item photographed with the camera
 // gets the phone's position as its place and "now" as its time; the user can change both.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -177,7 +178,7 @@ export default function RegisterScreen() {
   const editSavedRef = useRef(false);
   const editPointRef = useRef<string | null>(null);
   const maxNewImages = Math.max(0, MAX_IMAGES - storedImages.length);
-  // T1.9CL: the photo step before the form (new registrations only).
+  // T1.9CL: the photo step before the form (new found registrations only).
   const [photoStart, setPhotoStart] = useState(!isEdit);
   const [startBusy, setStartBusy] = useState(false);
   // T1.9CL: "lat,lng" of the place taken from the phone with the photo (the note hides when it moves).
@@ -638,12 +639,12 @@ export default function RegisterScreen() {
       </View>
     );
 
-  if (photoStart && !isEdit)
+  // T1.9CL: the route's type decides (the restored draft may still hold the previous type for a frame).
+  if (photoStart && !isEdit && (params.type ?? type) === "FOUND")
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <PhotoStart
-          type={type}
           busy={startBusy}
           onCamera={() => void startWithPhoto(true)}
           onAlbum={() => void startWithPhoto(false)}

@@ -1,8 +1,7 @@
 // src/ui/PhotoStart.tsx
-// T1.9CL: camera first. A new registration starts with the photo: a found item opens on
-// "take a photo of what you found", a lost item on "do you have a photo of it?" (an old photo
-// from the album works). The photo goes to the existing photo analysis (T1.9AI/T1.9AW), which
-// suggests item, colours and brand on the form. Skipping opens the form as before.
+// T1.9CL: camera first for found items. A new found registration starts with "take a photo of
+// what you found". The photo goes to the existing photo analysis (T1.9AI/T1.9AW), which suggests
+// item, colours and brand on the form. Skipping opens the form as before. Lost items skip this step.
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -11,7 +10,6 @@ import { theme } from "./theme";
 import { Button, ScreenHeader } from "./kit";
 
 type Props = {
-  type: "LOST" | "FOUND";
   busy?: boolean;
   onCamera: () => void;
   onAlbum: () => void;
@@ -21,20 +19,19 @@ type Props = {
 
 const STEPS = ["photoStart.step.one", "photoStart.step.two", "photoStart.step.three"] as const;
 
-export function PhotoStart({ type, busy, onCamera, onAlbum, onSkip, onBack }: Props) {
+export function PhotoStart({ busy, onCamera, onAlbum, onSkip, onBack }: Props) {
   const { t } = useI18n();
-  const found = type === "FOUND";
   return (
     <View style={s.safe}>
-      <ScreenHeader raised title={found ? t("register.title.found") : t("register.title.lost")} onBack={onBack} />
+      <ScreenHeader raised title={t("register.title.found")} onBack={onBack} />
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.icon}>
-          <Ionicons name={found ? "camera-outline" : "images-outline"} size={40} color={theme.colors.brand} />
+          <Ionicons name="camera-outline" size={40} color={theme.colors.brand} />
         </View>
         <Text style={s.title} accessibilityRole="header">
-          {found ? t("photoStart.found.title") : t("photoStart.lost.title")}
+          {t("photoStart.found.title")}
         </Text>
-        <Text style={s.body}>{found ? t("photoStart.found.body") : t("photoStart.lost.body")}</Text>
+        <Text style={s.body}>{t("photoStart.found.body")}</Text>
         <View style={s.steps}>
           {STEPS.map((step, i) => (
             <View key={step} style={s.step}>
@@ -47,18 +44,9 @@ export function PhotoStart({ type, busy, onCamera, onAlbum, onSkip, onBack }: Pr
         </View>
         <Text style={s.tip}>{t("photoStart.tip")}</Text>
         <View style={s.buttons}>
-          {found ? (
-            <>
-              <Button variant="brand" label={t("photoStart.found.camera")} onPress={onCamera} busy={busy} />
-              <Button variant="neutral" label={t("photoStart.found.album")} onPress={onAlbum} disabled={busy} />
-            </>
-          ) : (
-            <>
-              <Button variant="brand" label={t("photoStart.lost.album")} onPress={onAlbum} busy={busy} />
-              <Button variant="neutral" label={t("photoStart.lost.camera")} onPress={onCamera} disabled={busy} />
-            </>
-          )}
-          <Button variant="neutral" style={s.skip} label={found ? t("photoStart.found.skip") : t("photoStart.lost.skip")} onPress={onSkip} disabled={busy} />
+          <Button variant="brand" label={t("photoStart.found.camera")} onPress={onCamera} busy={busy} />
+          <Button variant="neutral" label={t("photoStart.found.album")} onPress={onAlbum} disabled={busy} />
+          <Button variant="neutral" style={s.skip} label={t("photoStart.found.skip")} onPress={onSkip} disabled={busy} />
         </View>
       </ScrollView>
     </View>
