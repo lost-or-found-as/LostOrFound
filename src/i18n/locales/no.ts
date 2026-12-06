@@ -1441,6 +1441,7 @@ export const no: TranslationDictionary = {
   "shareSheet.previewLabel": "Bildet som vises når lenken deles",
   "shareSheet.previewNote": "Slik ser delingen ut – uten navn, adresse eller finnerlønn.",
   "shareSheet.facebook": "Del på Facebook",
+  "picker.save": "Lagre",
   "shareSheet.tip": "Tips: del i den lokale «Mistet og funnet»-gruppen der du bor. Skriv kort hva, hvor og når i innlegget.",
   "shareSheet.tipHome": "Tips: del i den samme gruppen som du spurte i, så de som hjalp til får vite det.",
   "petTips.title": "Slik leter du",

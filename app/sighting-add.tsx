@@ -151,7 +151,8 @@ mapType={APP_MAP_TYPE}
               onChange={(_event: any, d?: Date) => d && setDate(d)}
             />
           )}
-          <Button label={t("common.close")} variant="neutral" onPress={() => setPicker(null)} />
+          {/* T1.9CK: the choice is kept as you turn the wheel; «Lagre» says so (was «Lukk»). */}
+        <Button label={t("picker.save")} variant="brand" onPress={() => setPicker(null)} />
         </BottomSheet>
       </View>
     </>

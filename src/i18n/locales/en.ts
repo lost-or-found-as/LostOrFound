@@ -1445,6 +1445,7 @@ export const en = {
   "shareSheet.previewLabel": "The picture shown when the link is shared",
   "shareSheet.previewNote": "This is how the share looks – no name, address or reward.",
   "shareSheet.facebook": "Share on Facebook",
+  "picker.save": "Save",
   "shareSheet.tip": "Tip: share it in the local lost-and-found group where you live. Write briefly what, where and when in the post.",
   "shareSheet.tipHome": "Tip: share it in the same group you asked in, so the people who helped get to know.",
   "petTips.title": "How to search",
