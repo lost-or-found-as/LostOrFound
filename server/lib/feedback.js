@@ -36,7 +36,8 @@ function normalizeFeedback(body) {
 /** The Resend request for the admin e-mail, or null when e-mail is not configured. */
 function feedbackEmailRequest(item, env = process.env) {
   const apiKey = String(env.RESEND_API_KEY || "").trim();
-  const to = String(env.ADMIN_ALERT_EMAIL || "").split(",").map((x) => x.trim()).filter(Boolean);
+  // T1.9CN: feedback can go to its own inbox (FEEDBACK_EMAIL, e.g. support@); otherwise the admin address.
+  const to = String(env.FEEDBACK_EMAIL || env.ADMIN_ALERT_EMAIL || "").split(",").map((x) => x.trim()).filter(Boolean);
   const from = String(env.ADMIN_ALERT_FROM || "").trim();
   if (!apiKey || !to.length || !from) return null;
   const meta = [item.platform, item.os_version, item.device_model, item.app_version, item.language].filter(Boolean).join(" · ");
