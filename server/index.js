@@ -307,6 +307,10 @@ app.listen(PORT, () => {
   const { deliverPush } = require("./lib/userNotify");
   scheduleMatchPush({ supa: supaAdmin, deliverPush, log: console });
   console.log("[BOOT] matchPush=on");
+  // T1.9CN: the owner's morning report by e-mail (07:00 Oslo time, when switched on).
+  const { scheduleDailyReport, reportEnabled } = require("./lib/dailyReport");
+  scheduleDailyReport({ supa: supaAdmin });
+  console.log(`[BOOT] dailyReport=${reportEnabled() ? "on" : "off"}`);
   // T1.9BT: Live Activities are recounted every 15 minutes while switched on.
   const { scheduleLiveActivities, liveActivitiesEnabled } = require("./lib/liveActivities");
   const { apnsConfigured } = require("./lib/apns");
