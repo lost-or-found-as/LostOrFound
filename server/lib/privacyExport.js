@@ -70,7 +70,7 @@ async function buildPrivacyExport(supa, account, now = new Date()) {
   const out = {
     export_version: EXPORT_VERSION,
     created_at: now.toISOString(),
-    controller: "Lost or Found AS, org.nr. 938 439 877, admin@lostorfound.app",
+    controller: "Lost or Found AS, org.nr. 938 439 877, support@lostorfound.app",
     account: {
       id: account.id,
       email: account.email || null,

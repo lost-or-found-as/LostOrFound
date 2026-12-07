@@ -20,7 +20,7 @@ for (const doc of ["privacy", "terms"])
   for (const lang of ["no", "en"]) {
     const page = read(`server/legal/${doc}.${lang}.html`);
     ok(!/\[[^\]]*\]/.test(page), `${doc}.${lang}: no placeholders left`);
-    ok(page.includes("938 439 877") && page.includes("admin@lostorfound.app"), `${doc}.${lang}: company and contact`);
+    ok(page.includes("938 439 877") && page.includes("support@lostorfound.app"), `${doc}.${lang}: company and contact`);
     ok(page.includes('name="viewport"') && page.includes(`lang="${lang === "no" ? "nb" : "en"}"`), `${doc}.${lang}: mobile and language`);
   }
 ok(/12 måneder etter at de er behandlet/.test(read("server/legal/privacy.no.html")), "privacy promises 12 months for reports");
