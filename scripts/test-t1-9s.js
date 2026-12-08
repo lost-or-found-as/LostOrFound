@@ -25,7 +25,8 @@ ok(/createURL\("auth-callback", \{ queryParams: \{ next: "new-password" \} \}\)/
 ok(/supabase\.auth\.resend\(\{ type: "signup"/.test(login), "confirmation can be sent again");
 ok(/signin\.guestTitle[\s\S]{0,200}signin\.guestBody/.test(login) && /guestTitle: \{ fontSize: 17/.test(login), "guest option is prominent");
 ok(/if \(lostIntent\) \{\s*setError\(t\("signin\.guestLostBlocked"\)\)/.test(login), "lost reports still need an account");
-ok(/await rememberGuestForClaim\(\);\s*\n\s*const res/.test(login), "guest reports follow an OAuth sign-in");
+// T1.9CO: the guest is remembered inside signInInApp(), which Google uses on both platforms.
+ok(/await rememberGuestForClaim\(\);\s*\n\s*const redirectTo/.test(read("src/lib/socialSignIn.ts")) && /await signInWithGoogleInApp\(\)/.test(login), "guest reports follow an OAuth sign-in");
 
 const cb = read("app/(auth)/auth-callback.tsx");
 ok(/next === "new-password" \|\| hash\.type === "recovery"/.test(cb) && /\/\(auth\)\/new-password/.test(cb), "reset link leads to new password");

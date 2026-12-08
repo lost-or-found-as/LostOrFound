@@ -201,16 +201,11 @@ export default function LoginScreen() {
     setBusy("google");
     setError(null);
     try {
-      if (Platform.OS === "ios") {
-        await signInWithGoogleInApp();
-        await finishSocial();
-        return;
-      }
-      await rememberGuestForClaim();
-      const res: any = await withTimeout(supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } }) as any);
-      if (res?.error) throw res.error;
-      if (!res?.data?.url) throw codedError("OAUTH_NOT_READY");
-      await Linking.openURL(res.data.url);
+      // T1.9CO: Android uses the same secure in-app browser as iPhone. Before, Android opened
+      // Google in the phone's browser and depended on the browser handing the link back to the
+      // app, which often failed the first time (a tester could not sign in with Google).
+      await signInWithGoogleInApp();
+      await finishSocial();
     } catch (e) {
       if (!isCancelled(e)) setError(userErrorMessage(e, t, "auth.login.unknown.error", "auth.oauth"));
     } finally {

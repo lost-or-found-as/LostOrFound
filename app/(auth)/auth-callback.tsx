@@ -11,6 +11,7 @@ import * as Linking from "expo-linking";
 import { supabase } from "../../src/lib/supabase";
 import { useI18n } from "../../src/i18n/I18nProvider";
 import { userErrorMessage } from "../../src/lib/userError";
+import { ensureProfileRow } from "../../src/lib/profile";
 import { theme } from "../../src/ui/theme";
 
 function getHashParams(url: string) {
@@ -74,6 +75,10 @@ export default function AuthCallbackScreen() {
             );
           }
         }
+
+        // T1.9CO: a first sign-in through a link also gets its profile row, as the login screen does.
+        const uid = (await supabase.auth.getSession()).data.session?.user?.id;
+        if (uid) await ensureProfileRow(uid).catch(() => {});
 
         if (cancelled) return;
         setStatus("ok");

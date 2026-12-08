@@ -4,8 +4,8 @@
 //   token cannot be replayed. Only the e-mail is asked for (no name). The one-time authorization
 //   code goes to our server, which keeps Apple's refresh token so it can be revoked when the
 //   account is deleted (Apple requires that).
-// - Google on iPhone: Supabase's sign-in page in a secure in-app browser that hands the session
-//   straight back. Android keeps the earlier flow through the auth-callback link.
+// - Google: Supabase's sign-in page in a secure in-app browser that hands the session straight
+//   back (T1.9CO: Android too; the auth-callback link stays for e-mail links).
 import { Platform } from "react-native";
 import * as Localization from "expo-localization";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -92,7 +92,7 @@ export async function completeSignInFromUrl(url: string): Promise<void> {
   throw codedError("OAUTH_NO_SESSION");
 }
 
-/** Google on iPhone: a secure in-app browser that returns straight to the app. */
+/** Google (iPhone and Android): a secure in-app browser that returns straight to the app. */
 export async function signInWithGoogleInApp(): Promise<void> {
   await signInInApp("google");
 }
