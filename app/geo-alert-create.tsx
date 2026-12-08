@@ -532,6 +532,8 @@ mapType={APP_MAP_TYPE}
           </View>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy || activating || (!!notice && !result), busy: busy || activating }}
             disabled={busy || activating || (!!notice && !result)}
             style={[styles.primary, (busy || activating || (!!notice && !result)) && styles.disabled]}
             onPress={calculate}

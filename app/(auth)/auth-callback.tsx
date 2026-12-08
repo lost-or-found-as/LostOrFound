@@ -126,6 +126,7 @@ export default function AuthCallbackScreen() {
               <Text style={styles.errTitle}>{t("auth.callback.error")}</Text>
               <Text style={styles.err}>{message}</Text>
               <Pressable
+                accessibilityRole="button"
                 onPress={() => router.replace("/(auth)/login")}
                 style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85 }]}
               >

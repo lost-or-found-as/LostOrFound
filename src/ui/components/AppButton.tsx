@@ -13,6 +13,7 @@ export function AppButton({
 }: PressableProps & { title: string; variant?: Variant }) {
   return (
     <Pressable
+      accessibilityRole="button"
       {...props}
       style={({ pressed }) => [
         styles.base,
