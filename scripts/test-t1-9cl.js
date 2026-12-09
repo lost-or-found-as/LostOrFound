@@ -22,7 +22,8 @@ ok(/export function PhotoStart/.test(start), "photo step component");
 ok(/onCamera/.test(start) && /onAlbum/.test(start) && /onSkip/.test(start), "camera, album and skip");
 ok(/useState\(!isEdit\)/.test(form), "photo step only for new registrations");
 ok(/if \(photoStart && !isEdit && \(params\.type \?\? type\) === "FOUND"\)/.test(form) && /<PhotoStart/.test(form), "found form shows the photo step first, lost does not");
-ok(/!draftLoading && draft\.subcategoryKey\) setPhotoStart\(false\)/.test(form), "restored draft skips the step");
+// T1.9CQ: a draft with photos skips it too.
+ok(/!draftLoading && \(draft\.subcategoryKey \|\| \(draft\.images \?\? \[\]\)\.length\)\) setPhotoStart\(false\)/.test(form), "restored draft skips the step");
 ok(/const addImage = \(uri: string\)/.test(form) && /addImage\(uri\);\n\s*setPhotoStart\(false\)/.test(form), "photo goes to the existing analysis");
 ok(/runPhotoAnalysis\(next/.test(form), "analysis reused");
 ok(/camera && type === "FOUND" && !confirmed\) void placeFromHere\(\)/.test(form), "place from the phone only for a found item photographed now");

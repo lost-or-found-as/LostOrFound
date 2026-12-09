@@ -1,6 +1,7 @@
 ﻿// src/contexts/ReportDraftContext.tsx
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { File } from "expo-file-system";
 
 export type ReportType = "LOST" | "FOUND";
 
@@ -51,6 +52,8 @@ export type ReportDraft = {
 
   location: ReportLocation | null;
   searchAreas: SearchArea[];
+  // T1.9CQ: photos picked but not sent yet (local file addresses), so they survive leaving the form.
+  images?: string[];
 };
 
 const STORAGE_KEY = "@lostfound:reportDraft:v1";
@@ -69,6 +72,7 @@ const initialDraft: ReportDraft = {
   occurredAtISO: undefined,
   location: { latitude: 59.9139, longitude: 10.7522, radiusMeters: 500, confirmed: false },
   searchAreas: [],
+  images: [],
 };
 
 type Ctx = {
@@ -157,6 +161,14 @@ export const ReportDraftProvider: React.FC<React.PropsWithChildren> = ({ childre
           const hydrated = { ...initialDraft, ...(parsed || {}) };
           // Remove the old implicit default reward. Users who explicitly chose another amount keep it.
           if (String(hydrated.rewardNOK ?? "") === "199") hydrated.rewardNOK = "0";
+          // T1.9CQ: the phone may have cleared a photo's temporary file since; drop those.
+          hydrated.images = (Array.isArray(hydrated.images) ? hydrated.images : []).filter((uri: unknown) => {
+            try {
+              return typeof uri === "string" && new File(uri).exists;
+            } catch {
+              return false;
+            }
+          });
           setDraft(hydrated);
           lastDraftRef.current = hydrated;
         } else {

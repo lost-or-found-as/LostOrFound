@@ -147,7 +147,9 @@ export default function RegisterScreen() {
 
   const [query, setQuery] = useState("");
   const [allColors, setAllColors] = useState(false);
-  const [images, setImages] = useState<string[]>([]);
+  // T1.9CQ: picked photos live in the draft, so they are still there after leaving the form.
+  const images = draft.images ?? [];
+  const setImages = (next: string[]) => setField("images", next);
   const [picker, setPicker] = useState<"date" | "time" | null>(null);
   const [rewardOther, setRewardOther] = useState(false);
   const [missing, setMissing] = useState<TranslationKey[]>([]);
@@ -200,7 +202,9 @@ export default function RegisterScreen() {
 
   // T1.9CL: a restored draft that already has an item goes straight to the form.
   useEffect(() => {
-    if (!draftLoading && draft.subcategoryKey) setPhotoStart(false);
+    if (!draftLoading && (draft.subcategoryKey || (draft.images ?? []).length)) setPhotoStart(false);
+    // T1.9CQ: back in the form with photos but no item chosen yet: show the photo suggestion again.
+    if (!draftLoading && !isEdit && !draft.subcategoryKey && (draft.images ?? []).length) void runPhotoAnalysis(draft.images ?? [], false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftLoading]);
 
@@ -719,7 +723,7 @@ export default function RegisterScreen() {
                     accessibilityLabel={t("register.what.removePhoto")}
                     style={s.photoRemove}
                     onPress={() => {
-                      setImages((prev) => prev.filter((x) => x !== uri));
+                      setImages(images.filter((x) => x !== uri));
                       // T1.9AI: the suggestion belongs to the first photo. T1.9AW: findings from removed photos go too.
                       if (uri === images[0]) dismissPhotoSuggestion();
                       setPhotoExtras(null);
