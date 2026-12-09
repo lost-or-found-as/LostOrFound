@@ -2,6 +2,7 @@
 import { API_BASE_URL } from "./config";
 import { supabase } from "./supabase";
 import { getLastSeenMap } from "./unread";
+import type { TranslationKey } from "../i18n/locales/en";
 
 export type InboxItem = {
   kind: "MATCH" | "OBSERVATION";
@@ -45,6 +46,29 @@ export async function fetchInbox(): Promise<InboxItem[]> {
 
 // T1.9BL: «Alle», «Mine saker» (I own the case) and «Jeg hjelper» (I found or saw something).
 export type InboxFilter = "ALL" | "MINE" | "HELPING";
+
+/** The role line under a conversation («Din sak», «Du hjelper» …). */
+export function inboxRoleKey(item: InboxItem): TranslationKey {
+  if (item.kind === "MATCH") return item.role === "OWNER" ? "messages.role.matchOwner" : "messages.role.matchFinder";
+  if (item.role === "OWNER") return "messages.role.sightingOwner";
+  return item.observationType === "FOUND" ? "messages.role.helperFound" : "messages.role.helperSeen";
+}
+
+/** Where a conversation opens. */
+export function inboxHref(item: InboxItem): string {
+  if (item.kind === "MATCH") return `/chat/${item.id}`;
+  return item.hasConversation ? `/observation-chat/${item.id}` : `/observation/${item.id}`;
+}
+
+/** T1.9CY: Meldinger shows what is going on; a solved case stays only while it has an unread message. */
+export function inboxVisible(items: InboxItem[]) {
+  return items.filter((i) => !i.caseClosed || i.unread);
+}
+
+/** T1.9CY: other people's solved cases this user helped with, for Mine saker → Historikk. */
+export function helpedSolved(items: InboxItem[]) {
+  return items.filter((i) => i.caseClosed && i.role !== "OWNER").sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
 
 export function inboxFilter(items: InboxItem[], filter: InboxFilter) {
   if (filter === "MINE") return items.filter((i) => i.role === "OWNER");

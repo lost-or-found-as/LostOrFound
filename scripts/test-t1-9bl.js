@@ -22,11 +22,11 @@ ok(/String\(r\.moderation_status \|\| ""\)\.toUpperCase\(\) !== "HELD"/.test(thu
 const lib = read("src/lib/inbox.ts");
 ok(/export function inboxFilter/.test(lib) && /i\.role === "OWNER"/.test(lib) && /i\.role !== "OWNER"/.test(lib), "filter");
 const screen = read("app/messages.tsx");
-ok(/<SectionList/.test(screen) && /data: showSolved \? solved : \[\]/.test(screen), "solved folded away");
+ok(/<SectionList/.test(screen) && /inboxVisible\(/.test(screen), "solved cases left the list (T1.9CY: now under Historikk)");
 ok(/accessibilityRole="tablist"/.test(screen) && /messages\.filter\.helping/.test(screen), "filter tabs");
 // T1.9CB: the helper level left the list (the chat still shows it).
 ok(/item\.thumbnail_url \?/.test(screen) && !/toHelperStatus\(item\.counterpart_helper\)/.test(screen), "photo, no helper level in the list");
 ok(/messages\.unreadCount/.test(screen) && /s\.cardUnread/.test(screen), "unread clear");
 for (const f of ["src/i18n/locales/no.ts", "src/i18n/locales/en.ts"])
-  for (const k of ["messages.unreadCount", "messages.filter.all", "messages.filter.mine", "messages.filter.helping", "messages.section.active", "messages.section.solved"]) ok(read(f).includes(`"${k}"`), `${k} in ${f}`);
+  for (const k of ["messages.unreadCount", "messages.filter.all", "messages.filter.mine", "messages.filter.helping", "messages.section.active"]) ok(read(f).includes(`"${k}"`), `${k} in ${f}`);
 console.log(`T1.9BL OK (${n} checks)`);

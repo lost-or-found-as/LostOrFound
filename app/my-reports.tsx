@@ -56,6 +56,8 @@ import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { InlineNotice } from "../src/ui/InlineNotice";
 import { NoticeRow } from "../src/ui/NoticeRow";
 import { fetchNoticeCounts } from "../src/lib/noticeCounts";
+// T1.9CY: other people's solved cases this user helped with, under Historikk.
+import { fetchInbox, helpedSolved, inboxHref, inboxRoleKey, type InboxItem } from "../src/lib/inbox";
 import {
   BottomSheet,
   ConfirmSheet,
@@ -229,6 +231,7 @@ function MyReportsScreen() {
   const [loadError, setLoadError] = useState(false);
   const hasLoadedRef = useRef(false);
   const loadSeqRef = useRef(0);
+  const [helped, setHelped] = useState<InboxItem[]>([]);
   const [section, setSection] = useState<"active" | "history">(
     params.section === "history" ? "history" : "active",
   );
@@ -261,6 +264,7 @@ function MyReportsScreen() {
     setUnreadByReport({});
     setActivityByReport({});
     setMatchCountByReport({});
+    setHelped([]);
     matchToReportRef.current = {};
     lastSeenMapRef.current = {};
   };
@@ -281,6 +285,12 @@ function MyReportsScreen() {
         return;
       }
 
+      // T1.9CY: loaded beside the cases; a failure only hides the helped list.
+      void fetchInbox()
+        .then((items) => {
+          if (seq === loadSeqRef.current) setHelped(helpedSolved(items));
+        })
+        .catch(() => {});
       const lastSeen = await getLastSeenMap();
       const res = await fetch(`${API_BASE_URL}/reports/mine/with-activity`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -835,7 +845,7 @@ function MyReportsScreen() {
         <ScreenHeader title={t("cases.my.cases")} subtitle={subtitle} onBack={goBack} right={infoButton}>
           <View style={styles.segments} accessibilityRole="tablist">
             {tab("active", t("cases.tab.active", { count: activeReports.length }))}
-            {tab("history", t("cases.tab.history", { count: historyReports.length }))}
+            {tab("history", t("cases.tab.history", { count: historyReports.length + helped.length }))}
           </View>
         </ScreenHeader>
 
@@ -876,9 +886,53 @@ function MyReportsScreen() {
                 style={styles.notice}
               />
             )}
+            {section === "history" && helped.length > 0 && visibleReports.length > 0 && (
+              <Text style={styles.groupTitle} accessibilityRole="header">
+                {t("cases.history.mine")}
+              </Text>
+            )}
             {visibleReports.length > 0
               ? visibleReports.map(renderCard)
-              : !loadError && empty}
+              : !loadError && !(section === "history" && helped.length > 0) && empty}
+            {section === "history" && helped.length > 0 && (
+              <View style={styles.helpedWrap}>
+                <Text style={styles.groupTitle} accessibilityRole="header">
+                  {t("cases.history.helped")}
+                </Text>
+                <View style={styles.helpedList}>
+                  {helped.map((item, i) => {
+                    const title = item.subject ? caseTitle(item.subject as any, language) : t("messages.unknownCase");
+                    return (
+                      <Pressable
+                        key={`${item.kind}:${item.id}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={[title, t(inboxRoleKey(item)), t("messages.solved")].join(", ")}
+                        onPress={() => router.push(inboxHref(item) as any)}
+                        style={({ pressed }) => [styles.helpedRow, i > 0 && styles.helpedBorder, pressed && styles.pressed]}
+                      >
+                        {item.thumbnail_url ? (
+                          <Image source={{ uri: item.thumbnail_url }} style={styles.helpedThumb} accessibilityIgnoresInvertColors />
+                        ) : (
+                          <View style={[styles.helpedThumb, styles.helpedThumbEmpty]}>
+                            <Ionicons name="checkmark-circle-outline" size={20} color={theme.tone.success.icon} />
+                          </View>
+                        )}
+                        <View style={styles.helpedText}>
+                          <Text style={styles.helpedTitle} numberOfLines={1}>
+                            {title}
+                          </Text>
+                          <Text style={styles.helpedMeta} numberOfLines={1}>
+                            {t("messages.solved")} · {t(inboxRoleKey(item))}
+                          </Text>
+                        </View>
+                        <Ionicons name="chatbubble-outline" size={20} color={theme.colors.textSecondary} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={styles.footnote}>{t("cases.history.helpedHint")}</Text>
+              </View>
+            )}
             {visibleReports.length > 0 && <Text style={styles.footnote}>{t("cases.pullToRefresh")}</Text>}
           </ScrollView>
         )}
@@ -1030,6 +1084,17 @@ const styles = StyleSheet.create({
   actionOutline: { borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: theme.colors.card },
   actionOutlineText: { color: theme.colors.text, fontWeight: "800", fontSize: 14 },
   footnote: { textAlign: "center", fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary, marginTop: 4 },
+  // T1.9CY
+  groupTitle: { fontSize: 13, fontWeight: "900", letterSpacing: 0.6, color: theme.colors.textSecondary, textTransform: "uppercase", marginTop: 4 },
+  helpedWrap: { gap: 10, marginTop: 6 },
+  helpedList: { borderRadius: 16, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card, overflow: "hidden" },
+  helpedRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
+  helpedBorder: { borderTopWidth: 1, borderTopColor: theme.colors.divider },
+  helpedThumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: theme.tone.success.bg },
+  helpedThumbEmpty: { alignItems: "center", justifyContent: "center" },
+  helpedText: { flex: 1, gap: 2 },
+  helpedTitle: { fontSize: 16, fontWeight: "800", color: theme.colors.text },
+  helpedMeta: { fontSize: 13, fontWeight: "700", color: theme.tone.success.fg },
   infoBlock: { gap: 4 },
   infoHeading: { fontSize: 15, fontWeight: "900", color: theme.colors.text },
   infoText: { fontSize: 15, lineHeight: 22, fontWeight: "500", color: "#334155" },

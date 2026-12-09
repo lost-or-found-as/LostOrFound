@@ -55,7 +55,9 @@ const notesApp = read("app/notifications.tsx");
 ok(/resolved\.target_kind === "bonus"/.test(notesApp) && /resolved\.target_kind === "feedback"/.test(notesApp), "app opens them");
 
 const screen = read("app/messages.tsx");
-ok(/router\.push\(`\/chat\/\$\{item\.id\}`\)/.test(screen) && /router\.push\(`\/observation-chat\/\$\{item\.id\}`\)/.test(screen), "opens the right chat");
+// T1.9CY: the links moved to inboxHref() in src/lib/inbox.ts (shared with Mine saker → Historikk).
+const inboxLib = read("src/lib/inbox.ts");
+ok(/router\.push\(inboxHref\(item\)/.test(screen) && /`\/chat\/\$\{item\.id\}`/.test(inboxLib) && /`\/observation-chat\/\$\{item\.id\}`/.test(inboxLib), "opens the right chat");
 ok(/export default requireAccount\(MessagesScreen\)/.test(screen), "accounts only");
 ok(/setLastSeen\(`obs:\$\{id\}`\)/.test(read("app/observation-chat/[id].tsx")), "sighting chats marked read");
 const home = read("app/(tabs)/index.tsx");

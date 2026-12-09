@@ -5,6 +5,8 @@
 // photo and a clear unread count.
 // T1.9CB: the other person's helper level is no longer shown in the list ("Hjelper" read as
 // noise); the chat itself still shows it.
+// T1.9CY: solved cases are no longer listed here (they are under Mine saker → Historikk), unless
+// a message in them is still unread.
 import { requireAccount } from "../src/ui/AccountRequired";
 import { SkeletonDetail, SkeletonList } from "../src/ui/Skeleton";
 import React, { useCallback, useMemo, useState } from "react";
@@ -17,9 +19,8 @@ import { formatTimeAgo } from "../src/i18n/formatters";
 import { EmptyState, InfoButton, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
 import { caseTitle } from "../src/lib/caseDisplay";
-import { fetchInbox, inboxFilter, type InboxFilter as Filter, type InboxItem } from "../src/lib/inbox";
+import { fetchInbox, inboxFilter, inboxHref, inboxRoleKey, inboxVisible, type InboxFilter as Filter, type InboxItem } from "../src/lib/inbox";
 import { userErrorMessage } from "../src/lib/userError";
-import type { TranslationKey } from "../src/i18n/locales/en";
 import { fetchNoticeCounts } from "../src/lib/noticeCounts";
 import { NoticeRow } from "../src/ui/NoticeRow";
 
@@ -31,7 +32,6 @@ function MessagesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
-  const [showSolved, setShowSolved] = useState(false);
   // T1.9CB: requests for help nearby live here now (Varsler has no tab of its own).
   const [nearbyNew, setNearbyNew] = useState(0);
 
@@ -59,27 +59,13 @@ function MessagesScreen() {
     setRefreshing(false);
   };
 
-  const unread = (items || []).filter((i) => i.unread).length;
-  const shown = useMemo(() => inboxFilter(items || [], filter), [items, filter]);
-  const active = shown.filter((i) => !i.caseClosed);
-  const solved = shown.filter((i) => i.caseClosed);
-  const sections = [
-    ...(active.length ? [{ key: "active", title: t("messages.section.active"), data: active }] : []),
-    ...(solved.length ? [{ key: "solved", title: t("messages.section.solved", { count: solved.length }), data: showSolved ? solved : [] }] : []),
-  ];
+  const visible = useMemo(() => inboxVisible(items || []), [items]);
+  const unread = visible.filter((i) => i.unread).length;
+  const shown = useMemo(() => inboxFilter(visible, filter), [visible, filter]);
+  const sections = shown.length ? [{ key: "active", title: t("messages.section.active"), data: shown }] : [];
 
-  const open = (item: InboxItem) => {
-    if (item.kind === "MATCH") router.push(`/chat/${item.id}`);
-    else if (item.hasConversation) router.push(`/observation-chat/${item.id}`);
-    else router.push(`/observation/${item.id}`);
-  };
-
-  const roleKey = (item: InboxItem): TranslationKey =>
-    item.kind === "MATCH"
-      ? item.role === "OWNER" ? "messages.role.matchOwner" : "messages.role.matchFinder"
-      : item.role === "OWNER"
-        ? "messages.role.sightingOwner"
-        : item.observationType === "FOUND" ? "messages.role.helperFound" : "messages.role.helperSeen";
+  const open = (item: InboxItem) => router.push(inboxHref(item) as any);
+  const roleKey = inboxRoleKey;
 
   const filters: { key: Filter; label: string }[] = [
     { key: "ALL", label: t("messages.filter.all") },
@@ -92,7 +78,7 @@ function MessagesScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title={t("messages.title")}
-        subtitle={items ? (unread > 0 ? t("messages.unreadCount", { count: unread }) : t("messages.count", { count: items.length })) : undefined}
+        subtitle={items ? (unread > 0 ? t("messages.unreadCount", { count: unread }) : t("messages.count", { count: visible.length })) : undefined}
         onBack={() => router.back()}
         right={<InfoButton title={t("messages.info.title")} body={t("messages.info.body")} />}
       >
@@ -135,44 +121,13 @@ function MessagesScreen() {
             ) : undefined
           }
           ListEmptyComponent={items ? <EmptyState icon="chatbubbles-outline" title={t("messages.emptyTitle")} body={t("messages.emptyBody")} /> : undefined}
-          renderSectionHeader={({ section }) =>
-            section.key === "solved" ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showSolved }}
-                onPress={() => setShowSolved((v) => !v)}
-                style={s.sectionRow}
-              >
-                <Text style={s.sectionTitle}>{section.title}</Text>
-                <Ionicons name={showSolved ? "chevron-up" : "chevron-down"} size={16} color={theme.colors.textSecondary} />
-              </Pressable>
-            ) : (
-              <Text style={[s.sectionTitle, s.sectionRow]}>{section.title}</Text>
-            )
-          }
+          renderSectionHeader={({ section }) => <Text style={[s.sectionTitle, s.sectionRow]}>{section.title}</Text>}
           renderItem={({ item }) => {
             const title = item.subject ? caseTitle(item.subject as any, language) : t("messages.unknownCase");
             const icon = item.kind === "MATCH" ? "chatbubbles-outline" : item.observationType === "FOUND" ? "hand-left-outline" : "eye-outline";
             const preview = item.last
               ? `${item.last.mine ? t("messages.you") : ""}${item.last.body}`
               : item.kind === "OBSERVATION" ? t("messages.noChatYet") : t("messages.noMessagesYet");
-
-            if (item.caseClosed) {
-              return (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={[title, t(roleKey(item)), t("messages.solved")].join(", ")}
-                  onPress={() => open(item)}
-                  style={({ pressed }) => [s.solvedRow, pressed && s.pressed]}
-                >
-                  <Ionicons name="checkmark-circle" size={18} color={theme.tone.success.icon} />
-                  <Text style={s.solvedText} numberOfLines={1}>
-                    {title} · {t(roleKey(item))}
-                  </Text>
-                  <Text style={s.time}>{formatTimeAgo(item.at, t, "short")}</Text>
-                </Pressable>
-              );
-            }
 
             return (
               <Pressable
@@ -236,8 +191,6 @@ const s = StyleSheet.create({
   helper: { fontSize: 13, fontWeight: "800", color: theme.tone.info.fg },
   preview: { fontSize: 14, color: theme.colors.textSecondary },
   previewUnread: { color: theme.colors.text, fontWeight: "700" },
-  solvedRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
-  solvedText: { flex: 1, fontSize: 14, fontWeight: "600", color: theme.colors.textSecondary },
 });
 
 export default requireAccount(MessagesScreen);
