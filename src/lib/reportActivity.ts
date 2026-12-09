@@ -238,9 +238,13 @@ export function nextStep(report: LifecycleReport, summary: ActivitySummary, now 
 export type ActivityTone = "new" | "plain";
 
 /** Text key, parameters and dot colour for one timeline row. */
-export function activityText(event: ActivityEvent, reportType: string | null | undefined): {
+export function activityText(
+  event: ActivityEvent,
+  reportType: string | null | undefined,
+  subject: { animal?: boolean; name?: string | null } = {},
+): {
   key: TranslationKey;
-  params: Record<string, number>;
+  params: Record<string, number | string>;
   tone: ActivityTone;
 } {
   const lost = String(reportType || "").toUpperCase() === "LOST";
@@ -258,12 +262,17 @@ export function activityText(event: ActivityEvent, reportType: string | null | u
         params: {},
         tone: event.unread > 0 ? "new" : "plain",
       };
-    case "OBSERVATION":
-      return {
-        key: event.kind === "FOUND" ? "caseDetail.activity.observationFound" : "caseDetail.activity.observationSeen",
-        params: {},
-        tone: event.isNew ? "new" : "plain",
-      };
+    case "OBSERVATION": {
+      // T1.9CW: a tip is not a sure sighting, and a pet is named, not called "the item".
+      const found = event.kind === "FOUND";
+      const name = subject.animal ? String(subject.name || "").trim() : "";
+      const key: TranslationKey = name
+        ? found ? "caseDetail.activity.observationFoundNamed" : "caseDetail.activity.observationSeenNamed"
+        : subject.animal
+          ? found ? "caseDetail.activity.observationFoundPet" : "caseDetail.activity.observationSeenPet"
+          : found ? "caseDetail.activity.observationFound" : "caseDetail.activity.observationSeen";
+      return { key, params: name ? { name } : {}, tone: event.isNew ? "new" : "plain" };
+    }
     case "AREA_VISIBILITY":
       return { key: "caseDetail.activity.areaVisibility", params: {}, tone: "plain" };
     case "AREA_ALERT_SENT":
