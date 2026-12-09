@@ -75,7 +75,14 @@ router.get("/:observationId/messages", requireUser, async (req, res) => {
       .select("id,conversation_id,sender_id,body,created_at")
       .eq("conversation_id", conversation.id).order("created_at", { ascending: true }).limit(500);
     if (error) throw error;
-    return res.json({ ok: true, conversation, messages: data || [], counterpart_helper: await counterpartHelper(o, userId), solved: await solvedState(o) });
+    // T1.9CS: the app words the "got it back?" question for the owner, with the pet's name if any.
+    const role = userId === o.report_owner_user_id ? "OWNER" : "OBSERVER";
+    let petName = null;
+    if (role === "OWNER" && o.report_id) {
+      const rep = await supaAdmin.from("reports").select("pet_name").eq("id", o.report_id).maybeSingle();
+      petName = rep.error ? null : String(rep.data?.pet_name || "").trim().slice(0, 60) || null;
+    }
+    return res.json({ ok: true, conversation, messages: data || [], counterpart_helper: await counterpartHelper(o, userId), solved: await solvedState(o), role, pet_name: petName });
   } catch (e) { return res.status(500).json({ error: e?.message || "OBSERVATION_CHAT_LOAD_FAILED" }); }
 });
 router.post("/:observationId/messages", requireUser, async (req, res) => {

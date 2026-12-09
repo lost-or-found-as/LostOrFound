@@ -17,9 +17,11 @@ type Props = {
   canPropose?: boolean;
   // Label of the propose button in the card variant (e.g. "Jeg har fått den tilbake" for the owner).
   proposeLabel?: string;
+  // T1.9CS: the bar's question in the viewer's words ("Har du fått den tilbake?" for the owner).
+  question?: string;
 };
 
-export function ObservationResolution({ controller, variant = "card", canPropose = true, proposeLabel }: Props) {
+export function ObservationResolution({ controller, variant = "card", canPropose = true, proposeLabel, question }: Props) {
   const { t } = useI18n();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { resolution, status, role, busy, error, notice, propose, respond } = controller;
@@ -74,7 +76,7 @@ export function ObservationResolution({ controller, variant = "card", canPropose
       variant === "bar" ? (
         <View style={styles.resolveBar}>
           <Ionicons name="checkmark-circle-outline" size={20} color={theme.tone.success.icon} />
-          <Text style={styles.resolveText}>{t("observation.resolution.question")}</Text>
+          <Text style={styles.resolveText}>{question ?? t("observation.resolution.question")}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => setConfirmOpen(true)}

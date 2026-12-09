@@ -49,6 +49,8 @@ function Screen() {
   // T1.9BM: a solved case: open for 7 days, then read-only.
   const [solved, setSolved] = useState<{ closesAt: string; closed: boolean } | null>(null);
   const [helper, setHelper] = useState<HelperStatus | null>(null);
+  // T1.9CS: the owner is asked "Har du fått den tilbake?" (with the pet's name when known).
+  const [owner, setOwner] = useState<{ isOwner: boolean; petName: string | null }>({ isOwner: false, petName: null });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<FlatList<Msg>>(null);
@@ -85,6 +87,7 @@ function Screen() {
       void setLastSeen(`obs:${id}`).catch(() => {});
       // T1.9AX: the other party's helper level (only sent while the bonus is on).
       setHelper(toHelperStatus(j?.counterpart_helper));
+      setOwner({ isOwner: j?.role === "OWNER", petName: typeof j?.pet_name === "string" && j.pet_name ? j.pet_name : null });
       setLoadError(null);
     } catch (e: any) {
       console.warn("[observation-chat] load failed", e?.message || String(e));
@@ -162,7 +165,18 @@ function Screen() {
         }
       >
         <HelperBadge helper={helper} />
-        <ObservationResolution controller={resolution} variant="bar" canPropose={!safety.state.closed} />
+        <ObservationResolution
+          controller={resolution}
+          variant="bar"
+          canPropose={!safety.state.closed}
+          question={
+            owner.isOwner
+              ? owner.petName
+                ? t("observation.resolution.questionOwnerNamed", { name: owner.petName })
+                : t("observation.resolution.questionOwner")
+              : undefined
+          }
+        />
       </ScreenHeader>
       <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {loading ? (

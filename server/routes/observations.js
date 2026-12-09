@@ -54,7 +54,7 @@ router.get("/:id",requireUser,async(req,res)=>{try{
  // T1.9AT: the owner has now seen it; it no longer counts as new on the case card.
  if(q.data.report_owner_user_id===userId&&q.data.status==="NEW"){const a=await supaAdmin.from("area_alert_observations").update({status:"ACKNOWLEDGED",updated_at:new Date().toISOString()}).eq("id",id).eq("status","NEW");if(a.error)console.warn("[observations] acknowledge failed",a.error.message);else q.data.status="ACKNOWLEDGED";}
  return res.json({ok:true,role:q.data.report_owner_user_id===userId?"OWNER":"OBSERVER",conversationId:c.data?.id||null,observation:{...q.data,latitude:pt?.latitude,longitude:pt?.longitude}});
-}catch(e){return res.status(500).json({error:e?.message||"OBSERVATION_LOAD_FAILED"});}});
+}catch(e){console.warn("[observations] load failed",e?.message||e);return res.status(500).json({error:"OBSERVATION_LOAD_FAILED"});}});
 router.post("/:id/status",requireUser,async(req,res)=>{try{
  const userId=req.user?.id,id=String(req.params.id||"").trim(),status=String(req.body?.status||"").toUpperCase();if(!["RELEVANT","DISMISSED"].includes(status))return res.status(400).json({error:"INVALID_STATUS"});
  const o=await supaAdmin.from("area_alert_observations").select("id,report_owner_user_id,observer_user_id").eq("id",id).maybeSingle();if(o.error)throw o.error;if(!o.data||o.data.report_owner_user_id!==userId)return res.status(404).json({error:"OBSERVATION_NOT_FOUND"});

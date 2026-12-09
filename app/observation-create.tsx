@@ -55,6 +55,9 @@ function Screen() {
   const [locationProblem, setLocationProblem] = useState<LocationProblem>(null);
   const [fieldError, setFieldError] = useState<FieldError>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // T1.9CS: while a finger is on the map, the page does not scroll, so the map can be moved and
+  // the pin placed (before, the page took the gesture and only "use my position" worked).
+  const [mapTouch, setMapTouch] = useState(false);
   const clientRequestId = useMemo(() => `obs_${Date.now()}_${Math.random().toString(36).slice(2)}`, []);
 
   const moveTo = (next: Point, delta = CLOSE_DELTA) => {
@@ -188,7 +191,7 @@ function Screen() {
           right={<InfoButton title={t("observation.create.infoTitle")} body={t("observation.create.infoBody")} />}
         />
         <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" scrollEnabled={!mapTouch}>
             <Text style={s.lead}>
               {kind === "FOUND"
                 ? t("observation.create.register.where.the.item.or.animal.is.now")
@@ -196,7 +199,12 @@ function Screen() {
             </Text>
 
             <View style={[s.card, fieldError === "location" && s.cardMissing]}>
-              <View style={s.mapBox}>
+              <View
+                style={s.mapBox}
+                onTouchStart={() => setMapTouch(true)}
+                onTouchEnd={() => setMapTouch(false)}
+                onTouchCancel={() => setMapTouch(false)}
+              >
                 <MapView
 mapType={APP_MAP_TYPE}
                   ref={mapRef}
