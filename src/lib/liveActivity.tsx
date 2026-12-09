@@ -62,6 +62,9 @@ const CaseActivity = (props: CaseActivityProps) => {
 
 const ACTIVITY_NAME = "CaseActivity";
 const STORAGE_KEY = "lof.liveActivities.v1"; // { [reportId]: activityId }
+// T1.9CU: cases the owner wants on the lock screen. iOS removes an activity after at most 12 hours;
+// the next time the app opens it is started again, until the owner turns it off or the case ends.
+const WANT_KEY = "lof.liveActivities.want.v1"; // reportId[]
 
 let factory: LiveActivityFactory<CaseActivityProps> | null | undefined;
 function getFactory(): LiveActivityFactory<CaseActivityProps> | null {
@@ -121,6 +124,26 @@ async function writeMap(map: Record<string, string>) {
   }
 }
 
+async function readWant(): Promise<string[]> {
+  try {
+    const raw = await AsyncStorage.getItem(WANT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+async function setWanted(reportId: string, wanted: boolean) {
+  try {
+    const list = (await readWant()).filter((x) => x !== reportId);
+    if (wanted) list.push(reportId);
+    await AsyncStorage.setItem(WANT_KEY, JSON.stringify(list.slice(-10)));
+  } catch {
+    // Only means the case is not started again by itself after iOS removes it.
+  }
+}
+
 function running(): LiveActivity<CaseActivityProps>[] {
   try {
     return getFactory()?.getInstances() ?? [];
@@ -160,12 +183,23 @@ function watchToken(reportId: string, activity: LiveActivity<CaseActivityProps>,
   }
 }
 
+const starting = new Map<string, Promise<void>>();
+
 /** Starts following the case on the lock screen. Throws a coded error the screen can show. */
 export async function startCaseActivity(reportId: string, language: Lang): Promise<void> {
+  // Two screens asking at once (or a fast double tap) start one activity, not two.
+  const busy = starting.get(reportId);
+  if (busy) return busy;
+  const run = startOnce(reportId, language).finally(() => starting.delete(reportId));
+  starting.set(reportId, run);
+  return run;
+}
+
+async function startOnce(reportId: string, language: Lang): Promise<void> {
   const f = getFactory();
   if (!f) throw codedError("LIVE_NOT_SUPPORTED");
   const existing = await findCaseActivity(reportId);
-  if (existing) return;
+  if (existing) return void (await setWanted(reportId, true));
   const { props } = await call<{ props: CaseActivityProps }>(`/case/${encodeURIComponent(reportId)}?lang=${language}`);
   let activity: LiveActivity<CaseActivityProps>;
   try {
@@ -178,6 +212,7 @@ export async function startCaseActivity(reportId: string, language: Lang): Promi
   const map = await readMap();
   map[reportId] = activity.getId();
   await writeMap(map);
+  await setWanted(reportId, true);
   watchToken(reportId, activity, language);
   const token = await activity.getPushToken().catch(() => null);
   await register(reportId, activity, language, token);
@@ -189,6 +224,7 @@ export async function stopCaseActivity(reportId: string): Promise<void> {
   const map = await readMap();
   delete map[reportId];
   await writeMap(map);
+  await setWanted(reportId, false);
   if (!activity) return;
   const id = activity.getId();
   try {
@@ -217,4 +253,26 @@ export async function resumeCaseActivities(language: Lang): Promise<void> {
     await register(reportId, activity, language, token).catch(() => undefined);
   }
   if (changed) await writeMap(map);
+  // T1.9CU: put wanted cases back on the lock screen after iOS has removed them.
+  for (const reportId of await readWant()) {
+    if (map[reportId]) continue;
+    try {
+      await startCaseActivity(reportId, language);
+    } catch (e: any) {
+      const code = String(e?.code || "");
+      if (code === "CASE_NOT_FOLLOWABLE" || code === "REPORT_NOT_FOUND") await setWanted(reportId, false);
+    }
+  }
+}
+
+/** T1.9CU: turns the lock screen on for a lost pet right after it is reported. Never throws. */
+export async function autoStartCaseActivity(reportId: string, language: Lang): Promise<boolean> {
+  try {
+    if (!(await liveActivitiesAvailable())) return false;
+    await startCaseActivity(reportId, language);
+    return true;
+  } catch (e) {
+    console.warn("[live] auto start failed", e);
+    return false;
+  }
 }

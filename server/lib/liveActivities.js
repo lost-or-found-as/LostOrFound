@@ -29,6 +29,8 @@ const isAnimal = (r) => String(r?.category || "").toUpperCase() === "PETS" && AN
 /** True while the lost case can still be followed on the lock screen. */
 function isFollowable(report, now = Date.now()) {
   if (!report || String(report.type || "").toUpperCase() !== "LOST") return false;
+  // T1.9CU: only a lost pet is shown on the lock screen; things are not.
+  if (!isAnimal(report)) return false;
   if (report.deleted_at || report.closed_at || report.hidden_at) return false;
   if (report.status && String(report.status).toUpperCase() !== "ACTIVE") return false;
   if (report.visible_until && Date.parse(report.visible_until) <= now) return false;

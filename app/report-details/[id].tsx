@@ -112,6 +112,7 @@ function Screen() {
   const [createdOpen, setCreatedOpen] = useState(created === "1");
   // T1.9CG: after the confirmation closes, ask once to turn on notices (signed-in owner only).
   const justCreated = useRef(created === "1").current;
+  const [liveAuto, setLiveAuto] = useState(false);
   const [activityReady, setActivityReady] = useState(false);
 
   const load = useCallback(
@@ -463,6 +464,11 @@ function Screen() {
           )}
         </View>
 
+        {/* T1.9BT/T1.9CU: a lost pet on the lock screen, on by itself right after it is reported */}
+        {lost && animal && !closed && !expired && (
+          <LiveActivityCard reportId={String(r.id)} autoStart={justCreated} onAutoStarted={() => setLiveAuto(true)} />
+        )}
+
         {!!actionError && (
           <InlineNotice tone="warning" icon="alert-circle-outline" title={t("caseDetail.actionFailed")} body={actionError} style={s.notice} />
         )}
@@ -610,9 +616,6 @@ function Screen() {
             {!!shareError && <InlineNotice tone="warning" title={shareError} style={s.notice} />}
           </View>
         )}
-
-        {/* T1.9BT: follow the case on the lock screen (iOS, while the server switch is on) */}
-        {lost && !closed && !expired && <LiveActivityCard reportId={String(r.id)} followable />}
 
         {/* Område */}
         {r.lat != null && r.lng != null && (
@@ -788,6 +791,15 @@ mapType={APP_MAP_TYPE}
           </Text>
           <Text style={s.muted}>{[title, r.location_label].filter(Boolean).join(" · ")}</Text>
         </View>
+        {liveAuto && (
+          <InlineNotice
+            tone="success"
+            icon="phone-portrait-outline"
+            title={t("liveActivity.autoTitle")}
+            body={t("liveActivity.autoOn")}
+            style={s.createdNotice}
+          />
+        )}
         {activity.summary.possibleMatches > 0 ? (
           <InlineNotice
             tone="info"

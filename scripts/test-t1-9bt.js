@@ -142,7 +142,7 @@ const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); n++; };
     ok(!/\bt\(|useI18n|useState|useEffect|await |API_BASE_URL|theme\./.test(body), `${f}: widget body uses only props and Expo UI`);
     ok(!/ as const|: string\b|<[A-Z][A-Za-z]*Props>/.test(body), `${f}: no TypeScript syntax inside the widget body`);
   }
-  ok(/<LiveActivityCard reportId=\{String\(r\.id\)\} followable \/>/.test(read("app/report-details/[id].tsx")), "card on the case");
+  ok(/<LiveActivityCard reportId=\{String\(r\.id\)\}/.test(read("app/report-details/[id].tsx")), "card on the case");
   ok(/updateCasesWidget\(value, t\)/.test(read("app/(tabs)/index.tsx")), "Home writes the widget");
   ok(/resumeCaseActivities\(language\)/.test(read("app/(tabs)/index.tsx")), "tokens resumed after restart");
 

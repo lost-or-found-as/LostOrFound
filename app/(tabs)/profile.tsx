@@ -146,6 +146,8 @@ export default function ProfileTab() {
       guestOk: true,
     },
     { key: "how", icon: "help-circle-outline", title: t("profile.how"), onPress: () => router.push("/how"), guestOk: true },
+    // T1.9CV: questions and answers.
+    { key: "faq", icon: "chatbubble-ellipses-outline", title: t("profile.faq"), onPress: () => router.push("/faq"), guestOk: true },
     {
       key: "feedback",
       icon: "chatbox-ellipses-outline",
