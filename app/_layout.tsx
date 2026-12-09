@@ -10,6 +10,8 @@ import { usePushLanguageSync, usePushNotificationNavigation } from "../src/lib/p
 import { useAuth } from "../src/contexts/AuthContext";
 import { useI18n } from "../src/i18n/I18nProvider";
 import { useIsGuest } from "../src/ui/AccountRequired";
+// T1.9CP: a friendly screen instead of a blank one when a screen crashes.
+import { AppErrorBoundary } from "../src/ui/AppErrorBoundary";
 initializeSentry();
 function PushBridge() {
   usePushNotificationNavigation();
@@ -23,6 +25,7 @@ function PushBridge() {
 function RootLayout() {
   return (
     <I18nProvider>
+      <AppErrorBoundary>
       <AuthProvider>
         <ReportDraftProvider>
           <PushBridge />
@@ -58,6 +61,7 @@ function RootLayout() {
           </Stack>
         </ReportDraftProvider>
       </AuthProvider>
+      </AppErrorBoundary>
     </I18nProvider>
   );
 }
