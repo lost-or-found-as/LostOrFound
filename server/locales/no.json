@@ -209,5 +209,6 @@
   "email.dailyReport.newFeedback": "Nye tilbakemeldinger: {{count}}",
   "email.dailyReport.active": "Aktive saker nå: {{lost}} mistet, {{found}} funnet",
   "email.dailyReport.unknown": "«–» betyr at tallet ikke kunne hentes. Se Render-loggen etter [daily-report].",
-  "email.dailyReport.footer": "Feil i appen ser du i Sentry. Rapporten slås av med DAILY_REPORT_ENABLED på Render."
+  "email.dailyReport.footer": "Feil i appen ser du i Sentry. Rapporten slås av med DAILY_REPORT_ENABLED på Render.",
+  "liveActivity.lastSeen": "Sist sett {{when}}"
 }

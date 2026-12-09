@@ -35,6 +35,24 @@ function isFollowable(report, now = Date.now()) {
   return true;
 }
 
+/** T1.9CT: "Sist sett 19:32" (today) or "Sist sett 8. des. 19:32", in the phone's time zone. */
+function lastSeenText(lang, atMs, timeZone, now = Date.now()) {
+  if (!Number.isFinite(atMs)) return null;
+  const locale = lang === "no" ? "nb-NO" : lang === "de" ? "de-DE" : "en-GB";
+  let tz = timeZone || "Europe/Oslo";
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+  } catch {
+    tz = "Europe/Oslo";
+  }
+  const day = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+  const time = new Intl.DateTimeFormat(locale, { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(atMs));
+  const when = day(atMs) === day(now)
+    ? time
+    : `${new Intl.DateTimeFormat(locale, { timeZone: tz, day: "numeric", month: "short" }).format(new Date(atMs))} ${time}`;
+  return message(lang, "liveActivity.lastSeen", { when });
+}
+
 function countText(lang, key, count) {
   return message(lang, `liveActivity.${key}.${count === 1 ? "one" : "other"}`, { count });
 }
@@ -50,6 +68,9 @@ function caseProps(report, counts, language, now = Date.now()) {
   const tips = Math.max(0, Number(counts?.tips || 0));
   const matches = Math.max(0, Number(counts?.matches || 0));
   const parts = [];
+  // T1.9CT: an animal shows when it was last seen first (like following a delivery).
+  const seen = animal && counts?.lastSeenAt ? lastSeenText(lang, Date.parse(counts.lastSeenAt), counts.timeZone, now) : null;
+  if (seen) parts.push(seen);
   if (tips) parts.push(countText(lang, "tips", tips));
   if (matches) parts.push(countText(lang, "matches", matches));
   const since = Date.parse(report?.occurred_at || report?.created_at || "") || now;
@@ -80,9 +101,25 @@ async function loadCaseState(supa, reportId, userId, deps = {}) {
     .maybeSingle();
   if (r.error) throw r.error;
   if (!r.data) return null;
-  const obs = await supa.from("area_alert_observations").select("id,status").eq("report_id", reportId);
+  const obs = await supa.from("area_alert_observations").select("id,status,observed_at,created_at").eq("report_id", reportId);
   if (obs.error) throw obs.error;
-  const tips = visibleObservations(obs.data).length;
+  const visible = visibleObservations(obs.data);
+  const tips = visible.length;
+  // T1.9CT: the newest sighting (people's observations and the owner's own tips) and the phone's
+  // time zone, for "Sist sett 19:32" on an animal's lock screen.
+  let lastSeenAt = null;
+  let timeZone = null;
+  try {
+    const times = visible.map((o) => Date.parse(o.observed_at || o.created_at)).filter(Number.isFinite);
+    const own = await supa.from("report_owner_sightings").select("seen_at").eq("report_id", reportId).order("seen_at", { ascending: false }).limit(1);
+    if (!own.error && own.data?.[0]?.seen_at) times.push(Date.parse(own.data[0].seen_at));
+    const latest = times.filter((t) => t <= Date.now() + 5 * 60 * 1000).sort((a, b) => b - a)[0];
+    if (Number.isFinite(latest)) lastSeenAt = new Date(latest).toISOString();
+    const inst = await supa.from("push_installations").select("time_zone").eq("user_id", userId).not("time_zone", "is", null).limit(1);
+    if (!inst.error && inst.data?.[0]?.time_zone) timeZone = inst.data[0].time_zone;
+  } catch (e) {
+    console.warn("[live] last seen failed", e?.message ?? e);
+  }
   let matches = 0;
   try {
     // Counted by the same rules as the match list (T1.9BP).
@@ -93,7 +130,7 @@ async function loadCaseState(supa, reportId, userId, deps = {}) {
   } catch (e) {
     console.warn("[live] match count failed", e?.message ?? e);
   }
-  return { report: r.data, tips, matches };
+  return { report: r.data, tips, matches, lastSeenAt, timeZone };
 }
 
 async function markRow(supa, id, patch) {
@@ -198,6 +235,7 @@ module.exports = {
   liveActivitiesEnabled,
   isFollowable,
   caseProps,
+  lastSeenText,
   propsHash,
   loadCaseState,
   refreshRow,

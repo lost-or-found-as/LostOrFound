@@ -182,5 +182,6 @@
   "share.home.ask": "Danke an einen hilfsbereiten Nachbarn, der in Lost or Found Bescheid gesagt hat.",
   "share.home.footer": "Etwas verloren? lostorfound.app",
   "share.card.ask": "Hast du es gesehen? Tippe und sag Bescheid – ganz anonym.",
-  "share.card.askFound": "Gehört es dir? Tippe und beschreibe es, dann meldet sich der Finder."
+  "share.card.askFound": "Gehört es dir? Tippe und beschreibe es, dann meldet sich der Finder.",
+  "liveActivity.lastSeen": "Zuletzt gesehen {{when}}"
 }

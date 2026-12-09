@@ -209,5 +209,6 @@
   "email.dailyReport.newFeedback": "New feedback: {{count}}",
   "email.dailyReport.active": "Active cases now: {{lost}} lost, {{found}} found",
   "email.dailyReport.unknown": "«–» means the number could not be read. Look for [daily-report] in the Render log.",
-  "email.dailyReport.footer": "App errors are in Sentry. Switch the report off with DAILY_REPORT_ENABLED on Render."
+  "email.dailyReport.footer": "App errors are in Sentry. Switch the report off with DAILY_REPORT_ENABLED on Render.",
+  "liveActivity.lastSeen": "Last seen {{when}}"
 }

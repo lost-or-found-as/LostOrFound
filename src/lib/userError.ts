@@ -104,7 +104,9 @@ const PATTERNS: [RegExp, TranslationKey][] = [
   [/user already registered/i, "errors.auth.userExists"],
   [/password should be/i, "errors.auth.weakPassword"],
   [/rate limit/i, "errors.rateLimited"],
-  [/network request failed|failed to fetch|network ?error|load failed/i, "errors.networkBody"],
+  // T1.9CT: expo/fetch says "fetch failed: <reason>" in the phone's language (e.g. "avbrutt" when
+  // the connection dropped or the server restarted): a network problem, not "something went wrong".
+  [/network request failed|failed to fetch|fetch failed|network ?error|load failed/i, "errors.networkBody"],
   [/timeout|timed out|aborterror/i, "errors.timeout"],
   [/^(missing bearer token|invalid token|unauthorized|jwt expired)$/i, "errors.authBody"],
   [/not allowed|access_denied|forbidden/i, "errors.notAllowed"],
