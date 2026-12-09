@@ -1,0 +1,5 @@
+{
+  "NSCameraUsageDescription": "Lost or Found bruker kameraet så du kan ta bilde av tingen eller dyret til saken din og få forslag til hva det er.",
+  "NSPhotoLibraryUsageDescription": "Lost or Found bruker bildene dine så du kan legge et bilde av tingen eller dyret til saken. Bare bildet du velger, brukes.",
+  "NSLocationWhenInUseUsageDescription": "Lost or Found bruker posisjonen din til å sette stedet der noe ble mistet eller funnet, og til å vise saker i nærheten."
+}
