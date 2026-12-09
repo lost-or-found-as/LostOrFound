@@ -1,6 +1,7 @@
 // scripts/test-t1-9cx.js
 // T1.9CX: the phone's own permission questions (camera, photos, location) say why, in Norwegian
 // and English. Comes with the next native build. No microphone permission.
+// The locale files hold only an "ios" block: Android shows its own system texts.
 //   node .\scripts\test-t1-9cx.js
 "use strict";
 const fs = require("fs");
@@ -11,8 +12,12 @@ const json = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
-const en = json("src/i18n/native/en.json");
-const nb = json("src/i18n/native/nb.json");
+// iOS only: flat keys would also become Android strings.xml entries and fail lint (ExtraTranslation).
+const enFile = json("src/i18n/native/en.json");
+const nbFile = json("src/i18n/native/nb.json");
+ok(Object.keys(enFile).join() === "ios" && Object.keys(nbFile).join() === "ios", "texts sit under ios, not shared with Android");
+const en = enFile.ios;
+const nb = nbFile.ios;
 const keys = ["NSCameraUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocationWhenInUseUsageDescription"];
 ok(JSON.stringify(Object.keys(en).sort()) === JSON.stringify(Object.keys(nb).sort()), "nb/en same keys");
 for (const k of keys) ok(en[k] && nb[k] && en[k] !== nb[k], `${k} in both languages`);

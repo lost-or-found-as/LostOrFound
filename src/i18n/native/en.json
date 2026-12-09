@@ -1,5 +1,7 @@
 {
-  "NSCameraUsageDescription": "Lost or Found uses the camera so you can take a photo of the item or animal for your case and get a suggestion of what it is.",
-  "NSPhotoLibraryUsageDescription": "Lost or Found uses your photos so you can add a picture of the item or animal to your case. Only the photo you choose is used.",
-  "NSLocationWhenInUseUsageDescription": "Lost or Found uses your location to set where something was lost or found, and to show cases near you."
+  "ios": {
+    "NSCameraUsageDescription": "Lost or Found uses the camera so you can take a photo of the item or animal for your case and get a suggestion of what it is.",
+    "NSPhotoLibraryUsageDescription": "Lost or Found uses your photos so you can add a picture of the item or animal to your case. Only the photo you choose is used.",
+    "NSLocationWhenInUseUsageDescription": "Lost or Found uses your location to set where something was lost or found, and to show cases near you."
+  }
 }
