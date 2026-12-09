@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
+import { adminMfaNeeded } from "../src/lib/adminAccess";
 import { requireAccount } from "../src/ui/AccountRequired";
 import { useI18n } from "../src/i18n/I18nProvider";
 import { formatDateTimeCustom } from "../src/i18n/formatters";
@@ -55,13 +56,18 @@ function Screen() {
         setFlags(bonus);
         setError(null);
       } catch (e) {
+        // T1.9CR: opened from a notice without the admin's second step: ask for the code first.
+        if (adminMfaNeeded(e)) {
+          router.replace({ pathname: "/admin-mfa", params: { next: "/safety-reports" } });
+          return;
+        }
         setError(userErrorMessage(e, t, "admin.reports.loadError", "admin.reports"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [tab, t],
+    [tab, t, router],
   );
 
   useEffect(() => {

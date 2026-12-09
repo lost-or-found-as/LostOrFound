@@ -11,6 +11,8 @@ import { Button, EmptyState, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
 import { theme } from "../src/ui/theme";
 import { animateNextLayout } from "../src/lib/haptics";
+import { reportHandledError } from "../src/lib/sentry";
+import { adminMfaNeeded } from "../src/lib/adminAccess";
 import {
   FEEDBACK_KIND_KEYS,
   FEEDBACK_REPLY_MAX,
@@ -52,14 +54,20 @@ function Screen() {
       setError(null);
       try {
         setItems(await fetchAdminFeedback(tab));
-      } catch {
+      } catch (e) {
+        // T1.9CR: opened from a notice without the admin's second step: ask for the code first.
+        if (adminMfaNeeded(e)) {
+          router.replace({ pathname: "/admin-mfa", params: { next: "/feedback-admin" } });
+          return;
+        }
+        reportHandledError(e, "admin.feedback", String((e as any)?.code || ""));
         setError(t("feedbackAdmin.loadError"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [tab, t],
+    [tab, t, router],
   );
 
   useEffect(() => {

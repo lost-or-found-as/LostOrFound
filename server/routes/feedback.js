@@ -82,6 +82,7 @@ router.get("/admin", requireUser, requireAdmin, async (req, res) => {
     // T1.9BP: the sender's id stays on the server; the app only learns whether it can answer.
     return res.json({ items: (data || []).map(({ user_id, ...rest }) => ({ ...rest, can_reply: !rest.is_guest && !!user_id })) });
   } catch (e) {
+    console.warn("[feedback] admin list failed", e?.message || e);
     return res.status(500).json({ error: "FEEDBACK_LIST_FAILED" });
   }
 });
