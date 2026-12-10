@@ -906,6 +906,8 @@ export default function RegisterScreen() {
                   accessibilityLabel={t("register.what.searchLabel")}
                   value={query}
                   onChangeText={setQuery}
+                  autoCorrect={false}
+                  spellCheck={false}
                   placeholder={t("register.what.searchPlaceholder")}
                   placeholderTextColor="#5E6B7F"
                   style={s.input}
@@ -1015,6 +1017,9 @@ export default function RegisterScreen() {
                       accessibilityLabel={type === "FOUND" ? t("register.pet.nameFound") : t("register.pet.name")}
                       value={draft.petName || ""}
                       onChangeText={(v) => setField("petName", v)}
+                    autoCorrect={false}
+                    spellCheck={false}
+                    autoCapitalize="words"
                       maxLength={40}
                       style={s.input}
                     />
@@ -1025,6 +1030,8 @@ export default function RegisterScreen() {
                       accessibilityLabel={t("register.pet.breed")}
                       value={draft.petBreed || ""}
                       onChangeText={(v) => setField("petBreed", v)}
+                    autoCorrect={false}
+                    spellCheck={false}
                       maxLength={60}
                       style={s.input}
                     />
@@ -1116,6 +1123,10 @@ export default function RegisterScreen() {
                 accessibilityLabel={t("register.details.brand")}
                 value={draft.brand || ""}
                 onChangeText={(v) => setField("brand", v)}
+                // T1.9DD: brand names are not words; no dictionary suggestions or autocorrect.
+                autoCorrect={false}
+                spellCheck={false}
+                autoCapitalize="words"
                 style={s.input}
               />
             </View>
@@ -1149,6 +1160,8 @@ export default function RegisterScreen() {
                 accessibilityLabel={t("register.details.size")}
                 value={draft.itemSize || ""}
                 onChangeText={(v) => setField("itemSize", v.slice(0, 30))}
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder={t("register.details.sizePlaceholder")}
                 placeholderTextColor={theme.colors.muted}
                 maxLength={30}
