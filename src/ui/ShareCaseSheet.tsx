@@ -3,8 +3,10 @@
 // Facebook will show, «Del på Facebook» (the phone's share sheet; Facebook takes the link and
 // shows our picture and title), the tip about local lost-and-found groups, and the other ways.
 // The app never posts anything itself and needs no Facebook sign-in.
+// T1.9DH: «Del på Facebook» now opens Facebook's own share page with the link (the app when it is
+// installed); «Send lenke» opens the phone's share sheet for SMS, Messenger, e-mail and the rest.
 import React, { useState } from "react";
-import { Image, Platform, Share, StyleSheet, Text, View } from "react-native";
+import { Image, Linking, Platform, Share, StyleSheet, Text, View } from "react-native";
 import { useI18n } from "../i18n/I18nProvider";
 import { BottomSheet, Button } from "./kit";
 import { theme } from "./theme";
@@ -36,6 +38,14 @@ export function ShareCaseSheet({ visible, onClose, pageUrl, cardUrl, message, ho
     }
   };
 
+  const shareOnFacebook = async () => {
+    try {
+      await Linking.openURL(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`);
+    } catch {
+      await share();
+    }
+  };
+
   return (
     <BottomSheet visible={visible} onClose={onClose} accessibilityLabel={t("common.close")}>
       <Text style={s.title} accessibilityRole="header">
@@ -53,13 +63,13 @@ export function ShareCaseSheet({ visible, onClose, pageUrl, cardUrl, message, ho
         ) : null}
         <Text style={s.previewNote}>{t("shareSheet.previewNote")}</Text>
       </View>
-      <Button label={t("shareSheet.facebook")} variant="brand" onPress={() => void share()} />
+      <Button label={t("shareSheet.facebook")} variant="brand" onPress={() => void shareOnFacebook()} />
       <View style={s.tip}>
         <Text style={s.tipText}>{t(home ? "shareSheet.tipHome" : "shareSheet.tip")}</Text>
       </View>
       <View style={s.row}>
         <View style={s.half}>
-          <Button label={t("caseDetail.share.link")} variant="neutral" onPress={() => void share()} />
+          <Button label={t("shareSheet.sendLink")} variant="neutral" onPress={() => void share()} />
         </View>
         {onPoster ? (
           <View style={s.half}>
@@ -67,6 +77,7 @@ export function ShareCaseSheet({ visible, onClose, pageUrl, cardUrl, message, ho
           </View>
         ) : null}
       </View>
+      <Text style={s.previewNote}>{t("shareSheet.sendLinkHint")}</Text>
     </BottomSheet>
   );
 }
