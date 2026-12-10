@@ -35,6 +35,9 @@ const SHARED = {
   BIKE_HELMET: { key: "BIKE_HELMET", names: { no: "Sykkelhjelm", en: "Bike helmet", de: "Fahrradhelm" }, aliases: ["sykkelhjelm", "bike helmet", "bicycle helmet"] },
   WATER_BOTTLE: { key: "WATER_BOTTLE", names: { no: "Drikkeflaske", en: "Water bottle", de: "Trinkflasche" }, aliases: ["drikkeflaske", "vannflaske", "flaske", "water bottle", "bottle"] },
   RC_VEHICLE: { key: "RC_VEHICLE", names: { no: "Fjernstyrt bil / leke", en: "Remote-controlled toy", de: "Ferngesteuertes Spielzeug" }, aliases: ["fjernstyrt", "radiostyrt", "rc bil", "rc car"] },
+  // T1.9DF: added after the first test round.
+  POCKET_KNIFE: { key: "POCKET_KNIFE", names: { no: "Lommekniv / multiverktøy", en: "Pocket knife / multitool", de: "Taschenmesser / Multitool" }, aliases: ["lommekniv", "kniv", "multiverktøy", "leatherman", "multitool", "pocket knife", "swiss army knife", "taschenmesser"] },
+  BIKE_TRAILER: { key: "BIKE_TRAILER", names: { no: "Sykkelvogn / sykkelhenger", en: "Bike trailer", de: "Fahrradanhänger" }, aliases: ["sykkelvogn", "sykkelhenger", "chariot", "bike trailer", "child trailer", "fahrradanhänger"] },
 } satisfies Record<string, CatalogEntry>;
 
 export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
@@ -62,6 +65,9 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "WALKING_AID", names: { no: "Ganghjelpemiddel (stokk, krykke, rullator)", en: "Walking aid (cane, crutch, walker)", de: "Gehhilfe (Stock, Krücke, Rollator)" }, aliases: ["stokk", "krykke", "rullator", "gåstol", "cane", "crutch", "walker", "walking stick"] },
     { key: "VAPE", names: { no: "E-sigarett / vape", en: "E-cigarette / vape", de: "E-Zigarette / Vape" }, aliases: ["e-sigarett", "esigarett", "vape", "e-cigarette"] },
     SHARED.TOILETRY_BAG,
+    // T1.9DF
+    { key: "WHEELCHAIR", names: { no: "Rullestol", en: "Wheelchair", de: "Rollstuhl" }, aliases: ["rullestol", "wheelchair", "rollstuhl"] },
+    { key: "DOCUMENTS", names: { no: "Dokumenter / papirer", en: "Documents / papers", de: "Dokumente / Papiere" }, aliases: ["dokumenter", "papirer", "kontrakt", "attest", "documents", "papers", "dokumente"] },
     { key: "OTHER_PERSONAL", names: { no: "Annet (personlige)", en: "Other personal item", de: "Anderer persönlicher Gegenstand" } },
   ],
   ELECTRONICS: [
@@ -141,6 +147,8 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "SANDALS", names: { no: "Sandaler", en: "Sandals", de: "Sandalen" } },
     { key: "UMBRELLA", names: { no: "Paraply", en: "Umbrella", de: "Regenschirm" } },
     { key: "REFLECTIVE_VEST", names: { no: "Refleks / refleksvest", en: "Reflector / reflective vest", de: "Reflektor / Warnweste" }, aliases: ["refleks", "refleksvest", "reflector", "reflective vest", "hi-vis"] },
+    // T1.9DF
+    { key: "BUNAD", names: { no: "Bunad", en: "Bunad / folk costume", de: "Tracht" }, aliases: ["bunad", "folkedrakt", "folk costume", "national costume", "tracht"] },
     { key: "OTHER_CLOTHING", names: { no: "Annet (klær/tilbehør)", en: "Other clothing/accessory", de: "Andere Kleidung / anderes Accessoire" } },
   ],
   JEWELRY: [
@@ -163,6 +171,7 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "MEASURING_TOOL", names: { no: "Måleinstrument", en: "Measuring tool", de: "Messwerkzeug" }, aliases: ["måleinstrument", "målebånd", "laser", "multimeter", "vater", "measuring tool", "tape measure"] },
     { key: "HEARING_PROTECTION", names: { no: "Hørselvern", en: "Hearing protection", de: "Gehörschutz" } },
     SHARED.WALKIE_TALKIE,
+    SHARED.POCKET_KNIFE,
     { key: "OTHER_TOOLS", names: { no: "Annet (verktøy)", en: "Other tools", de: "Anderes Werkzeug" } },
   ],
   VEHICLE_TRANSPORT: [
@@ -181,6 +190,7 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "LICENSE_PLATE", names: { no: "Bilskilt", en: "License plate", de: "Kennzeichen" }, aliases: ["bilskilt", "skilt", "nummerskilt", "registreringsskilt", "license plate", "number plate"] },
     { key: "WHEEL_RIM", names: { no: "Hjul / felg", en: "Wheel / rim", de: "Rad / Felge" }, aliases: ["hjul", "felg", "felger", "hjulkapsel", "wheel", "rim", "hubcap"] },
     { key: "VEHICLE_ACCESSORY", names: { no: "Bildel / tilbehør", en: "Vehicle accessory", de: "Fahrzeugzubehör" } },
+    SHARED.BIKE_TRAILER,
     { key: "OTHER_VEHICLE", names: { no: "Annet (sykkel/kjøretøy)", en: "Other bike/vehicle item", de: "Anderer Fahrrad-/Fahrzeugartikel" } },
   ],
   SPORT_OUTDOOR: [
@@ -222,6 +232,7 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "LIFE_JACKET", names: { no: "Redningsvest", en: "Life jacket", de: "Schwimmweste" } },
     { key: "KAYAK_PADDLE", names: { no: "Kajakkåre", en: "Kayak paddle", de: "Kajakpaddel" } },
     { key: "KAYAK_CANOE", names: { no: "Kajakk / kano / SUP-brett", en: "Kayak / canoe / SUP board", de: "Kajak / Kanu / SUP-Board" }, aliases: ["kajakk", "kano", "sup", "padlebrett", "kayak", "canoe", "paddle board"] },
+    SHARED.POCKET_KNIFE,
     { key: "OTHER_SPORT", names: { no: "Annet (sport/friluft)", en: "Other sport/outdoor item", de: "Anderer Sport-/Outdoorartikel" } },
   ],
   CULTURE_HOBBY: [
@@ -255,6 +266,7 @@ export const ITEM_CATALOG: Record<string, CatalogEntry[]> = {
     { key: "KIDS_RAINWEAR", names: { no: "Regntøy / dress (barn)", en: "Rain gear / snowsuit (kids)", de: "Regenkleidung / Schneeanzug (Kinder)" }, aliases: ["regntøy", "regndress", "vinterdress", "flyverdress", "parkdress", "rain gear", "snowsuit"] },
     { key: "CHILD_SEAT", names: { no: "Barnesete / sykkelsete", en: "Child seat / bike seat", de: "Kindersitz / Fahrradsitz" }, aliases: ["barnesete", "bilstol", "sykkelsete", "child seat", "car seat", "bike seat"] },
     { key: "BABY_CARRIER", names: { no: "Bæresele", en: "Baby carrier", de: "Babytrage" } },
+    SHARED.BIKE_TRAILER,
     { key: "OTHER_CHILDREN", names: { no: "Annet (barn/familie)", en: "Other child/family item", de: "Anderer Kinder-/Familienartikel" } },
   ],
   PETS: [

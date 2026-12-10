@@ -142,6 +142,11 @@
    "en": "Bike lock",
    "de": "Fahrradschloss"
   },
+  "BIKE_TRAILER": {
+   "no": "Sykkelvogn / sykkelhenger",
+   "en": "Bike trailer",
+   "de": "Fahrradanhänger"
+  },
   "BINOCULARS": {
    "no": "Kikkert",
    "en": "Binoculars",
@@ -181,6 +186,11 @@
    "no": "Brosje / bunadssølv",
    "en": "Brooch / costume silver",
    "de": "Brosche / Trachtenschmuck"
+  },
+  "BUNAD": {
+   "no": "Bunad",
+   "en": "Bunad / folk costume",
+   "de": "Tracht"
   },
   "CALCULATOR": {
    "no": "Kalkulator",
@@ -276,6 +286,11 @@
    "no": "Discgolfdisk",
    "en": "Disc golf disc",
    "de": "Discgolf-Scheibe"
+  },
+  "DOCUMENTS": {
+   "no": "Dokumenter / papirer",
+   "en": "Documents / papers",
+   "de": "Dokumente / Papiere"
   },
   "DOCUMENT_BRIEFCASE": {
    "no": "Dokumentmappe",
@@ -702,6 +717,11 @@
    "en": "Collar / leash / harness",
    "de": "Halsband / Leine / Geschirr"
   },
+  "POCKET_KNIFE": {
+   "no": "Lommekniv / multiverktøy",
+   "en": "Pocket knife / multitool",
+   "de": "Taschenmesser / Multitool"
+  },
   "POWERBANK": {
    "no": "Powerbank",
    "en": "Power bank",
@@ -1052,6 +1072,11 @@
    "en": "Wedding ring",
    "de": "Ehering"
   },
+  "WHEELCHAIR": {
+   "no": "Rullestol",
+   "en": "Wheelchair",
+   "de": "Rollstuhl"
+  },
   "WHEEL_RIM": {
    "no": "Hjul / felg",
    "en": "Wheel / rim",
@@ -1116,6 +1141,10 @@
   "BIKE_LOCK": [
    "VEHICLE_TRANSPORT"
   ],
+  "BIKE_TRAILER": [
+   "VEHICLE_TRANSPORT",
+   "CHILDREN_FAMILY"
+  ],
   "BINOCULARS": [
    "SPORT_OUTDOOR"
   ],
@@ -1139,6 +1168,9 @@
   ],
   "BROOCH": [
    "JEWELRY"
+  ],
+  "BUNAD": [
+   "CLOTHING_ACCESSORIES"
   ],
   "CALCULATOR": [
    "CULTURE_HOBBY"
@@ -1197,6 +1229,9 @@
   ],
   "DISC_GOLF_DISC": [
    "SPORT_OUTDOOR"
+  ],
+  "DOCUMENTS": [
+   "PERSONAL"
   ],
   "DOCUMENT_BRIEFCASE": [
    "BAGS_LUGGAGE"
@@ -1454,6 +1489,10 @@
   "PET_GEAR": [
    "PETS"
   ],
+  "POCKET_KNIFE": [
+   "TOOLS_HOUSE",
+   "SPORT_OUTDOOR"
+  ],
   "POWERBANK": [
    "ELECTRONICS"
   ],
@@ -1668,6 +1707,9 @@
   ],
   "WEDDING_RING": [
    "JEWELRY"
+  ],
+  "WHEELCHAIR": [
+   "PERSONAL"
   ],
   "WHEEL_RIM": [
    "VEHICLE_TRANSPORT"
