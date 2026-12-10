@@ -171,15 +171,18 @@ export default function RegisterScreen() {
   // T1.9AW: what new photos found after the item was chosen (only fields that are still empty).
   const [photoExtras, setPhotoExtras] = useState<{ colors?: string[]; brand?: string; size?: string } | null>(null);
   const photoAiRun = useRef(0);
-  // T1.9BC: the stored photos of the case being edited (shown, not removed here).
+  // T1.9BC: the stored photos of the case being edited. T1.9DA: the owner can remove them; the
+  // removal happens on «Lagre endringer», so leaving the form keeps every photo.
   const [storedImages, setStoredImages] = useState<{ path: string; url: string | null; held: boolean }[]>([]);
+  const [removedPaths, setRemovedPaths] = useState<string[]>([]);
+  const keptImages = storedImages.filter((img) => !removedPaths.includes(img.path));
   const [editLoading, setEditLoading] = useState(isEdit);
   const [editError, setEditError] = useState<string | null>(null);
   // T1.9BI: after someone has been in touch, the stored reward is the lowest allowed (in NOK).
   const [rewardFloor, setRewardFloor] = useState<number | null>(null);
   const editSavedRef = useRef(false);
   const editPointRef = useRef<string | null>(null);
-  const maxNewImages = Math.max(0, MAX_IMAGES - storedImages.length);
+  const maxNewImages = Math.max(0, MAX_IMAGES - keptImages.length);
   // T1.9CL: the photo step before the form (new found registrations only).
   const [photoStart, setPhotoStart] = useState(!isEdit);
   const [startBusy, setStartBusy] = useState(false);
@@ -450,7 +453,7 @@ export default function RegisterScreen() {
 
   const uploadImages = async (reportId: string, uris: string[]) => {
     // T1.9BC: new photos on an edited case come after the stored ones.
-    const offset = isEdit ? storedImages.length : 0;
+    const offset = isEdit ? keptImages.length : 0;
     const results = await Promise.allSettled(uris.map((uri, i) => uploadReportImage(reportId, uri, offset + i)));
     return uris.filter((_, i) => results[i].status === "rejected");
   };
@@ -497,6 +500,15 @@ export default function RegisterScreen() {
       if (!response.ok) {
         const code = String(data?.error || `HTTP_${response.status}`);
         throw Object.assign(new Error(code), { code, status: response.status });
+      }
+      // T1.9DA: remove the photos the owner took away, then add the new ones.
+      for (const path of removedPaths) {
+        const rr = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(editId)}/images/remove`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ path }),
+        }).catch(() => null);
+        if (!rr || (!rr.ok && rr.status !== 404)) throw Object.assign(new Error("IMAGE_REMOVE_FAILED"), { code: "IMAGE_REMOVE_FAILED" });
       }
       const failed = images.length ? await uploadImages(editId, images) : [];
       if (failed.length) {
@@ -705,7 +717,7 @@ export default function RegisterScreen() {
               <Text style={s.h2}>{type === "FOUND" ? t("register.what.titleFound") : t("register.what.titleLost")}</Text>
             </View>
             <View style={s.photos}>
-              {storedImages.map((img) => (
+              {keptImages.map((img) => (
                 <View key={img.path} accessibilityLabel={img.held ? t("caseDetail.imageHeldTitle") : t("register.edit.storedPhoto")}>
                   {img.url ? <Image source={{ uri: img.url }} style={[s.photo, img.held && s.photoHeld]} /> : <View style={[s.photo, s.photoMissing]} />}
                   {img.held && (
@@ -713,6 +725,14 @@ export default function RegisterScreen() {
                       <Ionicons name="eye-off-outline" size={14} color="#FFFFFF" />
                     </View>
                   )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("register.what.removePhoto")}
+                    style={s.photoRemove}
+                    onPress={() => setRemovedPaths((list) => [...list, img.path])}
+                  >
+                    <Ionicons name="close" size={16} color="#FFFFFF" />
+                  </Pressable>
                 </View>
               ))}
               {images.map((uri) => (

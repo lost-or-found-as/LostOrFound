@@ -1,7 +1,7 @@
 "use strict";
 const { Router } = require("express");
 const { supaAdmin } = require("../supabaseClient");
-const { requireUserOrGuest } = require("../mw/auth");
+const { requireUser, requireUserOrGuest } = require("../mw/auth");
 const { stripJpegMetadata } = require("../lib/jpegMetadata");
 const { moderateImageRow } = require("../lib/imageModeration");
 const { notifyImageHeld } = require("../lib/adminAlert");
@@ -42,5 +42,28 @@ router.post("/:id/images", requireUserOrGuest, async (req, res) => {
     void moderateImageRow(data, { supa: supaAdmin, notifyHeld: notifyImageHeld }).catch((e) => console.warn("[image-moderation] failed", e?.message || e));
     return res.json({image:data});
   } catch(e) { return res.status(500).json({error:e?.message ?? "Server error"}); }
+});
+// T1.9DA: the owner removes a stored photo while editing the case (on «Lagre endringer»).
+router.post("/:id/images/remove", requireUser, async (req, res) => {
+  try {
+    const reportId = String(req.params.id || "");
+    const path = String(req.body?.path || "");
+    const prefix = `${process.env.BUCKET_REPORT_IMAGES || "report-images"}/reports/${reportId}/`;
+    if (!path.startsWith(prefix) || path.includes("..")) return res.status(400).json({ error: "IMAGE_PATH_INVALID" });
+    const { data: report, error: rErr } = await supaAdmin.from("reports").select("id").eq("id", reportId).eq("user_id", req.user.id).maybeSingle();
+    if (rErr) throw rErr;
+    if (!report) return res.status(403).json({ error: "NOT_ALLOWED" });
+    const { data: rows, error: dErr } = await supaAdmin.from("report_images").delete().eq("report_id", reportId).eq("path", path).select("id");
+    if (dErr) throw dErr;
+    if (!rows || !rows.length) return res.status(404).json({ error: "IMAGE_NOT_FOUND" });
+    const [bucket, ...rest] = path.split("/");
+    const { error: sErr } = await supaAdmin.storage.from(bucket).remove([rest.join("/")]);
+    if (sErr) console.warn("[report-images][remove-file-failed]", { reportId, errorMessage: sErr.message });
+    console.info("[report-images][removed]", { reportId });
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error("[report-images][remove-failed]", e?.message ?? e);
+    return res.status(500).json({ error: "IMAGE_REMOVE_FAILED" });
+  }
 });
 module.exports=router;

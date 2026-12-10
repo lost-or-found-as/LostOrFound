@@ -47,7 +47,7 @@ router.post("/",requireUser,async(req,res)=>{try{
  return res.json({ok:true,observation:q.data});
 }catch(e){return res.status(500).json({error:e?.message||"OBSERVATION_CREATE_FAILED"});}});
 router.get("/:id",requireUser,async(req,res)=>{try{
- const userId=req.user?.id,id=String(req.params.id||"").trim();const q=await supaAdmin.from("area_alert_observations").select("id,campaign_id,report_id,observer_user_id,report_owner_user_id,observation_type,observed_at,comment,movement_direction,has_item,status,created_at,location,reports(id,title,location_label,category,subcategory_key,color,brand)").eq("id",id).maybeSingle();if(q.error)throw q.error;
+ const userId=req.user?.id,id=String(req.params.id||"").trim();const q=await supaAdmin.from("area_alert_observations").select("id,campaign_id,report_id,observer_user_id,report_owner_user_id,observation_type,observed_at,comment,movement_direction,has_item,status,created_at,location,reports(id,title,location_label,category,subcategory_key,color,brand,pet_name)").eq("id",id).maybeSingle();if(q.error)throw q.error;
  if(!q.data||(q.data.observer_user_id!==userId&&q.data.report_owner_user_id!==userId))return res.status(404).json({error:"OBSERVATION_NOT_FOUND"});
  const p=await supaAdmin.rpc("observation_point",{p_observation_id:id});if(p.error)throw p.error;const pt=Array.isArray(p.data)?p.data[0]:p.data;
  const c=await supaAdmin.from("observation_conversations").select("id").eq("observation_id",id).maybeSingle();if(c.error&&c.error.code!=="42P01")throw c.error;

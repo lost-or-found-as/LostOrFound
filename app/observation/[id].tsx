@@ -12,6 +12,8 @@ import { useI18n } from "../../src/i18n/I18nProvider";
 import { API_BASE_URL } from "../../src/lib/config";
 import { supabase } from "../../src/lib/supabase";
 import { caseTitle } from "../../src/lib/caseDisplay";
+import { isAnimal } from "../../src/lib/registerForm";
+import type { TranslationKey } from "../../src/i18n/locales/en";
 import { codedError, userErrorMessage } from "../../src/lib/userError";
 import { reverseGeocodeToLabel } from "../../src/lib/reverseGeocode";
 import { formatDayLabel, formatTime } from "../../src/i18n/formatters";
@@ -140,6 +142,14 @@ function Screen() {
       : t("observation.detail.titleMine");
   const report = o?.reports;
   const subtitle = report ? caseTitle(report, language) : undefined;
+  // T1.9CZ: «Hvor nå» names the finder (not «observatøren») and says item, animal or the pet's name.
+  const petName = report && isAnimal(report.category, report.subcategory_key) ? String(report.pet_name || "").trim() : "";
+  const animal = !!report && isAnimal(report.category, report.subcategory_key);
+  const whereNowKey: TranslationKey = !isOwner
+    ? o?.has_item ? "observation.detail.itemHeldMine" : "observation.detail.itemKnownMine"
+    : o?.has_item
+      ? petName ? "observation.detail.itemHeldNamed" : animal ? "observation.detail.itemHeldPet" : "observation.detail.itemHeld"
+      : petName ? "observation.detail.itemKnownNamed" : animal ? "observation.detail.itemKnownPet" : "observation.detail.itemKnown";
   const when = o?.observed_at ? `${formatDayLabel(o.observed_at, language, t)} ${formatTime(o.observed_at, language)}` : "–";
   const resolved = o?.status === "CONFIRMED" || resolution.status === "ACCEPTED";
 
@@ -250,7 +260,7 @@ mapType={APP_MAP_TYPE}
                 {found ? (
                   <View style={s.cell}>
                     <Text style={s.cellLabel}>{t("observation.detail.whereNowLabel")}</Text>
-                    <Text style={s.cellValue}>{o.has_item ? t("observation.detail.itemHeld") : t("observation.detail.itemKnown")}</Text>
+                    <Text style={s.cellValue}>{t(whereNowKey, { name: petName })}</Text>
                   </View>
                 ) : (
                   <View style={s.cell}>

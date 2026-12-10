@@ -49,8 +49,9 @@ ok(/body: JSON\.stringify\(editBody\(draft, \{ language, rewardEnabled \}\)\)/.t
 ok(/if \(draftLoading \|\| isEdit\) return;/.test(reg), "the type and date are not reset when editing");
 ok(/editPointRef\.current === `\$\{lat\},\$\{lng\}`/.test(reg), "stored place name kept until the point moves");
 ok(/if \(!editSavedRef\.current\) void reset\(\);/.test(reg), "leaving without saving clears the draft");
-ok(/storedImages\.map\(\(img\) =>/.test(reg) && /const maxNewImages = Math\.max\(0, MAX_IMAGES - storedImages\.length\);/.test(reg), "stored photos shown, new ones fill up to three");
-ok(/const offset = isEdit \? storedImages\.length : 0;/.test(reg), "new photos come after the stored ones");
+// T1.9DA: stored photos can be removed, so the kept ones count.
+ok(/keptImages\.map\(\(img\) =>/.test(reg) && /const maxNewImages = Math\.max\(0, MAX_IMAGES - keptImages\.length\);/.test(reg), "stored photos shown, new ones fill up to three");
+ok(/const offset = isEdit \? keptImages\.length : 0;/.test(reg), "new photos come after the stored ones");
 ok(/register\.edit\.noticeTitle/.test(reg) && /report\.create\.save\.changes/.test(reg), "edit notice and «Lagre endringer»");
 ok(/!isEdit && <InlineNotice tone="info" icon="time-outline"/.test(reg), "no free-period note when editing");
 ok(/params: \{ id: reportId, updated: "1" \}/.test(reg) && /report\.create\.case\.updated/.test(read("app/report-details/[id].tsx")), "case opens with a confirmation");
