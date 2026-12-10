@@ -48,7 +48,8 @@ ok(/openLegal\("terms", language\)[\s\S]{0,300}openLegal\("privacy", language\)/
 ok(/\/legal\/\$\{doc\}\?lang=\$\{language\}/.test(read("src/lib/legal.ts")), "link format");
 
 // 3. Consent before every purchase.
-ok(/<WithdrawalConsent checked=\{consent\}[\s\S]{0,1200}disabled=\{!quote \|\| loading \|\| !consent\}/.test(read("src/ui/LongTermSheet.tsx")), "historic case");
+// T1.9DG: during the pilot there is nothing to pay, so the consent box is hidden then.
+ok(/<WithdrawalConsent checked=\{consent\}[\s\S]{0,1200}disabled=\{!quote \|\| loading \|\| \(!free && !consent\)\}/.test(read("src/ui/LongTermSheet.tsx")), "historic case");
 ok(/confirmDisabled=\{confirm === "reactivate" && !consent\}/.test(read("app/report-details/[id].tsx")) && /\{confirm === "reactivate" && <WithdrawalConsent/.test(read("app/report-details/[id].tsx")), "extension from the case");
 // T1.9W: My cases uses ConfirmSheet, so the gate is its confirmDisabled prop.
 ok(/[dD]isabled=\{confirmDialog\?\.kind === "reactivateLost" && !consent\}/.test(read("app/my-reports.tsx")) && /<WithdrawalConsent checked=\{consent\}/.test(read("app/my-reports.tsx")), "extension from My cases");

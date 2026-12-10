@@ -1400,6 +1400,7 @@ export const no: TranslationDictionary = {
   "caseDetail.activity.longTerm": "Historisk sak i {{count}} år",
   "caseDetail.activity.longTerm_one": "Historisk sak i 1 år",
   "longTerm.title": "Gjør til historisk sak",
+  "longTerm.confirmFree": "Gjør saken historisk",
   "longTerm.renewTitle": "Forleng historisk sak",
   "longTerm.body": "En historisk sak blir liggende i ett år eller mer. Dukker gjenstanden opp, får du varsel med en gang. Du betaler én gang, og saken fornyes ikke av seg selv.",
   "longTerm.years": "{{count}} år",

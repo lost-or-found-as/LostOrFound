@@ -1404,6 +1404,7 @@ export const en = {
   "caseDetail.activity.longTerm": "Historic case for {{count}} years",
   "caseDetail.activity.longTerm_one": "Historic case for 1 year",
   "longTerm.title": "Make it a historic case",
+  "longTerm.confirmFree": "Make it a historic case",
   "longTerm.renewTitle": "Extend historic case",
   "longTerm.body": "A historic case stays open for a year or more. If the item turns up, you are told right away. You pay once, and the case does not renew by itself.",
   "longTerm.years": "{{count}} years",

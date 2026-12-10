@@ -71,6 +71,8 @@ export type LongTermQuote = {
   currency: string;
   startsAt: string;
   endsAt: string;
+  // T1.9DG: free during the pilot (EXTENSION_PILOT_FREE on the server).
+  pilotFree?: boolean;
 };
 export function quoteLongTermWatch(reportId: string, years: number) {
   return request<{ quote: LongTermQuote }>("/long-term/quote", { method: "POST", body: JSON.stringify({ reportId, years }) });

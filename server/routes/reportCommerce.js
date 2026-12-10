@@ -311,7 +311,7 @@ router.post("/long-term/quote", requireUser, async (req, res) => {
     if (resolved.error)
       return res.status(resolved.error === "PRODUCT_NOT_AVAILABLE" ? 409 : 400).json({ error: resolved.error });
     return res.json({
-      quote: { reportId, renew: resolved.renew, ...resolved.quote },
+      quote: { reportId, renew: resolved.renew, ...resolved.quote, pilotFree: extensionPilotFree() },
       note: "TEST_PRICE_NOT_FOR_STORE_RELEASE",
     });
   } catch (e) {
@@ -512,7 +512,9 @@ router.post("/orders", requireUser, async (req, res) => {
       return res.status(404).json({ error: "PRODUCT_NOT_AVAILABLE" });
 
     // T1.9T: area alerts are free during the pilot (GEO_ALERT_PILOT_FREE on the server).
-    const pilotFree = !!geoQuote?.pilotFree || (productCode === "REPORT_REACTIVATION" && extensionPilotFree());
+    // T1.9DG: a historic case is an extension too, so it is free during the pilot as well.
+    const pilotFree =
+      !!geoQuote?.pilotFree || ((productCode === "REPORT_REACTIVATION" || !!longTermRequest) && extensionPilotFree());
     // T1.9AE: the store product the app must buy for this order (none when it is free).
     const platform = String(req.body?.platform || "TEST").toUpperCase();
     const storeProductId = pilotFree
@@ -707,7 +709,7 @@ router.post("/orders/:id/test-activate", requireUser, async (req, res) => {
       String(order.product_code || "").startsWith("GEO_ALERT_TIER_") || isVisibilityProduct(order.product_code);
     // T1.9T: a free pilot area alert can be activated by anyone (there is nothing to pay).
     const pilotFreeOrder =
-      (isGeoAlertOrder || order.product_code === "REPORT_REACTIVATION") &&
+      (isGeoAlertOrder || order.product_code === "REPORT_REACTIVATION" || String(order.product_code || "").startsWith("LONG_TERM_WATCH")) &&
       order.price_snapshot?.pilot_free === true &&
       Number(order.amount_ore || 0) === 0;
     const activationAllowed =

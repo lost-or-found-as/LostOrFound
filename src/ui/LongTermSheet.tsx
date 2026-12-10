@@ -65,6 +65,8 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
   };
 
   const money = (ore: number) => formatMoney(ore / 100, quote?.currency || "NOK", language);
+  // T1.9DG: nothing to pay during the pilot: no test-payment wording and no withdrawal consent.
+  const free = !!quote?.pilotFree;
   const renew = !!quote?.renew;
 
   return (
@@ -101,24 +103,24 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
               <Row label={t("longTerm.credit", { count: quote.creditedExtensions })} value={`− ${money(quote.creditOre)}`} />
             )}
             <View style={styles.divider} />
-            <Row label={t("longTerm.toPay")} value={money(quote.amountOre)} strong />
+            <Row label={t("longTerm.toPay")} value={free ? t("areaAlertCreate.pilotFree") : money(quote.amountOre)} strong />
             <Text style={styles.until}>{t("longTerm.until", { date: formatDate(quote.endsAt, language) })}</Text>
           </>
         )}
       </View>
 
-      <Text style={styles.test}>{t("cases.test.payment.notice")}</Text>
-      <WithdrawalConsent checked={consent} onChange={setConsent} />
+      {!free && <Text style={styles.test}>{t("cases.test.payment.notice")}</Text>}
+      {!free && <WithdrawalConsent checked={consent} onChange={setConsent} />}
       {!!error && <InlineNotice tone="warning" title={t("caseDetail.actionFailed")} body={error} style={styles.notice} />}
 
       <View style={styles.actions}>
         <Button label={t("common.cancel")} variant="neutral" onPress={onClose} style={styles.flex} disabled={busy} />
         <Button
-          label={t("cases.complete.test.payment")}
+          label={free ? t("longTerm.confirmFree") : t("cases.complete.test.payment")}
           onPress={() => void buy()}
           style={styles.flex}
           busy={busy}
-          disabled={!quote || loading || !consent}
+          disabled={!quote || loading || (!free && !consent)}
         />
       </View>
     </BottomSheet>
