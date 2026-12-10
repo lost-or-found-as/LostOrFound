@@ -12,6 +12,11 @@ import { useI18n } from "../src/i18n/I18nProvider";
 import { useIsGuest } from "../src/ui/AccountRequired";
 // T1.9CP: a friendly screen instead of a blank one when a screen crashes.
 import { AppErrorBoundary } from "../src/ui/AppErrorBoundary";
+// T1.9DE: notice when the phone has no connection.
+import { installConnectivityWatch } from "../src/lib/connectivity";
+import { OfflineBanner } from "../src/ui/OfflineBanner";
+
+installConnectivityWatch();
 initializeSentry();
 function PushBridge() {
   usePushNotificationNavigation();
@@ -59,6 +64,7 @@ function RootLayout() {
               options={{ headerShown: false }}
             />
           </Stack>
+          <OfflineBanner />
         </ReportDraftProvider>
       </AuthProvider>
       </AppErrorBoundary>

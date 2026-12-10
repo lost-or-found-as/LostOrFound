@@ -2493,4 +2493,10 @@ export const no: TranslationDictionary = {
   "faq.account.text.a": "Ja. Appen følger tekststørrelsen på telefonen din. På iPhone: Innstillinger → Skjerm og lysstyrke → Tekststørrelse. På Android: Innstillinger → Skjerm → Skriftstørrelse.",
   "faq.account.delete.q": "Hvordan sletter jeg kontoen?",
   "faq.account.delete.a": "Gå til Profil og trykk «Slett konto». Sakene og meldingene dine slettes.",
+  // T1.9DE: no connection.
+  "offline.title": "Ingen nettforbindelse",
+  "offline.body": "Det du ser kan være litt gammelt. Vi prøver igjen av oss selv.",
+  "offline.back": "Tilkoblet igjen",
+  "offline.sendLater": "Send når du er på nett",
+  "offline.draftSaved": "Utkastet er lagret på telefonen. Du kan sende når du er på nett igjen.",
 };

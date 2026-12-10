@@ -17,6 +17,7 @@
 // form directly: the owner is rarely where the item was lost and seldom has a photo. A found item photographed with the camera
 // gets the phone's position as its place and "now" as its time; the user can change both.
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useConnectivity } from "../../src/lib/connectivity";
 import {
   ActivityIndicator,
   Image,
@@ -137,6 +138,7 @@ export default function RegisterScreen() {
   const editId = typeof params.editReportId === "string" && params.editReportId ? params.editReportId : null;
   const isEdit = !!editId;
   const { language, t } = useI18n();
+  const offline = useConnectivity() === "offline";
   const { draft, setField, setLocation, reset, flush, loading: draftLoading } = useReportDraft();
   const rewardEnabled = useMemo(rewardEnabledForLocale, []);
 
@@ -1407,10 +1409,12 @@ export default function RegisterScreen() {
             </Text>
           )}
           {!!error && <InlineNotice tone="warning" title={t("report.create.could.not.save")} body={error} style={s.notice} />}
+          {/* T1.9DE: the draft is kept on the phone; sending waits for the connection. */}
+          {offline && <InlineNotice tone="info" icon="cloud-offline-outline" title={t("offline.title")} body={t("offline.draftSaved")} style={s.notice} />}
           {isEdit ? (
             <Button label={t("report.create.save.changes")} onPress={() => void submitEdit()} busy={saving} disabled={!!editError} />
           ) : (
-            <Button label={t("register.send")} onPress={() => void submit()} busy={saving} />
+            <Button label={offline ? t("offline.sendLater") : t("register.send")} onPress={() => void submit()} busy={saving} disabled={offline} />
           )}
         </View>
       </KeyboardAvoidingView>

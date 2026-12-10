@@ -2497,6 +2497,12 @@ export const en = {
   "faq.account.text.a": "Yes. The app follows the text size on your phone. On iPhone: Settings → Display & Brightness → Text Size. On Android: Settings → Display → Font size.",
   "faq.account.delete.q": "How do I delete my account?",
   "faq.account.delete.a": "Go to Profile and tap «Delete account». Your cases and messages are deleted.",
+  // T1.9DE: no connection.
+  "offline.title": "No internet connection",
+  "offline.body": "What you see may be a little out of date. We will try again by ourselves.",
+  "offline.back": "Connected again",
+  "offline.sendLater": "Send when you are online",
+  "offline.draftSaved": "The draft is saved on the phone. You can send it when you are online again.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
