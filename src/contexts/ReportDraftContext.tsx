@@ -1,5 +1,6 @@
 ﻿// src/contexts/ReportDraftContext.tsx
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { fallbackCenter } from "../lib/fallbackCenter";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File } from "expo-file-system";
 
@@ -70,7 +71,8 @@ const initialDraft: ReportDraft = {
   itemSize: "",
   rewardNOK: "0",
   occurredAtISO: undefined,
-  location: { latitude: 59.9139, longitude: 10.7522, radiusMeters: 500, confirmed: false },
+  // T1.9DB: a new draft starts in the capital of the phone's country, not always in Oslo.
+  location: { ...fallbackCenter(), radiusMeters: 500, confirmed: false },
   searchAreas: [],
   images: [],
 };

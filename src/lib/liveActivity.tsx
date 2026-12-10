@@ -7,7 +7,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createLiveActivity, type LiveActivity, type LiveActivityFactory } from "expo-widgets";
 import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { font, foregroundStyle, lineLimit, monospacedDigit, padding } from "@expo/ui/swift-ui/modifiers";
+import { activityBackgroundTint, background, clipShape, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding } from "@expo/ui/swift-ui/modifiers";
 import { API_BASE_URL } from "./config";
 import { supabase } from "./supabase";
 import { codedError } from "./userError";
@@ -27,36 +27,45 @@ export type CaseActivityProps = {
 
 // Runs inside the widget runtime: only Expo UI components and modifiers, no app state or imports
 // of our own. The babel plugin turns this function into a string for the widget extension.
+// T1.9DC: in our colours: a white card on the lock screen with the logo-blue search tile, blue
+// kicker and badge; on the always-black Dynamic Island a lighter blue that reads well on black.
 const CaseActivity = (props: CaseActivityProps) => {
   "widget";
   const since = new Date(props.sinceMs);
-  const muted = "#6B7280";
+  const ink = "#0F172A";
+  const muted = "#475569";
+  const brand = "#3150CD";
+  const brandOnBlack = "#8FA6FF";
   return {
     banner: (
-      <HStack spacing={12} modifiers={[padding({ all: 16 })]}>
+      <HStack spacing={12} modifiers={[padding({ all: 16 }), activityBackgroundTint("#FFFFFF")]}>
+        <Image systemName="magnifyingglass" size={20} color="#FFFFFF" modifiers={[frame({ width: 44, height: 44 }), background(brand), clipShape("roundedRectangle", 12)]} />
         <VStack alignment="leading" spacing={3}>
-          <Text modifiers={[font({ size: 12, weight: "heavy" }), foregroundStyle("#B91C1C")]}>{props.kicker.toUpperCase()}</Text>
-          <Text modifiers={[font({ size: 19, weight: "bold" }), lineLimit(1)]}>{props.title}</Text>
+          <Text modifiers={[font({ size: 12, weight: "heavy" }), foregroundStyle(brand)]}>{props.kicker.toUpperCase()}</Text>
+          <Text modifiers={[font({ size: 19, weight: "bold" }), foregroundStyle(ink), lineLimit(1)]}>{props.title}</Text>
           <Text modifiers={[font({ size: 14, weight: "medium" }), foregroundStyle(muted), lineLimit(1)]}>{props.detail}</Text>
         </VStack>
         <Spacer />
         {props.ended ? null : (
-          <VStack alignment="trailing" spacing={2}>
+          <VStack alignment="trailing" spacing={4}>
+            {props.badge === "0" ? null : (
+              <Text modifiers={[font({ size: 14, weight: "heavy" }), foregroundStyle("#FFFFFF"), monospacedDigit(), padding({ horizontal: 9, vertical: 3 }), background(brand), clipShape("capsule")]}>{props.badge}</Text>
+            )}
             <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(muted)]}>{props.sinceLabel}</Text>
-            <Text date={since} dateStyle="relative" modifiers={[font({ size: 15, weight: "bold" }), monospacedDigit()]} />
+            <Text date={since} dateStyle="relative" modifiers={[font({ size: 15, weight: "bold" }), foregroundStyle(ink), monospacedDigit()]} />
           </VStack>
         )}
       </HStack>
     ),
-    compactLeading: <Image systemName="magnifyingglass" color="#F87171" />,
-    compactTrailing: <Text modifiers={[font({ size: 14, weight: "bold" }), monospacedDigit()]}>{props.badge}</Text>,
-    minimal: <Image systemName="magnifyingglass" color="#F87171" />,
+    compactLeading: <Image systemName="magnifyingglass" color={brandOnBlack} />,
+    compactTrailing: <Text modifiers={[font({ size: 14, weight: "bold" }), foregroundStyle(brandOnBlack), monospacedDigit()]}>{props.badge}</Text>,
+    minimal: <Image systemName="magnifyingglass" color={brandOnBlack} />,
     expandedLeading: (
-      <Text modifiers={[font({ size: 12, weight: "heavy" }), foregroundStyle("#F87171")]}>{props.kicker.toUpperCase()}</Text>
+      <Text modifiers={[font({ size: 12, weight: "heavy" }), foregroundStyle(brandOnBlack)]}>{props.kicker.toUpperCase()}</Text>
     ),
     expandedTrailing: props.ended ? null : <Text date={since} dateStyle="relative" modifiers={[font({ size: 13, weight: "semibold" }), monospacedDigit()]} />,
     expandedCenter: <Text modifiers={[font({ size: 17, weight: "bold" }), lineLimit(1)]}>{props.title}</Text>,
-    expandedBottom: <Text modifiers={[font({ size: 14, weight: "medium" }), foregroundStyle(muted), lineLimit(1)]}>{props.detail}</Text>,
+    expandedBottom: <Text modifiers={[font({ size: 14, weight: "medium" }), foregroundStyle("#D4D4D8"), lineLimit(1)]}>{props.detail}</Text>,
   };
 };
 

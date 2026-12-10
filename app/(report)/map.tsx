@@ -3,6 +3,7 @@
 // FOUND case. Used by the old and the new registration. T1.9W: floating header card, dark search
 // button, bottom panel with kit buttons and in-panel notices instead of system alerts.
 import React, { useMemo, useRef, useState } from "react";
+import { fallbackCenter } from "../../src/lib/fallbackCenter";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import MapView, { Circle, Marker, MapPressEvent, Polygon, Polyline, PROVIDER_GOOGLE, Region } from "react-native-maps";
@@ -54,8 +55,8 @@ export default function MapPickerScreen() {
   const [workingPoints, setWorkingPoints] = useState<Point[]>([]);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
   const [foundPin, setFoundPin] = useState<Point>({
-    latitude: draft.location?.latitude ?? 59.9139,
-    longitude: draft.location?.longitude ?? 10.7522,
+    latitude: draft.location?.latitude ?? fallbackCenter().latitude,
+    longitude: draft.location?.longitude ?? fallbackCenter().longitude,
   });
   const [locating, setLocating] = useState(false);
   // T1.9BT fix: the map fits a place inside the free space between the header and the panel, and
@@ -81,8 +82,8 @@ export default function MapPickerScreen() {
   const distance = (meters: number | null | undefined) => formatDistance(meters, language, t);
 
   const initialRegion = useMemo<Region>(() => ({
-    latitude: isFound ? foundPin.latitude : (isAlert ? areas[0]?.points[0]?.latitude : draft.location?.latitude) ?? areas[0]?.points[0]?.latitude ?? 59.9139,
-    longitude: isFound ? foundPin.longitude : (isAlert ? areas[0]?.points[0]?.longitude : draft.location?.longitude) ?? areas[0]?.points[0]?.longitude ?? 10.7522,
+    latitude: isFound ? foundPin.latitude : (isAlert ? areas[0]?.points[0]?.latitude : draft.location?.latitude) ?? areas[0]?.points[0]?.latitude ?? fallbackCenter().latitude,
+    longitude: isFound ? foundPin.longitude : (isAlert ? areas[0]?.points[0]?.longitude : draft.location?.longitude) ?? areas[0]?.points[0]?.longitude ?? fallbackCenter().longitude,
     latitudeDelta: 0.08,
     longitudeDelta: 0.08,
   }), []);

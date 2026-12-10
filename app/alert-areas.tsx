@@ -6,6 +6,7 @@
 // on its map keep working for placing the centre / polygon points. No system dialogs: errors and
 // confirmations show as InlineNotice / ConfirmSheet.
 import { requireAccount } from "../src/ui/AccountRequired";
+import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -42,7 +43,6 @@ import {
   CATEGORY_LABEL_KEYS,
   CURRENT_LOCATION_COLOR,
   CURRENT_LOCATION_RADII,
-  DEFAULT_CENTER,
   DEFAULT_CURRENT_SETTINGS,
   DEFAULT_SAVED_RADIUS,
   EXPIRIES,
@@ -96,7 +96,8 @@ function AlertAreasScreen() {
   const [locating, setLocating] = useState(false);
   const [name, setName] = useState("");
   const [mode, setMode] = useState<AreaMode>("CIRCLE");
-  const [center, setCenter] = useState<Point>(DEFAULT_CENTER);
+  // T1.9DB: start in the capital of the phone's country.
+  const [center, setCenter] = useState<Point>(fallbackCenter);
   const [areaRadius, setAreaRadius] = useState(DEFAULT_SAVED_RADIUS);
   const [points, setPoints] = useState<Point[]>([]);
   const [areaAllCategories, setAreaAllCategories] = useState(true);
@@ -353,7 +354,7 @@ function AlertAreasScreen() {
     }
     setName("");
     setMode("CIRCLE");
-    setCenter(DEFAULT_CENTER);
+    setCenter(fallbackCenter());
     setAreaRadius(DEFAULT_SAVED_RADIUS);
     setPoints([]);
     setAreaAllCategories(true);
@@ -369,7 +370,7 @@ function AlertAreasScreen() {
     setNotice(null);
     setName(item.name);
     setMode(item.area_type === "POLYGON" ? "POLYGON" : "CIRCLE");
-    setCenter(areaCenter(item) || polygon[0] || DEFAULT_CENTER);
+    setCenter(areaCenter(item) || polygon[0] || fallbackCenter());
     setAreaRadius(item.radius_m || DEFAULT_SAVED_RADIUS);
     setPoints(polygon);
     setAreaAllCategories(item.all_categories);
@@ -794,7 +795,7 @@ mapType={APP_MAP_TYPE}
               ref={overviewMapRef}
               provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
               style={StyleSheet.absoluteFill}
-              initialRegion={{ ...DEFAULT_CENTER, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
+              initialRegion={{ ...center, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
               onMapReady={() => fitOverview(areas)}
               scrollEnabled={false}
               zoomEnabled={false}

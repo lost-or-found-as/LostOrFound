@@ -2,6 +2,7 @@
 // T1.9W: "Jeg har sett den" / "Jeg har funnet den" after an area alert. The user places a pin
 // (tap, drag or "Bruk min posisjon"), adds a comment and sends it to the owner.
 import { requireAccount } from "../src/ui/AccountRequired";
+import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
@@ -22,7 +23,8 @@ type LocationProblem = "denied" | "failed" | null;
 type FieldError = "location" | "hasItem" | null;
 
 // Used only when neither the alert nor the device gives a starting point.
-const FALLBACK_POINT: Point = { latitude: 59.9139, longitude: 10.7522 };
+// T1.9DB: the capital of the phone's country when there is no other point.
+const FALLBACK_POINT: Point = fallbackCenter();
 const FALLBACK_DELTA = 0.2;
 const CLOSE_DELTA = 0.015;
 

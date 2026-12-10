@@ -2,6 +2,7 @@
 // T1.9AN: the owner puts a tip on the map – something they heard by phone, on social media or saw
 // themselves. Where (tap the map), when, and a short note. It shows in «Sist sett» on the case.
 import { requireAccount } from "../src/ui/AccountRequired";
+import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
@@ -78,7 +79,7 @@ mapType={APP_MAP_TYPE}
                 initialRegion={
                   hasStart
                     ? { latitude: startLat, longitude: startLng, latitudeDelta: 0.03, longitudeDelta: 0.03 }
-                    : { latitude: 59.91, longitude: 10.75, latitudeDelta: 0.2, longitudeDelta: 0.2 }
+                    : { ...fallbackCenter(), latitudeDelta: 0.2, longitudeDelta: 0.2 }
                 }
                 onPress={(e) => setPoint(e.nativeEvent.coordinate)}
               >
