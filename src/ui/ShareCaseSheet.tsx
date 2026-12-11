@@ -12,6 +12,7 @@ import React, { useState } from "react";
 import { Image, Linking, Platform, Share, StyleSheet, Text, View } from "react-native";
 import { File, Paths } from "expo-file-system";
 import * as WebBrowser from "expo-web-browser";
+import { sharingModule } from "../lib/nativeExtras";
 import { useI18n } from "../i18n/I18nProvider";
 import { BottomSheet, Button } from "./kit";
 import { theme } from "./theme";
@@ -40,9 +41,12 @@ export function ShareCaseSheet({ visible, onClose, pageUrl, cardUrl, storyUrl, m
     if (!storyUrl) return;
     setStoryBusy(true);
     try {
-      if (Platform.OS === "ios") {
+      const sharing = Platform.OS === "android" ? sharingModule() : null;
+      if (Platform.OS === "ios" || sharing) {
         const file = await File.downloadFileAsync(storyUrl, new File(Paths.cache, `lostorfound-story-${Date.now()}.png`));
-        await Share.share({ url: file.uri });
+        // T1.9DN: Android builds with expo-sharing share the file itself.
+        if (sharing) await sharing.shareAsync(file.uri, { mimeType: "image/png", dialogTitle: t("shareSheet.story") });
+        else await Share.share({ url: file.uri });
       } else {
         await WebBrowser.openBrowserAsync(storyUrl);
       }

@@ -70,6 +70,7 @@ import { LiveActivityCard } from "../../src/ui/LiveActivityCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Confetti } from "../../src/ui/Confetti";
 import { pawConfettiKey } from "../../src/lib/easterEggs";
+import { maybeAskForReview, REVIEW_DELAY_MS } from "../../src/lib/reviewPrompt";
 import { PushAskSheet } from "../../src/ui/PushAskSheet";
 import { ShareCaseSheet } from "../../src/ui/ShareCaseSheet";
 import { reachOffer } from "../../src/lib/areaVisibility";
@@ -736,6 +737,7 @@ mapType={APP_MAP_TYPE}
         <Text style={s.footnote}>{t("caseDetail.menuHint")}</Text>
       </ScrollView>
       <PawCelebration reportId={pawsCase} show={paws} setShow={setPaws} />
+      <ReviewAsk active={lost && solved} />
 
       <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} accessibilityLabel={t("common.cancel")}>
         <Text style={s.sheetTitle} numberOfLines={2}>
@@ -1062,4 +1064,14 @@ function PawCelebration({ reportId, show, setShow }: { reportId: string | null; 
     };
   }, [reportId, setShow]);
   return show ? <Confetti variant="paws" onDone={() => setShow(false)} /> : null;
+}
+
+// T1.9DN: a solved lost case is a happy moment: ask once for a store rating (newer builds only).
+function ReviewAsk({ active }: { active: boolean }) {
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => void maybeAskForReview(), REVIEW_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [active]);
+  return null;
 }

@@ -127,7 +127,9 @@
           ]
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-sharing",
+      "expo-quick-actions"
     ],
     "userInterfaceStyle": "light",
     "locales": {
