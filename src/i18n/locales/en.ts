@@ -1793,6 +1793,7 @@ export const en = {
   "areaAlertCreate.recipients.about": "About {{count}} people get the alert",
   "areaAlertCreate.recipients.range": "{{min}}\u2013{{max}} people get the alert",
   "areaAlertCreate.recipients.over": "Over {{min}} people get the alert",
+  "areaAlertCreate.recipients.capped": "About {{count}} people get a push, the nearest first. Others in the area see the case under «Nearby».",
   "areaAlertCreate.places.title": "Places ({{count}} of {{max}})",
   "areaAlertCreate.places.radius": "Radius {{distance}}",
   "areaAlertCreate.places.routeWidth": "{{distance}} each side",

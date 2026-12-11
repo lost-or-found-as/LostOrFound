@@ -220,5 +220,10 @@
   "share.story.scanHome": "Takk til alle som så etter. Les mer i Lost or Found",
   "email.dailyReport.funnelTitle": "Registrering siden i går (frafall):",
   "email.dailyReport.funnel.register_lost": "Mistet: åpnet {{open}} → gjenstand {{what}} → sted {{where}} → trykket send {{submit}} → ferdig {{done}} (manglet felt {{missing}}, feil {{fail}})",
-  "email.dailyReport.funnel.register_found": "Funnet: åpnet {{open}} → gjenstand {{what}} → sted {{where}} → trykket send {{submit}} → ferdig {{done}} (manglet felt {{missing}}, feil {{fail}})"
+  "email.dailyReport.funnel.register_found": "Funnet: åpnet {{open}} → gjenstand {{what}} → sted {{where}} → trykket send {{submit}} → ferdig {{done}} (manglet felt {{missing}}, feil {{fail}})",
+  "bonus.awarded.bodyHeld.FOUND_REGISTERED": "For et registrert funn. Takk for at du hjelper! Den kan brukes om {{days}} dag(er).",
+  "bonus.awarded.bodyHeld.SIGHTING_USEFUL": "Eieren syntes observasjonen din var nyttig. Den kan brukes om {{days}} dag(er).",
+  "bonus.awarded.bodyHeld.MATCH_CONFIRMED": "For et bekreftet treff. Den kan brukes om {{days}} dag(er).",
+  "bonus.awarded.bodyHeld.SIGHTING_RESOLVED": "Observasjonen din hjalp eieren med å løse saken. Den kan brukes om {{days}} dag(er).",
+  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For en bekreftet levering. Tusen takk for hjelpen! Den kan brukes om {{days}} dag(er)."
 }

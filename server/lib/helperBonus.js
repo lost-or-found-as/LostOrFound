@@ -142,12 +142,9 @@ async function notifyAwarded({ userId, event, points, ledgerId, holdDays = 0, no
       entityType: "bonus",
       entityId: ledgerId || userId,
       titles: localizedPair("bonus.awarded.title", { points }),
-      bodies: Object.fromEntries(
-        Object.entries(localizedPair(`bonus.awarded.body.${event}`)).map(([lang, text]) => [
-          lang,
-          holdDays > 0 ? `${text} ${localizedPair("bonus.awarded.pendingDays", { days: holdDays })[lang]}` : text,
-        ]),
-      ),
+      // T1.9DU: one key with its values, so the list shows the text in the app's language.
+      // Before, the joined text lost its key and stayed in the language of the moment.
+      bodies: holdDays > 0 ? localizedPair(`bonus.awarded.bodyHeld.${event}`, { days: holdDays }) : localizedPair(`bonus.awarded.body.${event}`),
       push: false,
     });
   } catch (e) {

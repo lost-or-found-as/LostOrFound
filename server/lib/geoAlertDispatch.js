@@ -2,7 +2,7 @@
 const { supaAdmin } = require("../supabaseClient");
 const { message } = require("./messages");
 const { reportItemText } = require("./reportItemText");
-const { SAME_CASE_DAYS, SENT_STATUSES, applyRecipientCaps } = require("./areaAlertCaps");
+const { SAME_CASE_DAYS, SENT_STATUSES, applyRecipientCaps, limitToNearest, MAX_PUSH_RECIPIENTS } = require("./areaAlertCaps");
 const pushPolicy = require("./pushPolicy");
 
 async function expoSend(messages) {
@@ -165,6 +165,20 @@ async function dispatchAreaAlertCampaign(campaignId) {
     capResult = { send: ruled.send, skipped: [...capResult.skipped, ...ruled.skipped] };
   } catch (ruleError) {
     console.error("[geo-alert][push-rules-failed]", { campaignId: id, error: ruleError?.message || String(ruleError) });
+  }
+  // T1.9DT: at most 1 500 people per alert, the nearest first. A failed lookup sends as before.
+  try {
+    const people = new Set(capResult.send.map((c) => c.recipient_user_id));
+    if (people.size > MAX_PUSH_RECIPIENTS) {
+      const areaIds = [...new Set(capResult.send.map((c) => c.watch_area_id).filter(Boolean))];
+      const { data: dist, error: distError } = await supaAdmin.rpc("geo_alert_watch_area_distances", { p_campaign_id: id, p_watch_area_ids: areaIds });
+      if (distError) throw distError;
+      const byArea = new Map((dist || []).map((r) => [r.watch_area_id, Number(r.distance_m)]));
+      const near = limitToNearest(capResult.send, byArea);
+      capResult = { send: near.send, skipped: [...capResult.skipped, ...near.skipped] };
+    }
+  } catch (nearError) {
+    console.error("[geo-alert][nearest-cap-failed]", { campaignId: id, error: nearError?.message || String(nearError) });
   }
   const { send: candidates, skipped: capped } = capResult;
   for (const c of capped) {

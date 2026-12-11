@@ -35,7 +35,9 @@ function osloClock(now = Date.now()) {
 /** True when the report for today is due: 07:00 Oslo or later, and not sent today. */
 function reportDue(now, lastSentDate) {
   const { date, hour } = osloClock(now);
-  return hour >= SEND_HOUR && lastSentDate !== date;
+  // T1.9DU: only within the hour from 07:00. The «sent today» mark lives in memory, so every
+  // deploy or restart later in the day sent the report again (six reports on 11.12).
+  return hour === SEND_HOUR && lastSentDate !== date;
 }
 
 async function count(q) {

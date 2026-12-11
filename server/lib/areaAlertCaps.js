@@ -5,6 +5,9 @@
 // A person over the cap still sees the alert in "I nærheten"; only the push is skipped.
 
 const DAILY_PUSH_CAP = 3;
+// T1.9DT: at most this many people get the push for one alert, the nearest first; the rest see it
+// in «I nærheten». Keeps a big city from getting thousands of pushes for one case.
+const MAX_PUSH_RECIPIENTS = 1500;
 const SAME_CASE_DAYS = 7;
 const SENT_STATUSES = ["QUEUED", "TICKET_OK", "DELIVERED"];
 
@@ -31,4 +34,24 @@ function applyRecipientCaps(candidates, recentCampaignsByUser, sameCaseUsers, ca
   return { send, skipped };
 }
 
-module.exports = { DAILY_PUSH_CAP, SAME_CASE_DAYS, SENT_STATUSES, applyRecipientCaps };
+/**
+ * T1.9DT: keeps the nearest `max` people (all their phones). distanceByWatchArea: Map id -> metres;
+ * a person's distance is their nearest watch area; unknown distances go last.
+ */
+function limitToNearest(candidates, distanceByWatchArea, max = MAX_PUSH_RECIPIENTS) {
+  const byUser = new Map();
+  for (const c of candidates || []) {
+    const d = distanceByWatchArea.get(c.watch_area_id);
+    const dist = Number.isFinite(d) ? d : Number.POSITIVE_INFINITY;
+    const cur = byUser.get(c.recipient_user_id);
+    byUser.set(c.recipient_user_id, cur == null ? dist : Math.min(cur, dist));
+  }
+  if (byUser.size <= max) return { send: [...(candidates || [])], skipped: [] };
+  const keep = new Set([...byUser.entries()].sort((a, b) => a[1] - b[1]).slice(0, max).map(([u]) => u));
+  const send = [];
+  const skipped = [];
+  for (const c of candidates) (keep.has(c.recipient_user_id) ? send : skipped).push(keep.has(c.recipient_user_id) ? c : { ...c, skipReason: "RECIPIENT_CAP" });
+  return { send, skipped };
+}
+
+module.exports = { DAILY_PUSH_CAP, SAME_CASE_DAYS, SENT_STATUSES, MAX_PUSH_RECIPIENTS, applyRecipientCaps, limitToNearest };

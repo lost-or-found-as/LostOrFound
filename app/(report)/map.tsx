@@ -16,7 +16,7 @@ import { useI18n } from "../../src/i18n/I18nProvider";
 import { API_BASE_URL } from "../../src/lib/config";
 import { supabase } from "../../src/lib/supabase";
 import { userErrorMessage } from "../../src/lib/userError";
-import { formatDistance } from "../../src/i18n/formatters";
+import { formatDistance, deviceDistanceSystem } from "../../src/i18n/formatters";
 import { Button, IconButton, InfoButton } from "../../src/ui/kit";
 import { InlineNotice } from "../../src/ui/InlineNotice";
 import { theme } from "../../src/ui/theme";
@@ -26,8 +26,12 @@ const MAX_SEARCH_AREAS = 3;
 // T1.9CA: 100 m was too narrow; a saved 100 m area from before stays as it is.
 const RADIUS_OPTIONS = [250, 500, 1000, 2000, 5000];
 // T1.9BG: an area alert reaches further than a search area; a route is at most 2 km each side.
-const ALERT_CIRCLE_OPTIONS = [250, 500, 1000, 1500, 3000, 5000];
-const ALERT_ROUTE_OPTIONS = [250, 500, 1000, 2000];
+// T1.9DT: the largest area alert is about 5 km: 1, 2, 3, 5 km, or ½, 1, 2, 3 miles on phones that
+// use miles (USA, UK). Routes at most 2 km (1 mile) each side.
+const IMPERIAL = deviceDistanceSystem() === "imperial";
+const ALERT_CIRCLE_OPTIONS = IMPERIAL ? [805, 1609, 3219, 4828] : [1000, 2000, 3000, 5000];
+const ALERT_ROUTE_OPTIONS = IMPERIAL ? [402, 805, 1609] : [250, 500, 1000, 2000];
+const ALERT_START_RADIUS = IMPERIAL ? 1609 : 1000;
 type Mode = "CIRCLE" | "ROUTE" | "POLYGON";
 type Point = { latitude: number; longitude: number };
 type Notice = { tone: "warning" | "info" | "error"; title: string; body?: string };
@@ -50,7 +54,7 @@ export default function MapPickerScreen() {
   const isFound = reportType === "FOUND";
 
   const [mode, setMode] = useState<Mode>("CIRCLE");
-  const [radius, setRadius] = useState(isAlert ? 1000 : draft.location?.radiusMeters ?? 500);
+  const [radius, setRadius] = useState(isAlert ? ALERT_START_RADIUS : draft.location?.radiusMeters ?? 500);
   const [areas, setAreas] = useState<SearchArea[]>((isAlert ? alertStart : draft.searchAreas || []).slice(0, MAX_SEARCH_AREAS));
   const [workingPoints, setWorkingPoints] = useState<Point[]>([]);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);

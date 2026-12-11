@@ -57,7 +57,7 @@ import { InlineNotice } from "../src/ui/InlineNotice";
 import { knownErrorKey } from "../src/lib/userError";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { Ionicons } from "@expo/vector-icons";
-import { formatArea, formatDistance, formatMoney } from "../src/i18n/formatters";
+import { formatArea, formatDistance, formatMoney, formatNumber } from "../src/i18n/formatters";
 import { STORED_MONEY_CURRENCY } from "../src/lib/market";
 import type { Lang } from "../src/i18n/languages";
 
@@ -574,7 +574,9 @@ mapType={APP_MAP_TYPE}
                   ? t("areaAlertCreate.recipients.none")
                   : result.quote.recipients.kind === "FEW"
                     ? t("areaAlertCreate.recipients.few")
-                    : rangeText(result.quote.recipients, t, "areaAlertCreate.recipients.range", "areaAlertCreate.recipients.over")}
+                    : result.quote.recipients.capped
+                      ? t("areaAlertCreate.recipients.capped", { count: formatNumber(result.quote.recipients.value, language) })
+                      : rangeText(result.quote.recipients, t, "areaAlertCreate.recipients.range", "areaAlertCreate.recipients.over")}
               </Text>
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>{t("areaAlertCreate.priceLabel")}</Text>

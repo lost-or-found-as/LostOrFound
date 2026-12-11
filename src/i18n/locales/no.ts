@@ -1789,6 +1789,7 @@ export const no: TranslationDictionary = {
   "areaAlertCreate.recipients.about": "Ca. {{count}} personer får varsel",
   "areaAlertCreate.recipients.range": "{{min}}\u2013{{max}} personer f\u00e5r varsel",
   "areaAlertCreate.recipients.over": "Over {{min}} personer f\u00e5r varsel",
+  "areaAlertCreate.recipients.capped": "Ca. {{count}} personer får push, de nærmeste først. De andre i området ser saken i «I nærheten».",
   "areaAlertCreate.places.title": "Steder ({{count}} av {{max}})",
   "areaAlertCreate.places.radius": "Radius {{distance}}",
   "areaAlertCreate.places.routeWidth": "{{distance}} på hver side",

@@ -63,7 +63,8 @@ export async function previewGeoAlert(input: GeoAlertPreviewInput): Promise<GeoA
 
 // T1.9BF: how many get the alert, as a wide range ("10–50"). Builds the text from min/max, and
 // falls back to the rounded value from servers before T1.9BF.
-export type RecipientBand = { kind: "NONE" | "FEW" | "ABOUT"; value: number; min?: number; max?: number | null };
+// T1.9DT: capped = more people than one alert pushes to; the nearest get it.
+export type RecipientBand = { kind: "NONE" | "FEW" | "ABOUT"; value: number; min?: number; max?: number | null; capped?: boolean };
 
 export function recipientRange(band: RecipientBand | null | undefined): { min: number; max: number | null } | null {
   if (!band || band.kind !== "ABOUT") return null;

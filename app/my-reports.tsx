@@ -397,8 +397,11 @@ function MyReportsScreen() {
 
   useEffect(() => {
     if (!user?.id) return;
+    // T1.9DU: a name of its own per screen instance. «Mine saker» can be open twice (tab and
+    // route); the same name gave back the channel that was already subscribed, and adding a
+    // listener to it threw (Sentry LOST-OR-FOUND-APP-E).
     const channel = supabase
-      .channel("realtime:my-cases-activity")
+      .channel(`my-cases-activity-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },

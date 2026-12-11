@@ -220,5 +220,10 @@
   "share.story.scanHome": "Thank you to everyone who looked. Read more in Lost or Found",
   "email.dailyReport.funnelTitle": "Registration since yesterday (drop-off):",
   "email.dailyReport.funnel.register_lost": "Lost: opened {{open}} → item {{what}} → place {{where}} → tapped send {{submit}} → done {{done}} (missing fields {{missing}}, errors {{fail}})",
-  "email.dailyReport.funnel.register_found": "Found: opened {{open}} → item {{what}} → place {{where}} → tapped send {{submit}} → done {{done}} (missing fields {{missing}}, errors {{fail}})"
+  "email.dailyReport.funnel.register_found": "Found: opened {{open}} → item {{what}} → place {{where}} → tapped send {{submit}} → done {{done}} (missing fields {{missing}}, errors {{fail}})",
+  "bonus.awarded.bodyHeld.FOUND_REGISTERED": "For a registered find. Thanks for helping! You can use it in {{days}} day(s).",
+  "bonus.awarded.bodyHeld.SIGHTING_USEFUL": "The owner found your sighting useful. You can use it in {{days}} day(s).",
+  "bonus.awarded.bodyHeld.MATCH_CONFIRMED": "For a confirmed match. You can use it in {{days}} day(s).",
+  "bonus.awarded.bodyHeld.SIGHTING_RESOLVED": "Your sighting helped the owner solve the case. You can use it in {{days}} day(s).",
+  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For a confirmed return. Thank you so much for helping! You can use it in {{days}} day(s)."
 }

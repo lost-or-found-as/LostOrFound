@@ -22,7 +22,8 @@ eq(band(37), ["ABOUT", 10, 50], "37 is 10–50");
 eq(band(50), ["ABOUT", 50, 100], "50 is 50–100");
 eq(band(249), ["ABOUT", 100, 250], "249 is 100–250");
 eq(band(499), ["ABOUT", 250, 500], "499 is 250–500");
-eq(band(5000), ["ABOUT", 500, null], "large is over 500");
+eq(band(999), ["ABOUT", 500, 1000], "999 is 500–1000");
+eq(band(5000), ["ABOUT", 1500, null], "large is over 1 500 (T1.9DT)");
 ok(typeof p.recipientBand(37).value === "number", "old builds still get a value");
 
 const preview = read("src/lib/geoAlertPreview.ts");
