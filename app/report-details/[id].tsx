@@ -65,6 +65,7 @@ import { isAnimal } from "../../src/lib/registerForm";
 import { PetSightingsCard } from "../../src/ui/PetSightingsCard";
 import { PetSearchTips } from "../../src/ui/PetSearchTips";
 import { WhereElseCard } from "../../src/ui/WhereElseCard";
+import { CaseStatsCard } from "../../src/ui/CaseStatsCard";
 import { LiveActivityCard } from "../../src/ui/LiveActivityCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Confetti } from "../../src/ui/Confetti";
@@ -560,6 +561,9 @@ function Screen() {
             </>
           )}
         </View>
+
+        {/* T1.9DL: last 7 days, numbers only */}
+        {!closed && <CaseStatsCard reportId={String(r.id)} lost={lost} onShare={canShare ? () => void shareCase("link") : undefined} />}
 
         {/* T1.9BR: how to search for this kind of animal, with a checklist */}
         {lost && animal && !closed && (

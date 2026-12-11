@@ -210,5 +210,10 @@
   "email.dailyReport.active": "Active cases now: {{lost}} lost, {{found}} found",
   "email.dailyReport.unknown": "«–» means the number could not be read. Look for [daily-report] in the Render log.",
   "email.dailyReport.footer": "App errors are in Sentry. Switch the report off with DAILY_REPORT_ENABLED on Render.",
-  "liveActivity.lastSeen": "Last seen {{when}}"
+  "liveActivity.lastSeen": "Last seen {{when}}",
+  "push.weeklyStatus.title": "Weekly status: {{item}}",
+  "push.weeklyStatus.body": "Your case was seen {{count}} times this week. Feel free to share it again.",
+  "push.weeklyStatus.expiringTitle": "{{item}} expires in {{days}} days",
+  "push.weeklyStatus.expiringBody": "The case has been seen {{count}} times so far. Do you want to extend it?",
+  "push.weeklyStatus.itemFallback": "your case"
 }

@@ -377,6 +377,11 @@ router.get("/:id", requireUser, async (req, res) => {
         .limit(1);
       if (!cq.error && custodyLocked(cq.data || [])) shown = { ...shown, custody_locked: true, found: { ...shown.found, custody_place: null } };
     }
+    // T1.9DL: the other party opened this match: one view of their case (numbers only).
+    if (access === "full") {
+      const otherReportId = match.lost?.user_id === user.id ? match.found?.id : match.lost?.id;
+      if (otherReportId) void require("../lib/caseStats").bumpStat(supaAdmin, { reportId: otherReportId, kind: "view", viewer: `u:${user.id}` });
+    }
     return res.json({
       match: access === "preview" ? previewMatchForViewer(shown, user.id) : shown,
       counterpart_helper: access === "preview" ? null : counterpartHelper,

@@ -44,6 +44,7 @@ const TYPES = Object.freeze({
   THANKS_RECEIVED: ["bonus", "QUIET"],
   FEEDBACK_REPLY: ["bonus", "QUIET"],
   BONUS_AWARDED: ["bonus", "QUIET"],
+  WEEKLY_STATUS: ["bonus", "QUIET"],
   AREA_ALERT: ["nearby", "QUIET"],
   GEO_ALERT: ["nearby", "QUIET"],
   PUSH_TEST: ["account", "ALWAYS"],

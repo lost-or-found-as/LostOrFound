@@ -310,6 +310,8 @@ app.listen(PORT, () => {
   // T1.9CN: the owner's morning report by e-mail (07:00 Oslo time, when switched on).
   const { scheduleDailyReport, reportEnabled } = require("./lib/dailyReport");
   scheduleDailyReport({ supa: supaAdmin });
+  // T1.9DL: Sunday evening status for open lost cases.
+  require("./lib/caseStats").scheduleWeeklyStatus({ supa: supaAdmin, log: console });
   console.log(`[BOOT] dailyReport=${reportEnabled() ? "on" : "off"}`);
   // T1.9BT: Live Activities are recounted every 15 minutes while switched on.
   const { scheduleLiveActivities, liveActivitiesEnabled } = require("./lib/liveActivities");

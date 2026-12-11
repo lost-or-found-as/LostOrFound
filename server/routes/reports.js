@@ -1295,6 +1295,22 @@ function loadFailed(res, step, error) {
  * GET /reports/:id
  * Owner-only report details with images, paid additions and confirmed chat history.
  */
+/**
+ * GET /reports/:id/stats
+ * T1.9DL: owner-only numbers for the weekly status: last 7 days and in total. Never who.
+ */
+router.get("/:id/stats", requireUser, async (req, res) => {
+  try {
+    const own = await supaAdmin.from("reports").select("id").eq("id", req.params.id).eq("user_id", req.user.id).is("deleted_at", null).maybeSingle();
+    if (own.error) return loadFailed(res, "report", own.error);
+    if (!own.data) return res.status(404).json({ error: "Report not found" });
+    const stats = await require("../lib/caseStats").loadCaseStats(supaAdmin, own.data.id);
+    return res.json({ stats });
+  } catch (e) {
+    return loadFailed(res, "stats", e);
+  }
+});
+
 router.get("/:id", requireUser, async (req, res) => {
   try {
     const user = req.user;

@@ -122,6 +122,10 @@ router.get("/:token", async (req, res) => {
       return send(res, 200, renderHomePage({ report, lang, photoUrl: await photoUrl(report.id), og: ogFor(req, report, lang, "HOME") }));
     }
     if (!isOpen(report)) return send(res, report ? 410 : 404, renderClosedPage({ lang }));
+    // T1.9DL: a person (not a link preview or bot) opened the shared page.
+    const caseStats = require("../lib/caseStats");
+    const ua = req.header("User-Agent");
+    if (!caseStats.isBot(ua)) void caseStats.bumpStat(supaAdmin, { reportId: report.id, kind: "link_open", viewer: caseStats.visitorKey(clientIp(req), ua) });
     const base = publicBase(req);
     const html = renderSharePage({
       og: ogFor(req, report, lang, shareKind(report)),
