@@ -15,7 +15,7 @@ import { AppErrorBoundary } from "../src/ui/AppErrorBoundary";
 // T1.9DE: notice when the phone has no connection.
 import { installConnectivityWatch } from "../src/lib/connectivity";
 import { OfflineBanner } from "../src/ui/OfflineBanner";
-import { useQuickActions } from "../src/lib/quickActions";
+import { useQuickActionItems } from "../src/lib/quickActions";
 
 installConnectivityWatch();
 initializeSentry();
@@ -26,7 +26,7 @@ function PushBridge() {
   const { t, language } = useI18n();
   const isGuest = useIsGuest();
   // T1.9DN: long press on the app icon (builds with expo-quick-actions only).
-  useQuickActions(t, language);
+  useQuickActionItems(t, language);
   usePushLanguageSync(language, user?.id, isGuest);
   return null;
 }

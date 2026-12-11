@@ -19,6 +19,7 @@ import { fetchNoticeCounts, onNoticesChanged } from "../../src/lib/noticeCounts"
 import { theme } from "../../src/ui/theme";
 import { isAnonymousUser } from "../../src/lib/authGate";
 import { haptic } from "../../src/lib/haptics";
+import { useQuickActionNavigation } from "../../src/lib/quickActions";
 
 const badgeText = (n: number) => (n > 0 ? (n > 99 ? "99+" : n) : undefined);
 
@@ -29,6 +30,8 @@ export default function TabsLayout() {
   const { session } = useAuth();
   const { t } = useI18n();
   const isGuest = isAnonymousUser(session?.user as any);
+  // T1.9DS: long press on the app icon opens the chosen screen (navigation is ready here).
+  useQuickActionNavigation();
 
   // T1.9A: guests see a small lock on features that need an account.
   const withLock = (icon: React.ReactNode) =>
