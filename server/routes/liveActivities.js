@@ -69,11 +69,17 @@ router.post("/register", requireUser, async (req, res) => {
       if (count.error) throw count.error;
       if (Number(count.count || 0) >= MAX_ACTIVE_PER_USER) return fail(res, 429, "LIVE_ACTIVITY_LIMIT");
       const ins = await supaAdmin.from("live_activity_tokens").insert(row);
-      if (ins.error) throw ins.error;
+      // T1.9DV: the app can register the same activity twice at once (start, then its push token).
+      // Then the second insert meets the unique activity id: update that row instead of a 500
+      // (Sentry LOST-OR-FOUND-API-4, 09.12).
+      if (ins.error && String(ins.error.code) === "23505") {
+        const again = await supaAdmin.from("live_activity_tokens").update(row).eq("activity_id", activityId).eq("user_id", req.user.id);
+        if (again.error) throw again.error;
+      } else if (ins.error) throw ins.error;
     }
     return res.json({ ok: true });
   } catch (e) {
-    console.error("[live] register failed", e?.message ?? e);
+    console.error("[live] register failed", e?.code ?? "", e?.message ?? e);
     return fail(res, 500, "LIVE_REGISTER_FAILED");
   }
 });

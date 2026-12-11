@@ -35,8 +35,9 @@ eq(p.recipientBand(4000, 1500), { kind: "ABOUT", value: 1500, min: 1500, max: nu
 eq(p.recipientBand(1200, 1500).capped, undefined, "under the cap is a range");
 eq([p.tierForRadius(3219), p.tierForRadius(3000), p.tierForRadius(4828)], [2, 2, 3], "2 miles costs like 3 km");
 const map = read("app/(report)/map.tsx");
-ok(/ALERT_CIRCLE_OPTIONS = IMPERIAL \? \[805, 1609, 3219, 4828\] : \[1000, 2000, 3000, 5000\]/.test(map), "1, 2, 3, 5 km or ½, 1, 2, 3 miles");
-ok(/ALERT_ROUTE_OPTIONS = IMPERIAL \? \[402, 805, 1609\] : \[250, 500, 1000, 2000\]/.test(map), "routes");
+const ar = read("src/lib/alertRadius.ts");
+ok(/ALERT_CIRCLE_METRIC = \[1000, 2000, 3000, 5000\]/.test(ar) && /ALERT_CIRCLE_IMPERIAL = \[805, 1609, 3219, 4828\]/.test(ar) && /ALERT_CIRCLE_OPTIONS = alertCircleOptions\(IMPERIAL\)/.test(map), "1, 2, 3, 5 km or ½, 1, 2, 3 miles");
+ok(/ALERT_ROUTE_METRIC = \[250, 500, 1000, 2000\]/.test(ar) && /ALERT_ROUTE_IMPERIAL = \[402, 805, 1609\]/.test(ar) && /ALERT_ROUTE_OPTIONS = alertRouteOptions\(IMPERIAL\)/.test(map), "routes");
 ok(/result\.quote\.recipients\.capped/.test(read("app/geo-alert-create.tsx")), "capped text before purchase");
 for (const f of ["src/i18n/locales/no.ts", "src/i18n/locales/en.ts"]) ok(read(f).includes('"areaAlertCreate.recipients.capped":'), `${f} capped text`);
 
@@ -51,5 +52,9 @@ for (const l of ["no", "en"]) {
 const dr = require(path.join(root, "server/lib/dailyReport.js"));
 ok(dr.reportDue(Date.parse("2026-12-11T06:05:00Z"), null) && !dr.reportDue(Date.parse("2026-12-11T13:00:00Z"), null), "morning report only from 07:00 to 08:00");
 ok(/\.channel\(`my-cases-activity-\$\{user\.id\}-\$\{Date\.now\(\)\}/.test(read("app/my-reports.tsx")), "a channel of its own per screen");
+
+// T1.9DV: a second register of the same Live Activity updates instead of failing.
+const live = read("server/routes/liveActivities.js");
+ok(/String\(ins\.error\.code\) === "23505"/.test(live) && /\.eq\("activity_id", activityId\)\.eq\("user_id", req\.user\.id\)/.test(live), "duplicate register is an update");
 
 console.log(`OK: T1.9DT/DU area-alert cap and fixes ${n} checks`);

@@ -16,7 +16,7 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 const map = read("app/(report)/map.tsx");
 ok(/const placeOpen = selectedArea \? selectedArea\.kind === "CIRCLE" : mode === "CIRCLE";\s*if \(isFound \|\| placeOpen\) placePoint\(point\);/.test(map), "my location places a pin with Sted open");
-ok(/const RADIUS_OPTIONS = \[250, 500, 1000, 2000, 5000\];/.test(map) && /const ALERT_ROUTE_OPTIONS = IMPERIAL \? \[402, 805, 1609\] : \[250, 500, 1000, 2000\];/.test(map), "no 100 m");
+ok(/const RADIUS_OPTIONS = \[250, 500, 1000, 2000, 5000\];/.test(map) && /ALERT_ROUTE_METRIC = \[250, 500, 1000, 2000\]/.test(read("src/lib/alertRadius.ts")), "no 100 m");
 ok(/onPress=\{\(\) => deleteArea\(area\.id\)\}/.test(map) && /name="trash-outline"/.test(map), "a bin on each area");
 ok(!/selectedBar|deleteSelected|styles\.deleteButton/.test(map), "the big delete box is gone");
 ok(/label=\{t\("report\.map\.saveAndBack"\)\} variant="brand"/.test(map) && /saveButton: \{ flex: 1\.4 \}/.test(map), "save is the main, wider button");

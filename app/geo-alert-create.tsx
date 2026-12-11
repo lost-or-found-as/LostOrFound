@@ -57,7 +57,7 @@ import { InlineNotice } from "../src/ui/InlineNotice";
 import { knownErrorKey } from "../src/lib/userError";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { Ionicons } from "@expo/vector-icons";
-import { formatArea, formatDistance, formatMoney, formatNumber } from "../src/i18n/formatters";
+import { deviceDistanceSystem, formatArea, formatDistance, formatMoney, formatNumber } from "../src/i18n/formatters";
 import { STORED_MONEY_CURRENCY } from "../src/lib/market";
 import type { Lang } from "../src/i18n/languages";
 
@@ -146,18 +146,23 @@ function GeoAlertCreateScreen() {
     let live = true;
     (async () => {
       let searchAreas: unknown = null;
+      let subject: { category?: string | null; subcategoryKey?: string | null } | null = null;
       try {
         const token = (await supabase.auth.getSession()).data.session?.access_token;
         if (token) {
           const r = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(reportId)}`, { headers: { Authorization: `Bearer ${token}` } });
           const j = await r.json().catch(() => ({}));
-          if (r.ok) searchAreas = j?.report?.search_areas;
+          if (r.ok) {
+            searchAreas = j?.report?.search_areas;
+            // T1.9DW: a dog's alert starts wider than a mitten's.
+            subject = { category: j?.report?.category ?? null, subcategoryKey: j?.report?.subcategory_key ?? null };
+          }
         }
       } catch {
         // Falls back to one place at the case location.
       }
       if (!live) return;
-      setPlaces(startPlaces(searchAreas, latitude, longitude));
+      setPlaces(startPlaces(searchAreas, latitude, longitude, subject, deviceDistanceSystem() === "imperial"));
       setPlacesReady(true);
     })();
     return () => {

@@ -21,6 +21,7 @@ import { Button, IconButton, InfoButton } from "../../src/ui/kit";
 import { InlineNotice } from "../../src/ui/InlineNotice";
 import { theme } from "../../src/ui/theme";
 import { getAlertPlaces, setAlertPlaces } from "../../src/lib/alertPlacesStore";
+import { alertCircleOptions, alertRouteOptions } from "../../src/lib/alertRadius";
 
 const MAX_SEARCH_AREAS = 3;
 // T1.9CA: 100 m was too narrow; a saved 100 m area from before stays as it is.
@@ -28,10 +29,11 @@ const RADIUS_OPTIONS = [250, 500, 1000, 2000, 5000];
 // T1.9BG: an area alert reaches further than a search area; a route is at most 2 km each side.
 // T1.9DT: the largest area alert is about 5 km: 1, 2, 3, 5 km, or ½, 1, 2, 3 miles on phones that
 // use miles (USA, UK). Routes at most 2 km (1 mile) each side.
+// The sizes live in src/lib/alertRadius.ts (T1.9DW), shared with where an alert starts.
 const IMPERIAL = deviceDistanceSystem() === "imperial";
-const ALERT_CIRCLE_OPTIONS = IMPERIAL ? [805, 1609, 3219, 4828] : [1000, 2000, 3000, 5000];
-const ALERT_ROUTE_OPTIONS = IMPERIAL ? [402, 805, 1609] : [250, 500, 1000, 2000];
-const ALERT_START_RADIUS = IMPERIAL ? 1609 : 1000;
+const ALERT_CIRCLE_OPTIONS = alertCircleOptions(IMPERIAL);
+const ALERT_ROUTE_OPTIONS = alertRouteOptions(IMPERIAL);
+const ALERT_START_RADIUS = ALERT_CIRCLE_OPTIONS[0];
 type Mode = "CIRCLE" | "ROUTE" | "POLYGON";
 type Point = { latitude: number; longitude: number };
 type Notice = { tone: "warning" | "info" | "error"; title: string; body?: string };

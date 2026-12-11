@@ -67,7 +67,7 @@ const geo = read("app/geo-alert-create.tsx");
 ok(/places: alertPlacesPayload\(places\),\s*durationHours/.test(geo), "preview sends places");
 ok(/geoAlert: \{\s*places: alertPlacesPayload\(places\)/.test(geo), "order sends places");
 ok(/pathname: "\/\(report\)\/map", params: \{ purpose: "alert" \}/.test(geo), "opens the same map");
-ok(/startPlaces\(searchAreas, latitude, longitude\)/.test(geo), "starts from the case's search areas");
+ok(/startPlaces\(searchAreas, latitude, longitude, subject, /.test(geo), "starts from the case's search areas");
 ok(!/RADII/.test(geo), "radius chips gone");
 ok(/t\("areaAlert\.area\.size"\)/.test(read("app/area-alert/[id].tsx")), "recipient sees the size");
 

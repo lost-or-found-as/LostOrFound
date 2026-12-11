@@ -2,6 +2,7 @@
 // The map picker is the same screen as in the registration; with purpose "alert" it reads and
 // writes here instead of the report draft, so the case itself is never changed.
 import type { SearchArea } from "../contexts/ReportDraftContext";
+import { alertCircleOptions, alertStartRadius, snapUp, type AlertSubject } from "./alertRadius";
 
 export const MAX_ALERT_PLACES = 3;
 
@@ -30,8 +31,14 @@ export function alertPlacesPayload(list: SearchArea[]) {
   }));
 }
 
-/** The case's own search areas as starting places, or one circle at the case location. */
-export function startPlaces(searchAreas: unknown, latitude: number, longitude: number): SearchArea[] {
+/**
+ * The case's own search areas as starting places, or one circle at the case location.
+ * T1.9DW: circles start at least at the size that fits the case (an item 1 km, a cat 1 km, other
+ * animals 2 km, a dog 3 km; ½, 1 and 2 miles on phones that use miles), on a size the alert offers.
+ */
+export function startPlaces(searchAreas: unknown, latitude: number, longitude: number, subject: AlertSubject | null = null, imperial = false): SearchArea[] {
+  const options = alertCircleOptions(imperial);
+  const minimum = alertStartRadius(subject, imperial);
   const list = Array.isArray(searchAreas) ? searchAreas : [];
   const valid = list
     .map((a: any, i: number): SearchArea | null => {
@@ -45,7 +52,8 @@ export function startPlaces(searchAreas: unknown, latitude: number, longitude: n
       return {
         id: String(a?.id || `place_${i + 1}`),
         kind: kind as SearchArea["kind"],
-        radiusMeters: kind === "POLYGON" ? undefined : Number(a?.radiusMeters) || 500,
+        radiusMeters:
+          kind === "POLYGON" ? undefined : kind === "CIRCLE" ? snapUp(Math.max(Number(a?.radiusMeters) || 0, minimum), options) : Number(a?.radiusMeters) || 500,
         points: kind === "CIRCLE" ? points.slice(0, 1) : points,
       };
     })
@@ -53,5 +61,5 @@ export function startPlaces(searchAreas: unknown, latitude: number, longitude: n
     .slice(0, MAX_ALERT_PLACES);
   if (valid.length) return valid;
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
-  return [{ id: "place_1", kind: "CIRCLE", radiusMeters: 1500, points: [{ latitude, longitude }] }];
+  return [{ id: "place_1", kind: "CIRCLE", radiusMeters: minimum, points: [{ latitude, longitude }] }];
 }
