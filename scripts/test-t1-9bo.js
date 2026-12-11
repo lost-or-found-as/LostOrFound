@@ -70,8 +70,8 @@ ok(/badges,/.test(read("server/lib/helperBonus.js")), "summary has badges");
 
 // Easter eggs in the app (pure helpers are TypeScript; checked through the source).
 const egg = read("src/lib/easterEggs.ts");
-ok(/LOGO_TAPS_FOR_PIN = 7/.test(egg) && /m === 9 && date\.getDate\(\) === 31/.test(egg) && /m === 11/.test(egg), "pin and seasons");
-ok(/onLogoPress/.test(read("app/(tabs)/index.tsx")) && /keysNudge\(query\)/.test(read("app/(report)/register.tsx")), "logo and keys");
+ok(/LOGO_TAPS_FOR_PIN = 7/.test(egg) && /m === 9 && d === 31/.test(egg) && /m === 11/.test(egg), "pin and seasons");
+ok(/onLogoPress/.test(read("app/(tabs)/index.tsx")) && /searchNudge\(query\)/.test(read("app/(report)/register.tsx")), "logo and keys");
 const bonusScreen = read("app/bonus.tsx");
 ok(/lof\.egg\.firstReturnConfetti\./.test(bonusScreen) && /<Confetti/.test(bonusScreen) && /isReduceMotionEnabled/.test(read("src/ui/Confetti.tsx")), "confetti once, respects reduced motion");
 

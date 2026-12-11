@@ -15,8 +15,9 @@ import { theme } from "../../src/ui/theme";
 import { InfoButton } from "../../src/ui/kit";
 import { registerRoute, useNewRegistration } from "../../src/lib/newRegistration";
 import { greetingKey } from "../../src/lib/greeting";
-import { registerLogoTap, seasonFor } from "../../src/lib/easterEggs";
+import { EGG_LOOK, type EggKind, registerLogoTap, seasonFor } from "../../src/lib/easterEggs";
 import { introSeen } from "../../src/lib/intro";
+import type { TranslationKey } from "../../src/i18n/locales/en";
 import { fetchHomeSummary, readCachedHomeSummary, writeCachedHomeSummary, type HomeSummary } from "../../src/lib/homeSummary";
 // T1.9BT: the home screen widget and Live Activities (iOS; off until the server switch is on).
 import { updateCasesWidget } from "../../src/lib/casesWidget";
@@ -87,12 +88,12 @@ export default function DashboardScreen() {
   // 31 October, a gift in December). Only for fun.
   const logoTaps = useRef<number[]>([]);
   const pinDrop = useRef(new Animated.Value(0)).current;
-  const [egg, setEgg] = useState<null | "plain" | "halloween" | "christmas">(null);
+  const [egg, setEgg] = useState<null | EggKind>(null);
   const onLogoPress = () => {
     const result = registerLogoTap(logoTaps.current);
     logoTaps.current = result.taps;
     if (!result.drop) return;
-    setEgg(seasonFor() ?? "plain");
+    setEgg(seasonFor(new Date(), language) ?? "plain");
     pinDrop.setValue(0);
     Animated.sequence([
       Animated.timing(pinDrop, { toValue: 1, duration: 700, easing: Easing.bounce, useNativeDriver: true }),
@@ -239,12 +240,8 @@ export default function DashboardScreen() {
             ]}
             accessibilityLiveRegion="polite"
           >
-            <Ionicons
-              name={egg === "halloween" ? "moon" : egg === "christmas" ? "gift" : "location"}
-              size={26}
-              color={egg === "halloween" ? "#EA580C" : egg === "christmas" ? "#B91C1C" : "#DC2626"}
-            />
-            <Text style={styles.eggText}>{t(egg === "halloween" ? "home.egg.halloween" : egg === "christmas" ? "home.egg.christmas" : "home.egg.pin")}</Text>
+            <Ionicons name={EGG_LOOK[egg].icon as any} size={26} color={EGG_LOOK[egg].color} />
+            <Text style={styles.eggText}>{t(EGG_LOOK[egg].key as TranslationKey)}</Text>
           </Animated.View>
         )}
 

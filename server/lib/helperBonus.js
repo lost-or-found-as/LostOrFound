@@ -100,7 +100,17 @@ function osloHour(iso) {
   const h = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Europe/Oslo" }).format(d);
   return Number(h) % 24;
 }
-/** returnsWithReports: [{ created_at, report: { category, subcategory_key } }] */
+// T1.9DJ: mitten hunter (gloves returned), time traveler (the lost case was over a year old),
+// quick return (returned within an hour of the helper's report), Santa (a return on 24 December).
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+function osloMonthDay(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", { month: "2-digit", day: "2-digit", timeZone: "Europe/Oslo" }).format(d);
+}
+/**
+ * returnsWithReports: [{ created_at, report: { category, subcategory_key, created_at? }, lostOccurredAt? }]
+ */
 function hiddenBadges(returnsWithReports) {
   const out = [];
   const list = returnsWithReports || [];
@@ -108,6 +118,16 @@ function hiddenBadges(returnsWithReports) {
   const animals = list.filter((r) => String(r.report?.category || "").toUpperCase() === "PETS" && BADGE_ANIMALS.has(String(r.report?.subcategory_key || "").toUpperCase()));
   if (animals.length >= 3) out.push("DOG_WHISPERER");
   if (list.some((r) => String(r.report?.subcategory_key || "").toUpperCase() === "UMBRELLA")) out.push("UMBRELLA_HUNTER");
+  if (list.some((r) => String(r.report?.subcategory_key || "").toUpperCase() === "GLOVES")) out.push("MITTEN_HUNTER");
+  if (list.some((r) => {
+    const back = Date.parse(r.created_at), lost = Date.parse(r.lostOccurredAt || "");
+    return Number.isFinite(back) && Number.isFinite(lost) && back - lost >= YEAR_MS;
+  })) out.push("TIME_TRAVELER");
+  if (list.some((r) => {
+    const back = Date.parse(r.created_at), made = Date.parse(r.report?.created_at || "");
+    return Number.isFinite(back) && Number.isFinite(made) && back >= made && back - made <= 60 * 60 * 1000;
+  })) out.push("QUICK_RETURN");
+  if (list.some((r) => osloMonthDay(r.created_at) === "24/12")) out.push("SANTA");
   return out;
 }
 
@@ -349,9 +369,20 @@ async function bonusSummary({ supa, userId, now = Date.now() }) {
   let badges = [];
   try {
     const ids = [...new Set(returnRows.map((r) => r.report_id).filter(Boolean))];
-    const reps = ids.length ? await supa.from("reports").select("id,category,subcategory_key").in("id", ids.slice(0, 500)) : { data: [] };
+    const reps = ids.length ? await supa.from("reports").select("id,type,category,subcategory_key,created_at,occurred_at").in("id", ids.slice(0, 500)) : { data: [] };
     const byId = new Map((reps.data || []).map((r) => [r.id, r]));
-    badges = hiddenBadges(returnRows.map((r) => ({ created_at: r.created_at, report: byId.get(r.report_id) || null })));
+    // T1.9DJ: when the lost case was lost (the helper's own report is usually the found one).
+    const lostAt = new Map();
+    for (const r of reps.data || []) if (String(r.type).toUpperCase() === "LOST") lostAt.set(r.id, r.occurred_at || r.created_at);
+    const foundIds = (reps.data || []).filter((r) => String(r.type).toUpperCase() === "FOUND").map((r) => r.id);
+    if (foundIds.length) {
+      const m = await supa.from("matches").select("lost_id,found_id").in("found_id", foundIds).in("status", ["CONFIRMED", "PAID"]);
+      const lostIds = [...new Set((m.data || []).map((x) => x.lost_id).filter(Boolean))];
+      const lr = lostIds.length ? await supa.from("reports").select("id,occurred_at,created_at").in("id", lostIds.slice(0, 500)) : { data: [] };
+      const lostById = new Map((lr.data || []).map((x) => [x.id, x.occurred_at || x.created_at]));
+      for (const x of m.data || []) if (lostById.has(x.lost_id)) lostAt.set(x.found_id, lostById.get(x.lost_id));
+    }
+    badges = hiddenBadges(returnRows.map((r) => ({ created_at: r.created_at, report: byId.get(r.report_id) || null, lostOccurredAt: lostAt.get(r.report_id) || null })));
   } catch {
     badges = [];
   }

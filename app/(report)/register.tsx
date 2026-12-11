@@ -30,7 +30,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { keysNudge } from "../../src/lib/easterEggs";
+import { searchNudge } from "../../src/lib/easterEggs";
 import { haptic } from "../../src/lib/haptics";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -148,6 +148,7 @@ export default function RegisterScreen() {
   const submittingRef = useRef(false);
 
   const [query, setQuery] = useState("");
+  const nudge = searchNudge(query);
   const [allColors, setAllColors] = useState(false);
   // T1.9CQ: picked photos live in the draft, so they are still there after leaving the form.
   const images = draft.images ?? [];
@@ -914,11 +915,11 @@ export default function RegisterScreen() {
                   placeholderTextColor="#5E6B7F"
                   style={s.input}
                 />
-                {/* T1.9BO: a small nudge for lost keys before the results. */}
-                {type === "LOST" && keysNudge(query) && (
+                {/* T1.9BO / T1.9DJ: a small «have you checked?» nudge before the results. */}
+                {type === "LOST" && nudge && (
                   <View style={s.eggNudge} accessibilityLiveRegion="polite">
-                    <Ionicons name="key-outline" size={16} color={theme.tone.info.icon} />
-                    <Text style={s.eggNudgeText}>{t("register.egg.keys")}</Text>
+                    <Ionicons name={nudge.icon as any} size={16} color={theme.tone.info.icon} />
+                    <Text style={s.eggNudgeText}>{t(nudge.key as TranslationKey)}</Text>
                   </View>
                 )}
                 {hits.length > 0 && (
