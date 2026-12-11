@@ -15,6 +15,7 @@ const contentReports = require("../lib/contentReports");
 const { notifyAdminsContent, notifyOwnerHidden } = require("../lib/adminAlert");
 const { splitImagePath, firstImagePathByReport } = require("../lib/reportThumbnails");
 const { clientIp } = require("../lib/clientIp");
+const { message } = require("../lib/messages");
 
 const router = express.Router();
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,40}$/;
@@ -139,6 +140,38 @@ router.get("/:token", async (req, res) => {
   } catch (e) {
     console.error("[share] page failed", e?.message || e);
     return send(res, 500, renderClosedPage({ lang }));
+  }
+});
+
+// T1.9DM: the Stories picture (PNG 1080 × 1920) with a QR code to the page.
+router.get("/:token/story.png", async (req, res) => {
+  const lang = pickLanguage(req.query.lang, req.header("Accept-Language"));
+  try {
+    const report = await sharedReport(req.params.token);
+    const kind = shareKind(report);
+    if (!kind) return res.status(404).end();
+    const key = `story:${req.params.token}:${lang}:${kind}`;
+    let png = shareCard.cacheGet(key);
+    if (!png) {
+      const t = shareText(report, lang, kind);
+      let qr = null;
+      try {
+        qr = await require("qrcode").toDataURL(`${publicBase(req)}/s/${encodeURIComponent(req.params.token)}?lang=${lang}`, { margin: 1, width: 440, errorCorrectionLevel: "M" });
+      } catch (e) {
+        console.warn("[share] story QR failed", e?.message || e);
+      }
+      const scan = message(lang, kind === "HOME" ? "share.story.scanHome" : "share.story.scan");
+      png = shareCard.renderPng(shareCard.storySvg({ kind, ...t, scan, photo: await photoDataUri(report.id), qr }), shareCard.SW);
+      if (!png) return res.status(503).end();
+      shareCard.cacheSet(key, png);
+    }
+    res.set("Content-Type", "image/png");
+    res.set("Cache-Control", "public, max-age=3600");
+    res.set("X-Robots-Tag", "noindex");
+    return res.send(png);
+  } catch (e) {
+    console.error("[share] story failed", e?.message || e);
+    return res.status(500).end();
   }
 });
 

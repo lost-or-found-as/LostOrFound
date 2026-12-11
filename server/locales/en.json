@@ -215,5 +215,7 @@
   "push.weeklyStatus.body": "Your case was seen {{count}} times this week. Feel free to share it again.",
   "push.weeklyStatus.expiringTitle": "{{item}} expires in {{days}} days",
   "push.weeklyStatus.expiringBody": "The case has been seen {{count}} times so far. Do you want to extend it?",
-  "push.weeklyStatus.itemFallback": "your case"
+  "push.weeklyStatus.itemFallback": "your case",
+  "share.story.scan": "Scan the code or look up the case in Lost or Found",
+  "share.story.scanHome": "Thank you to everyone who looked. Read more in Lost or Found"
 }

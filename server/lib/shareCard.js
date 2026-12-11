@@ -107,11 +107,68 @@ ${logo ? `<image href="${logo}" x="${TEXT_X}" y="530" width="60" height="60"/>` 
 </svg>`;
 }
 
+// T1.9DM: the Stories picture (1080 × 1920) for Instagram and Facebook Stories: the same facts as
+// the card, the photo large, and a QR code to the page. Same rules: never the owner, the exact
+// place, the reward or an identifier.
+const SW = 1080;
+const SH = 1920;
+const STORY_BG = Object.freeze({ LOST: "#3150CD", FOUND: "#1E40AF", HOME: "#166534" });
+
+/** Pure: { kind, kicker, heading, meta, ask, scan, photo: data URI or null, qr: data URI or null }. */
+function storySvg({ kind = "LOST", kicker, heading, meta, ask, scan, photo = null, qr = null }) {
+  const bg = STORY_BG[kind] || STORY_BG.LOST;
+  const kickerText = String(kicker || "").toUpperCase();
+  const pillW = Math.round(Math.min(SW - 128, 64 + kickerText.length * 26));
+  const parts = [];
+  let y = 1170;
+  for (const l of wrap(heading, 18, 3)) {
+    parts.push(`<text x="64" y="${y}" font-family="Inter" font-weight="800" font-size="84" fill="#FFFFFF">${esc(l)}</text>`);
+    y += 96;
+  }
+  y += 10;
+  for (const l of wrap(meta, 44, 2)) {
+    parts.push(`<text x="64" y="${y}" font-family="Inter" font-weight="700" font-size="40" fill="#DDE4FB">${esc(l)}</text>`);
+    y += 52;
+  }
+  y += 12;
+  for (const l of wrap(ask, 50, 2)) {
+    parts.push(`<text x="64" y="${y}" font-family="Inter" font-weight="500" font-size="34" fill="#FFFFFF">${esc(l)}</text>`);
+    y += 46;
+  }
+  const logo = logoDataUri();
+  const PX = 130;
+  const PY = 230;
+  const PS = 820;
+  const picture = photo
+    ? `<clipPath id="pc"><rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44"/></clipPath><image href="${photo}" x="${PX}" y="${PY}" width="${PS}" height="${PS}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`
+    : `<rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44" fill="#FFFFFF" fill-opacity="0.14"/>${
+        logo ? `<image href="${logo}" x="${PX + PS / 2 - 150}" y="${PY + PS / 2 - 150}" width="300" height="300"/>` : ""
+      }`;
+  const scanLines = wrap(scan, 28, 3);
+  const qrBlock = qr
+    ? `<rect x="64" y="1620" width="250" height="250" rx="24" fill="#FFFFFF"/><image href="${qr}" x="79" y="1635" width="220" height="220"/>`
+    : "";
+  const textX = qr ? 350 : 64;
+  const scanText = scanLines
+    .map((l, i) => `<text x="${textX}" y="${1690 + i * 44}" font-family="Inter" font-weight="700" font-size="34" fill="#FFFFFF">${esc(l)}</text>`)
+    .join("\n");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}">
+<rect width="${SW}" height="${SH}" fill="${bg}"/>
+<rect x="64" y="96" width="${pillW}" height="76" rx="38" fill="#FFFFFF"/>
+<text x="96" y="148" font-family="Inter" font-weight="800" font-size="36" letter-spacing="2" fill="${bg}">${esc(kickerText)}</text>
+${picture}
+${parts.join("\n")}
+${qrBlock}
+${scanText}
+<text x="${textX}" y="${1690 + scanLines.length * 44 + 20}" font-family="Inter" font-weight="500" font-size="30" fill="#DDE4FB">lostorfound.app</text>
+</svg>`;
+}
+
 const FONT_DIR = path.join(__dirname, "..", "assets", "fonts");
 const FONT_FILES = ["Inter_800ExtraBold.ttf", "Inter_700Bold.ttf", "Inter_500Medium.ttf"].map((f) => path.join(FONT_DIR, f));
 
 /** PNG bytes, or null when the renderer is not installed. */
-function renderPng(svg) {
+function renderPng(svg, width = W) {
   let Resvg;
   try {
     ({ Resvg } = require("@resvg/resvg-js"));
@@ -119,7 +176,7 @@ function renderPng(svg) {
     return null;
   }
   const r = new Resvg(svg, {
-    fitTo: { mode: "width", value: W },
+    fitTo: { mode: "width", value: width },
     font: { fontFiles: FONT_FILES, loadSystemFonts: false, defaultFontFamily: "Inter" },
   });
   return r.render().asPng();
@@ -143,4 +200,4 @@ function cacheSet(key, png, now = Date.now()) {
   cache.set(key, { png, at: now });
 }
 
-module.exports = { W, H, wrap, cardSvg, renderPng, cacheGet, cacheSet, KIND_LOOK };
+module.exports = { W, H, SW, SH, wrap, cardSvg, storySvg, renderPng, cacheGet, cacheSet, KIND_LOOK, STORY_BG };

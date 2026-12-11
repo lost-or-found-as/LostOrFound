@@ -215,5 +215,7 @@
   "push.weeklyStatus.body": "Saken din ble sett {{count}} ganger denne uken. Del den gjerne videre.",
   "push.weeklyStatus.expiringTitle": "{{item}} utløper om {{days}} dager",
   "push.weeklyStatus.expiringBody": "Saken er sett {{count}} ganger så langt. Vil du forlenge den?",
-  "push.weeklyStatus.itemFallback": "saken din"
+  "push.weeklyStatus.itemFallback": "saken din",
+  "share.story.scan": "Skann koden eller søk opp saken i Lost or Found",
+  "share.story.scanHome": "Takk til alle som så etter. Les mer i Lost or Found"
 }

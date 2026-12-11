@@ -109,7 +109,7 @@ function Screen() {
   const [shareBusy, setShareBusy] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   // T1.9CJ: the share sheet (Facebook first) and its addresses.
-  const [shareSheet, setShareSheet] = useState<{ page: string; card: string; poster: string } | null>(null);
+  const [shareSheet, setShareSheet] = useState<{ page: string; card: string; poster: string; story: string } | null>(null);
   // T1.9R: consent before a paid extension (reset each time the sheet opens).
   const [consent, setConsent] = useState(false);
   useEffect(() => setConsent(false), [confirm]);
@@ -782,6 +782,7 @@ mapType={APP_MAP_TYPE}
         onClose={() => setShareSheet(null)}
         pageUrl={shareSheet?.page ?? ""}
         cardUrl={shareSheet?.card ?? ""}
+        storyUrl={shareSheet?.story ?? ""}
         home={solved}
         message={t(solved ? "caseDetail.shareHome.message" : lost ? "caseDetail.share.message" : "caseDetail.share.messageFound", { title })}
         onPoster={!solved && shareSheet ? () => void WebBrowser.openBrowserAsync(shareSheet.poster) : undefined}

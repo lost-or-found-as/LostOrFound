@@ -1464,6 +1464,8 @@ export const en = {
   "shareSheet.previewNote": "This is how the share looks – no name, address or reward.",
   "shareSheet.facebook": "Share on Facebook",
   "shareSheet.sendLink": "Send link",
+  "shareSheet.story": "Share as picture (Stories)",
+  "shareSheet.storyHint": "A tall picture with a QR code, for Instagram and Facebook Stories",
   "shareSheet.sendLinkHint": "«Send link» opens SMS, Messenger, e-mail and the other apps on your phone.",
   "picker.save": "Save",
   "shareSheet.tip": "Tip: share it in the local lost-and-found group where you live. Write briefly what, where and when in the post.",
