@@ -19,6 +19,7 @@ const pkg = json("package.json");
 ok(/^\d+\.\d+\.\d+$/.test(app.version || ""), "app.json has an explicit version");
 // T1.9DO: fingerprint: a build only gets updates made for the same native code (safe when packages change).
 ok(app.runtimeVersion && app.runtimeVersion.policy === "fingerprint", "runtime version follows the native fingerprint");
+ok(/"\.\.\/eas-environment-secrets\/\*\*"/.test(require("fs").readFileSync(require("path").join(__dirname, "..", "fingerprint.config.js"), "utf8")), "EAS file variables left out of the fingerprint");
 ok(app.updates && app.updates.url === `https://u.expo.dev/${app.extra.eas.projectId}`, "update URL points at this EAS project");
 ok(app.updates.fallbackToCacheTimeout === 0, "app start never waits for an update download");
 for (const profile of ["development", "preview", "production"]) {
