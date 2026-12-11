@@ -30,11 +30,16 @@ const t0 = Date.parse("2026-12-13T12:00:00Z");
 ok(cs.firstToday("r1", "u:a", t0) === true && cs.firstToday("r1", "u:a", t0 + 3600e3) === false && cs.firstToday("r1", "u:b", t0) === true, "once per viewer per day");
 ok(cs.firstToday("r1", "u:a", t0 + 24 * 3600e3) === true, "again the next day");
 
-// Sunday 13 Dec 2026, Oslo is UTC+1.
-ok(cs.weeklyDue(Date.parse("2026-12-13T17:05:00Z"), null) === true, "Sunday 18:05 Oslo is due");
-ok(cs.weeklyDue(Date.parse("2026-12-13T16:55:00Z"), null) === false, "17:55 is too early");
-ok(cs.weeklyDue(Date.parse("2026-12-13T17:05:00Z"), "2026-12-13") === false, "once a Sunday");
-ok(cs.weeklyDue(Date.parse("2026-12-14T17:05:00Z"), null) === false, "not Monday");
+// Sunday 13 Dec 2026. T1.9DR: Sunday 18–22 in the owner's own time zone.
+ok(cs.weeklyDue(Date.parse("2026-12-13T17:05:00Z"), "Europe/Oslo") === true, "Sunday 18:05 in Oslo is due");
+ok(cs.weeklyDue(Date.parse("2026-12-13T16:55:00Z"), "Europe/Oslo") === false, "17:55 is too early");
+ok(cs.weeklyDue(Date.parse("2026-12-13T21:05:00Z"), "Europe/Oslo") === false, "22:05 is quiet hours");
+ok(cs.weeklyDue(Date.parse("2026-12-13T17:05:00Z"), "America/New_York") === false, "12:05 in New York is too early");
+ok(cs.weeklyDue(Date.parse("2026-12-13T23:30:00Z"), "America/New_York") === true, "18:30 in New York is due");
+ok(cs.weeklyDue(Date.parse("2026-12-13T09:30:00Z"), "Asia/Tokyo") === true, "18:30 in Tokyo is due");
+ok(cs.weeklyDue(Date.parse("2026-12-13T17:05:00Z"), "Not/AZone") === true, "unknown zone falls back to Oslo");
+ok(cs.weeklyDue(Date.parse("2026-12-14T17:05:00Z"), "Europe/Oslo") === false, "not Monday");
+ok(cs.weeklyWindowOpen(Date.parse("2026-12-13T05:00:00Z")) && cs.weeklyWindowOpen(Date.parse("2026-12-14T09:00:00Z")) && !cs.weeklyWindowOpen(Date.parse("2026-12-12T20:00:00Z")), "window covers every time zone");
 
 const now = Date.parse("2026-12-13T17:05:00Z");
 const s = (v, l, nb, tv = v, tl = l, tn = nb) => ({ views: v, linkOpens: l, nearby: nb, total: { views: tv, linkOpens: tl, nearby: tn } });

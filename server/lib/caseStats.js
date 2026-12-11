@@ -4,9 +4,9 @@
 //   linkOpens  – the shared page was opened in a browser (link previews and bots left out)
 //   nearby     – nearby notices sent about the case (area alerts)
 // Each viewer counts once per case per day (kept in memory; a restart may count a viewer twice).
-// Sunday from 18:00 Oslo time the owner of each open lost case gets a short push with last
-// week's numbers (none when all are zero), at most one per case per 6 days. Found cases show the
-// numbers in the app only.
+// Sunday between 18:00 and 22:00 in the owner's own time zone (from their phone; Oslo when
+// unknown) the owner of each open lost case gets a short push with last week's numbers (none
+// when all are zero), at most one per case per 6 days. Found cases show the numbers in the app.
 const crypto = require("crypto");
 const { SUPPORTED_LANGUAGES } = require("./languages");
 const { message } = require("./messages");
@@ -16,6 +16,8 @@ const DAY_MS = 24 * 3600 * 1000;
 const CHECK_EVERY_MS = 15 * 60 * 1000;
 const SEND_WEEKDAY = 0; // Sunday
 const SEND_HOUR = 18;
+const SEND_UNTIL_HOUR = 22; // quiet hours start at 22
+const DEFAULT_TIME_ZONE = "Europe/Oslo";
 const RESEND_GAP_MS = 6 * DAY_MS;
 const EXPIRY_SOON_MS = 3 * DAY_MS;
 const MIN_CASE_AGE_MS = 2 * DAY_MS;
@@ -34,9 +36,15 @@ function visitorKey(ip, userAgent, env = process.env) {
   return "v:" + crypto.createHash("sha256").update(`${salt}|${ip || ""}|${userAgent || ""}`).digest("hex").slice(0, 24);
 }
 
-function osloParts(now = Date.now()) {
+function osloParts(now = Date.now(), timeZone = DEFAULT_TIME_ZONE) {
+  let zone = timeZone || DEFAULT_TIME_ZONE;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+  } catch {
+    zone = DEFAULT_TIME_ZONE;
+  }
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", weekday: "short", hourCycle: "h23" })
+    new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", weekday: "short", hourCycle: "h23" })
       .formatToParts(new Date(now))
       .map((p) => [p.type, p.value]),
   );
@@ -140,16 +148,38 @@ function weeklyTexts(kind, stats, report, now = Date.now()) {
   return { titles, bodies };
 }
 
-const state = { lastRunDate: null, running: false };
-function weeklyDue(now = Date.now(), lastRunDate = state.lastRunDate) {
-  const { date, hour, weekday } = osloParts(now);
-  return weekday === SEND_WEEKDAY && hour >= SEND_HOUR && lastRunDate !== date;
+const state = { running: false };
+/** Sunday 18–22 somewhere on earth: from Sunday 04:00 UTC (UTC+14) to Monday 10:00 UTC (UTC−12). */
+function weeklyWindowOpen(now = Date.now()) {
+  const d = new Date(now);
+  const day = d.getUTCDay();
+  const h = d.getUTCHours();
+  return (day === 0 && h >= 4) || (day === 1 && h < 10);
+}
+/** True when it is Sunday 18:00–21:59 in this time zone. */
+function weeklyDue(now = Date.now(), timeZone = DEFAULT_TIME_ZONE) {
+  const { hour, weekday } = osloParts(now, timeZone);
+  return weekday === SEND_WEEKDAY && hour >= SEND_HOUR && hour < SEND_UNTIL_HOUR;
+}
+
+/** The time zone of the owner's most recently used phone (Oslo when unknown). */
+async function ownerTimeZone(supa, userId, cache) {
+  if (cache.has(userId)) return cache.get(userId);
+  let zone = DEFAULT_TIME_ZONE;
+  try {
+    const q = await supa.from("push_installations").select("time_zone,last_seen_at").eq("user_id", userId).eq("active", true).order("last_seen_at", { ascending: false }).limit(1);
+    if (!q.error && q.data?.[0]?.time_zone) zone = q.data[0].time_zone;
+  } catch {
+    zone = DEFAULT_TIME_ZONE;
+  }
+  cache.set(userId, zone);
+  return zone;
 }
 
 async function runWeeklyStatus({ supa, notify, now = Date.now(), log = console, force = false }) {
-  if (state.running || (!force && !weeklyDue(now))) return { sent: 0, checked: 0 };
+  if (state.running || (!force && !weeklyWindowOpen(now))) return { sent: 0, checked: 0 };
   state.running = true;
-  state.lastRunDate = osloParts(now).date;
+  const zones = new Map();
   let sent = 0;
   let checked = 0;
   try {
@@ -166,6 +196,7 @@ async function runWeeklyStatus({ supa, notify, now = Date.now(), log = console, 
     if (q.error) throw q.error;
     const send = notify || require("./userNotify").notifyUser;
     for (const report of q.data || []) {
+      if (!force && !weeklyDue(now, await ownerTimeZone(supa, report.user_id, zones))) continue;
       checked++;
       const recent = await supa
         .from("notifications")
@@ -199,6 +230,6 @@ function scheduleWeeklyStatus({ supa, log = console }) {
 }
 
 module.exports = {
-  isBot, visitorKey, osloParts, firstToday, bumpStat, loadCaseStats, weeklyKind, weeklyTexts, weeklyDue,
+  isBot, visitorKey, osloParts, firstToday, bumpStat, loadCaseStats, weeklyKind, weeklyTexts, weeklyDue, weeklyWindowOpen, ownerTimeZone,
   runWeeklyStatus, scheduleWeeklyStatus, _state: state, _seen: seen,
 };

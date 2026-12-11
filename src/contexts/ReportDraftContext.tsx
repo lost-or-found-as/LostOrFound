@@ -37,6 +37,8 @@ export type ReportDraft = {
   // T1.9AW: optional size in the user's own words ("M", "38", "128 cm"); never for animals.
   itemSize?: string;
   rewardNOK?: string;
+  // T1.9DR: the reward's currency (empty: the phone's own currency). rewardNOK keeps its old name.
+  rewardCurrency?: string;
   occurredAtISO?: string;
   // T1.9K (new registration): how precisely the date is known, and where a found item is now.
   occurredPrecision?: "EXACT" | "MONTH" | "YEAR";
@@ -70,6 +72,7 @@ const initialDraft: ReportDraft = {
   brand: "",
   itemSize: "",
   rewardNOK: "0",
+  rewardCurrency: "",
   occurredAtISO: undefined,
   // T1.9DB: a new draft starts in the capital of the phone's country, not always in Oslo.
   location: { ...fallbackCenter(), radiusMeters: 500, confirmed: false },

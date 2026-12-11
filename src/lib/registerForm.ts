@@ -1,6 +1,7 @@
 // src/lib/registerForm.ts
 // T1.9K: rules for the new one-page registration (app/(report)/register.tsx): item search,
 // date precision, validation and the request body. Pure, so they are tested without the app.
+import { deviceRewardCurrency, normalizeCurrency, rewardCurrencyOf } from "./rewardCurrency";
 import {
   CATEGORY_CATALOG,
   ITEM_CATALOG,
@@ -209,7 +210,11 @@ export function reportBody(
     location_label: String(draft.locationLabel || "").trim() || undefined,
     search_areas: draft.searchAreas || [],
     ...(type === "LOST" && options.rewardEnabled
-      ? { reward_ore: Math.max(0, Math.round(Number(draft.rewardNOK || "0") * 100)) }
+      ? {
+          reward_ore: Math.max(0, Math.round(Number(draft.rewardNOK || "0") * 100)),
+          // T1.9DR: the reward's own currency.
+          reward_currency: normalizeCurrency(draft.rewardCurrency) || deviceRewardCurrency(),
+        }
       : {}),
     ...(custody ? { custody, custody_place: custody === "HANDED_IN" ? String(draft.custodyPlace || "").trim() : undefined } : {}),
     ...identifierBody(draft),
@@ -239,6 +244,7 @@ export function draftFromReport(report: any, identifier?: { kind?: string; value
     brand: r.brand || "",
     itemSize: r.item_size || "",
     rewardNOK: String(Math.round(Number(r.reward_ore || 0) / 100)),
+    rewardCurrency: Number(r.reward_ore || 0) > 0 ? rewardCurrencyOf(r) : normalizeCurrency(r.reward_currency) || "",
     occurredAtISO: r.occurred_at || undefined,
     occurredPrecision: precision,
     custody,

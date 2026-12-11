@@ -2,6 +2,7 @@
 // T1.9F: match details. Shows both sides' photos, how the cases compare, the reward and the
 // owner's message, and the next step: the owner confirms (chat opens) or says "Not mine".
 // The finder waits until the owner has confirmed.
+import { rewardCurrencyOf } from "../../src/lib/rewardCurrency";
 import { requireAccount } from "../../src/ui/AccountRequired";
 import { SkeletonDetail, SkeletonList } from "../../src/ui/Skeleton";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -71,6 +72,7 @@ type ReportFull = {
   lat?: number | null;
   lng?: number | null;
   reward_ore?: number | null;
+  reward_currency?: string | null;
   custody?: string | null;
   custody_place?: string | null;
   location_label?: string | null;
@@ -563,7 +565,7 @@ function MatchDetailsScreen() {
             {reward > 0 && (
               <View style={styles.factRow}>
                 <Text style={styles.factLabel}>{t("matchDetail.reward")}</Text>
-                <Text style={styles.factValue}>{formatMoney(reward / 100, STORED_MONEY_CURRENCY, language)}</Text>
+                <Text style={styles.factValue}>{formatMoney(reward / 100, rewardCurrencyOf(match.lost), language)}</Text>
               </View>
             )}
             {!!match.found?.occurred_at && (

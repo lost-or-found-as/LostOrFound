@@ -22,6 +22,7 @@ const { normalizeIdentifier, saveIdentifier, loadIdentifier } = require("../lib/
 const { normalizeCustody, normalizeOccurredPrecision } = require("../lib/reportCustody");
 const { normalizePet } = require("../lib/reportPet");
 const { normalizeItemSize } = require("../lib/reportItemSize");
+const { normalizeRewardCurrency, keepRewardCurrency } = require("../lib/rewardCurrency");
 const { lowersLockedReward, hasContact } = require("../lib/rewardLock");
 const { checkPublicText } = require("../lib/contentSafety");
 const { checkLimit, limitResponse } = require("../lib/rateLimits");
@@ -313,6 +314,8 @@ function normalizeReportPatch(body) {
   if ("lng" in input) patch.lng = toFiniteNumberOrNull(input.lng);
   if ("reward_ore" in input)
     patch.reward_ore = Math.max(0, toIntegerOrNull(input.reward_ore) ?? 0);
+  // T1.9DR: the reward's own currency.
+  if ("reward_currency" in input) patch.reward_currency = normalizeRewardCurrency(input.reward_currency);
   if ("location_label" in input)
     patch.location_label = input.location_label || null;
   if ("radius_m" in input) patch.radius_m = toIntegerOrNull(input.radius_m);
@@ -411,6 +414,7 @@ router.post("/", requireUserOrGuest, async (req, res) => {
       lat = null,
       lng = null,
       reward_ore = 0,
+      reward_currency = null,
       location_label = null,
       radius_m = null,
       search_radius_m = null,
@@ -557,6 +561,8 @@ router.post("/", requireUserOrGuest, async (req, res) => {
       lat: toFiniteNumberOrNull(lat),
       lng: toFiniteNumberOrNull(lng),
       reward_ore: Math.max(0, toIntegerOrNull(reward_ore) ?? 0),
+      // T1.9DR: only stored with a reward; the owner's phone decides the currency.
+      ...(Number(reward_ore) > 0 ? { reward_currency: normalizeRewardCurrency(reward_currency) || "NOK" } : {}),
       location_label: location_label || null,
       radius_m: toIntegerOrNull(radius_m),
       search_radius_m: toIntegerOrNull(search_radius_m),
@@ -774,6 +780,9 @@ router.patch("/:id", requireUser, async (req, res) => {
       const text = await checkPublicText(next);
       if (!text.ok) return res.status(422).json({ error: "PUBLIC_TEXT_NOT_ALLOWED", reasons: text.reasons });
     }
+
+    // T1.9DR: a reward that is set keeps its currency.
+    patch = keepRewardCurrency(existing, patch);
 
     // T1.9BI: after someone has been in touch, the reward can go up but not down.
     if ("reward_ore" in patch && Number(patch.reward_ore || 0) < Number(existing.reward_ore || 0)) {

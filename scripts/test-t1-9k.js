@@ -57,7 +57,7 @@ const reports = read("server/routes/reports.js");
 ok(/\.\.\.\(custodyFields\.custody \? custodyFields : \{\}\),\s*\.\.\.precisionFields,/.test(reports), "create stores custody (only when set) and precision");
 ok(/normalizeCustody\(existing\.type, body\.custody, body\.custody_place\)/.test(reports), "edit uses the stored type");
 const matches = read("server/routes/matches.js");
-ok((matches.match(/reward_ore, custody, custody_place,/g) || []).length === 2, "match select returns custody for both sides");
+ok((matches.match(/reward_ore, reward_currency, custody, custody_place,/g) || []).length === 2, "match select returns custody for both sides");
 ok(/\.map\(\(m\) => redactCustodyForViewer\(m, userId\)\)/.test(matches) && /(match|const shown|let shown) ?[:=] (dropHeldImages\()?redactCustodyForViewer\(/.test(matches), "list and detail hide the place before confirmation");
 
 // 3. App rules (real TypeScript).

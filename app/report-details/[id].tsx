@@ -2,6 +2,7 @@
 // Saksdetaljer. T1.9G: the top (photo, title, badges, reward) is unchanged; below it a
 // "Neste steg" card says what to do now, then Detaljer, Område, the area-alert offer and one
 // Aktivitet timeline. Case actions (edit, extend, close, delete) live in the ⋯ menu.
+import { rewardCurrencyOf } from "../../src/lib/rewardCurrency";
 import { requireAccount } from "../../src/ui/AccountRequired";
 import { SkeletonDetail, SkeletonList } from "../../src/ui/Skeleton";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -468,7 +469,7 @@ function Screen() {
           <Text style={s.meta}>{[r.location_label, r.occurred_at ? formatLocalizedDateTime(r.occurred_at, language) : ""].filter(Boolean).join(" · ")}</Text>
           {Number(r.reward_ore) > 0 && (
             <Text style={s.reward}>
-              {t("caseDetail.reward")}: {formatMoney(Number(r.reward_ore) / 100, STORED_MONEY_CURRENCY, language)}
+              {t("caseDetail.reward")}: {formatMoney(Number(r.reward_ore) / 100, rewardCurrencyOf(r as any), language)}
             </Text>
           )}
         </View>

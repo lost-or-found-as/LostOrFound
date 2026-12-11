@@ -3,6 +3,7 @@
 // Messages and read receipts arrive live (Supabase realtime; subscribe after all callbacks are
 // registered). "Lest" shows under your latest message once the other person has read it.
 // The bar at the top lets either side propose that the case is resolved; the other confirms.
+import { rewardCurrencyOf } from "../../src/lib/rewardCurrency";
 import { requireAccount } from "../../src/ui/AccountRequired";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -387,7 +388,7 @@ function ChatScreen() {
         {/* T1.9BI: the finder sees the reward the owner has promised (it can only go up now). */}
         {!youOwnLost && Number(match?.lost?.reward_ore || 0) > 0 && (
           <Text style={styles.rewardLine}>
-            {t("chat.rewardLine", { amount: formatMoney(Number(match?.lost?.reward_ore || 0) / 100, STORED_MONEY_CURRENCY, language) })}
+            {t("chat.rewardLine", { amount: formatMoney(Number(match?.lost?.reward_ore || 0) / 100, rewardCurrencyOf(match?.lost as any), language) })}
           </Text>
         )}
         {resolutionBar}

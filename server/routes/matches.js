@@ -58,7 +58,7 @@ const MATCH_SELECT = `
        occurred_at, created_at, lat, lng, location_label,
        radius_m, search_radius_m, area_radius_m, location_radius_m,
        status, visible_until, closed_at, archived_at,
-       reward_ore, custody, custody_place,
+       reward_ore, reward_currency, custody, custody_place,
        report_images ( id, path, sort_order, created_at, moderation_status )
      ),
      found:found_id (
@@ -66,7 +66,7 @@ const MATCH_SELECT = `
        occurred_at, created_at, lat, lng, location_label,
        radius_m, search_radius_m, area_radius_m, location_radius_m,
        status, visible_until, closed_at, archived_at,
-       reward_ore, custody, custody_place,
+       reward_ore, reward_currency, custody, custody_place,
        report_images ( id, path, sort_order, created_at, moderation_status )
      )
     `;

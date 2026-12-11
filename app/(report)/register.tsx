@@ -19,6 +19,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useConnectivity } from "../../src/lib/connectivity";
 import { useFunnel } from "../../src/lib/funnel";
+import { deviceRewardCurrency, normalizeCurrency, rewardPresets } from "../../src/lib/rewardCurrency";
 import {
   ActivityIndicator,
   Image,
@@ -114,12 +115,8 @@ mapType={APP_MAP_TYPE}
     </MapView>
   );
 }
-const REWARD_PRESETS = [0, 200, 500];
-// The reward is only offered where the app knows the currency rules (same as today).
-const rewardEnabledForLocale = () => {
-  const locale = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().locale : "";
-  return String(locale).split("-").pop()?.toUpperCase() === "NO";
-};
+// T1.9DR: the reward is offered in every country, in the phone's own currency.
+const rewardEnabledForLocale = () => true;
 
 type Section = "what" | "details" | "when" | "extra";
 const SECTION_OF: Partial<Record<TranslationKey, Section>> = {
@@ -705,6 +702,9 @@ export default function RegisterScreen() {
         ? colorName(draft.color, language)
         : t("register.details.noColor");
   const reward = Number(draft.rewardNOK || "0");
+  // T1.9DR: the currency stays with the case; a new case uses the phone's currency.
+  const rewardCurrency = normalizeCurrency(draft.rewardCurrency) || deviceRewardCurrency();
+  const REWARD_PRESETS = rewardPresets(rewardCurrency);
 
   return (
     <View style={s.safe}>
@@ -1327,7 +1327,7 @@ export default function RegisterScreen() {
                         setField("rewardNOK", String(amount));
                       }}
                     >
-                      <Text style={[s.chipText, on && s.chipTextOn]}>{amount === 0 ? t("register.reward.none") : formatMoney(amount, "NOK", language, 0)}</Text>
+                      <Text style={[s.chipText, on && s.chipTextOn]}>{amount === 0 ? t("register.reward.none") : formatMoney(amount, rewardCurrency, language, 0)}</Text>
                     </Pressable>
                   );
                 })}
@@ -1349,7 +1349,7 @@ export default function RegisterScreen() {
                   accessibilityLabel={t("register.reward.amount")}
                   value={draft.rewardNOK === "0" ? "" : draft.rewardNOK || ""}
                   onChangeText={(v) => setField("rewardNOK", cleanRewardInput(v))}
-                  placeholder={t("register.reward.placeholder")}
+                  placeholder={`${t("register.reward.placeholder")} (${rewardCurrency})`}
                   placeholderTextColor="#5E6B7F"
                   autoFocus={rewardOther}
                   keyboardType="number-pad"
@@ -1361,7 +1361,7 @@ export default function RegisterScreen() {
                   tone="info"
                   icon="lock-closed-outline"
                   title={t("register.reward.lockedTitle")}
-                  body={t("register.reward.lockedBody", { amount: formatMoney(rewardFloor, "NOK", language, 0) })}
+                  body={t("register.reward.lockedBody", { amount: formatMoney(rewardFloor, rewardCurrency, language, 0) })}
                   style={s.notice}
                 />
               )}
