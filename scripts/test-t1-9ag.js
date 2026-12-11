@@ -17,7 +17,8 @@ const eas = json("eas.json");
 const pkg = json("package.json");
 
 ok(/^\d+\.\d+\.\d+$/.test(app.version || ""), "app.json has an explicit version");
-ok(app.runtimeVersion && app.runtimeVersion.policy === "appVersion", "runtime version follows the app version");
+// T1.9DO: fingerprint: a build only gets updates made for the same native code (safe when packages change).
+ok(app.runtimeVersion && app.runtimeVersion.policy === "fingerprint", "runtime version follows the native fingerprint");
 ok(app.updates && app.updates.url === `https://u.expo.dev/${app.extra.eas.projectId}`, "update URL points at this EAS project");
 ok(app.updates.fallbackToCacheTimeout === 0, "app start never waits for an update download");
 for (const profile of ["development", "preview", "production"]) {

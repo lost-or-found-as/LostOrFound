@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#93C5FD",
   },
-  resultEyebrow: { fontWeight: "900", fontSize: 11, color: "#1D4ED8" },
+  resultEyebrow: { fontWeight: "900", fontSize: 12, color: "#1D4ED8" },
   resultTitle: {
     marginTop: 6,
     fontWeight: "900",

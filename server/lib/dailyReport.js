@@ -81,13 +81,35 @@ async function collectDailyStats(supa, now = Date.now()) {
       costUsd = (tin * PRICE_IN + tout * PRICE_OUT) / 1e6;
     }
   } catch {}
+  // T1.9DP: registration steps since yesterday (Oslo date); {} when the table is missing.
+  let funnel = {};
+  try {
+    funnel = (await require("./funnel").loadFunnel(supa, osloClock(now - DAY_MS).date)) || {};
+  } catch {
+    funnel = {};
+  }
   return {
+    funnel,
     newAccounts, newLost, newFound, activeLost, activeFound, newMatches, solved, pushes,
     openContent, openChats, heldPhotos, newFeedback, openFeedback, analyses, analysesFailed, costUsd,
   };
 }
 
 const show = (n) => (n == null ? "–" : String(n));
+
+/** T1.9DP: «Registrering (mistet): åpnet 12 → gjenstand 9 → sted 7 → sendt 6 → ferdig 6». */
+function funnelLines(funnel, lang = "no") {
+  if (!funnel || !Object.keys(funnel).length) return [];
+  const lines = ["", message(lang, "email.dailyReport.funnelTitle")];
+  for (const flow of ["register_lost", "register_found"]) {
+    const f = funnel[flow];
+    if (!f) continue;
+    lines.push(message(lang, `email.dailyReport.funnel.${flow}`, {
+      open: f.open || 0, what: f.what || 0, where: f.where || 0, submit: f.submit || 0, done: f.done || 0, missing: f.missing || 0, fail: f.fail || 0,
+    }));
+  }
+  return lines;
+}
 
 /** Subject and plain text, in Norwegian (the report goes to the owner). */
 function renderDailyReport(stats, now = Date.now(), lang = "no") {
@@ -118,6 +140,7 @@ function renderDailyReport(stats, now = Date.now(), lang = "no") {
       cost: stats.costUsd == null ? "–" : stats.costUsd.toFixed(3),
     }),
     message(lang, "email.dailyReport.newFeedback", { count: show(stats.newFeedback) }),
+    ...funnelLines(stats.funnel, lang),
     "",
     message(lang, "email.dailyReport.active", { lost: show(stats.activeLost), found: show(stats.activeFound) }),
     ...(unknown ? ["", message(lang, "email.dailyReport.unknown")] : []),
@@ -189,6 +212,6 @@ function scheduleDailyReport({ supa, env = process.env } = {}) {
 }
 
 module.exports = {
-  reportEnabled, osloClock, reportDue, collectDailyStats, renderDailyReport, dailyReportRequest,
+  reportEnabled, osloClock, reportDue, collectDailyStats, renderDailyReport, dailyReportRequest, funnelLines,
   runDailyReport, scheduleDailyReport, _state: state,
 };

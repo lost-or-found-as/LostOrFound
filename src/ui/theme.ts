@@ -54,7 +54,7 @@ export const theme = {
     h2: 18,
     body: 15,
     caption: 12,
-    small: 11,
+    small: 12,
   },
   shadow: {
     card: {

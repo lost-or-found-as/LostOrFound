@@ -304,7 +304,7 @@ const s = StyleSheet.create({
   bubbleOther: { backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderBottomLeftRadius: 6 },
   body: { fontSize: 15, lineHeight: 21, fontWeight: "500", color: theme.colors.text },
   bodyMine: { color: "#FFFFFF" },
-  meta: { fontSize: 11, fontWeight: "600", color: theme.colors.textSecondary, paddingHorizontal: 6 },
+  meta: { fontSize: 12, fontWeight: "600", color: theme.colors.textSecondary, paddingHorizontal: 6 },
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",

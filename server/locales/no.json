@@ -217,5 +217,8 @@
   "push.weeklyStatus.expiringBody": "Saken er sett {{count}} ganger så langt. Vil du forlenge den?",
   "push.weeklyStatus.itemFallback": "saken din",
   "share.story.scan": "Skann koden eller søk opp saken i Lost or Found",
-  "share.story.scanHome": "Takk til alle som så etter. Les mer i Lost or Found"
+  "share.story.scanHome": "Takk til alle som så etter. Les mer i Lost or Found",
+  "email.dailyReport.funnelTitle": "Registrering siden i går (frafall):",
+  "email.dailyReport.funnel.register_lost": "Mistet: åpnet {{open}} → gjenstand {{what}} → sted {{where}} → trykket send {{submit}} → ferdig {{done}} (manglet felt {{missing}}, feil {{fail}})",
+  "email.dailyReport.funnel.register_found": "Funnet: åpnet {{open}} → gjenstand {{what}} → sted {{where}} → trykket send {{submit}} → ferdig {{done}} (manglet felt {{missing}}, feil {{fail}})"
 }

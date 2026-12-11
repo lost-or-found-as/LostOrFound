@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
   alertedTag: {
     alignSelf: "flex-start",
     marginTop: 4,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "900",
     color: theme.tone.error.fg,
     backgroundColor: theme.tone.error.bg,

@@ -5,7 +5,7 @@
     "slug": "RepairLostOrFound",
     "version": "1.0.0",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/42c24037-c853-47ae-bb4c-5208947e1270",

@@ -217,5 +217,8 @@
   "push.weeklyStatus.expiringBody": "The case has been seen {{count}} times so far. Do you want to extend it?",
   "push.weeklyStatus.itemFallback": "your case",
   "share.story.scan": "Scan the code or look up the case in Lost or Found",
-  "share.story.scanHome": "Thank you to everyone who looked. Read more in Lost or Found"
+  "share.story.scanHome": "Thank you to everyone who looked. Read more in Lost or Found",
+  "email.dailyReport.funnelTitle": "Registration since yesterday (drop-off):",
+  "email.dailyReport.funnel.register_lost": "Lost: opened {{open}} → item {{what}} → place {{where}} → tapped send {{submit}} → done {{done}} (missing fields {{missing}}, errors {{fail}})",
+  "email.dailyReport.funnel.register_found": "Found: opened {{open}} → item {{what}} → place {{where}} → tapped send {{submit}} → done {{done}} (missing fields {{missing}}, errors {{fail}})"
 }

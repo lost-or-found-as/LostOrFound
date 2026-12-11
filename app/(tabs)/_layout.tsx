@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.card,
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     marginTop: 2,
   },
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   badge: {
     backgroundColor: "#DC2626",
     color: "#FFFFFF",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "900",
   },
 });

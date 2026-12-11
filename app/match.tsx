@@ -1244,7 +1244,7 @@ const list = StyleSheet.create({
     borderColor: "#CBD5E1",
     backgroundColor: "#F1F5F9",
   },
-  thumbEmptyText: { fontSize: 11, fontWeight: "700", color: theme.colors.textSecondary, textAlign: "center" },
+  thumbEmptyText: { fontSize: 12, fontWeight: "700", color: theme.colors.textSecondary, textAlign: "center" },
   cardText: { flex: 1, minWidth: 0, gap: 5 },
   badgeRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusWrap: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 5 },

@@ -18,6 +18,7 @@
 // gets the phone's position as its place and "now" as its time; the user can change both.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useConnectivity } from "../../src/lib/connectivity";
+import { useFunnel } from "../../src/lib/funnel";
 import {
   ActivityIndicator,
   Image,
@@ -273,6 +274,16 @@ export default function RegisterScreen() {
   const lat = draft.location?.latitude;
   const lng = draft.location?.longitude;
   const confirmed = !!draft.location?.confirmed;
+  // T1.9DP: drop-off counts for new cases (never edits): step names only, once per visit.
+  const funnelFlow = params.type === "FOUND" || (params.type !== "LOST" && type === "FOUND") ? "register_found" : "register_lost";
+  const funnelStep = useFunnel(funnelFlow, !isEdit && !draftLoading);
+  useEffect(() => funnelStep("open"), [funnelStep]);
+  useEffect(() => {
+    if (draft.subcategoryKey) funnelStep("what");
+  }, [draft.subcategoryKey, funnelStep]);
+  useEffect(() => {
+    if (confirmed) funnelStep("where");
+  }, [confirmed, funnelStep]);
   const geoReq = useRef(0);
   useEffect(() => {
     if (!confirmed || lat == null || lng == null) return;
@@ -530,6 +541,7 @@ export default function RegisterScreen() {
   };
 
   const finish = async (reportId: string) => {
+    funnelStep("done");
     const title = draft.subcategoryKey ? itemName(draft.subcategoryKey, language, draft.category) : "";
     await reset();
     requestIdRef.current = null;
@@ -545,9 +557,11 @@ export default function RegisterScreen() {
   };
 
   const submit = async (testOverrideWeeklyLimit = false) => {
+    funnelStep("submit");
     const list = missingFields(draft, rewardEnabled);
     setMissing(list);
     if (list.length) {
+      funnelStep("missing");
       goToMissing(list);
       return;
     }
@@ -620,6 +634,7 @@ export default function RegisterScreen() {
         return;
       }
       if (!(Number(e?.status) >= 400 && Number(e?.status) < 500)) reportHandledError(e, "register.create", code || undefined);
+      funnelStep("fail");
       setError(
         code === "LOST_REPORT_WEEKLY_LIMIT"
           ? t("report.create.you.can.create.up.to.two")

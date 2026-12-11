@@ -183,7 +183,7 @@ const s = StyleSheet.create({
   bubble: { maxWidth: "86%", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 16, gap: 2 },
   mine: { alignSelf: "flex-end", backgroundColor: theme.colors.primary },
   theirs: { alignSelf: "flex-start", backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border },
-  who: { fontSize: 11, fontWeight: "800", color: theme.colors.textSecondary },
+  who: { fontSize: 12, fontWeight: "800", color: theme.colors.textSecondary },
   body: { fontSize: 15, lineHeight: 21, fontWeight: "600", color: theme.colors.text },
   mineText: { color: "#FFFFFF" },
   footer: { gap: 10, marginTop: 6 },
