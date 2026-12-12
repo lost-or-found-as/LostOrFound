@@ -39,7 +39,8 @@ ok(/<ReviewAsk active=\{lost && solved\} \/>/.test(read("app/report-details/[id]
 const qa = read("src/lib/quickActions.ts");
 ok(/register\?type=FOUND/.test(qa) && /register\?type=LOST/.test(qa) && /"\/my-reports"/.test(qa), "three actions");
 ok(/href\.startsWith\("\/"\)/.test(qa), "only app routes are opened");
-ok(/setTimeout\(\(\) => router\.navigate\(href as any\), 0\)/.test(qa) && /initialHandled = true/.test(qa), "T1.9DS: jump after navigation is ready, start action once");
+ok(/router\.navigate\(pendingHref as any\)/.test(qa) && /initialHandled = true/.test(qa), "T1.9DS: jump after navigation is ready, start action once");
+ok(/pendingHref = href;/.test(qa) && /for \(const ms of \[0, 400, 1200\]\)/.test(qa) && /AppState\.addEventListener\("change"/.test(qa) && /pathOf\(pendingHref\) === currentPath/.test(qa), "T1.9EA: the jump is kept and retried until the app is on the screen");
 ok(/useQuickActionNavigation\(\)/.test(read("app/(tabs)/_layout.tsx")), "T1.9DS: handled in the tab layout");
 ok(/useQuickActionItems\(t, language\)/.test(read("app/_layout.tsx")), "set up at start");
 const sheet = read("src/ui/ShareCaseSheet.tsx");

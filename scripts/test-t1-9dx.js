@@ -17,12 +17,12 @@ const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); n++; };
 process.env.SUPABASE_URL = process.env.SUPABASE_URL || "https://example.supabase.co";
 process.env.SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || "test";
 
-const geo = require(path.join(root, "server/routes/geo.js"));
+const geo = require(path.join(root, "server/lib/placesSuggest.js"));
 eq(geo.autocompleteBody({ q: "Storgata 1", language: "no", lat: 59.9, lng: 10.7, session: "s1" }), { input: "Storgata 1", languageCode: "no", sessionToken: "s1", locationBias: { circle: { center: { latitude: 59.9, longitude: 10.7 }, radius: 50000 } } }, "bias near the map");
 eq(geo.suggestionsFromPlaces({ suggestions: [{ placePrediction: { placeId: "abc", text: { text: "Storgata 1, Oslo" }, structuredFormat: { mainText: { text: "Storgata 1" }, secondaryText: { text: "Oslo" } } } }] }), [{ id: "abc", label: "Storgata 1, Oslo", main: "Storgata 1", secondary: "Oslo" }], "suggestions shape");
 eq(geo.suggestionsFromPlaces(null), [], "nothing on error");
 const gs = read("server/routes/geo.js");
-ok(/router\.get\("\/autocomplete", requireUserOrGuest/.test(gs) && /using geocode/.test(gs), "autocomplete with geocoder fallback");
+ok(/require\("\.\.\/lib\/placesSuggest"\)/.test(gs) && /router\.get\("\/autocomplete", requireUserOrGuest/.test(gs) && /using geocode/.test(gs), "autocomplete with geocoder fallback");
 ok(/router\.get\("\/place\/:id", requireUserOrGuest/.test(gs) && /"X-Goog-FieldMask": "location,formattedAddress"/.test(gs), "position of a pick, smallest field mask");
 ok(!/&region=no`/.test(gs), "search no longer locked to Norway");
 

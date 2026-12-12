@@ -5,8 +5,8 @@
 // after navigation is ready and one tick later (as the package's own router helper does). Before,
 // router.push ran in the root layout before navigation was ready, and the app stayed on Forside.
 import { useEffect } from "react";
-import { Platform } from "react-native";
-import { useRouter } from "expo-router";
+import { AppState, Platform } from "react-native";
+import { router, usePathname } from "expo-router";
 import { quickActionsModule } from "./nativeExtras";
 
 type Translate = (key: any) => string;
@@ -40,17 +40,43 @@ export function hrefOf(action: any): string | null {
   return typeof href === "string" && href.startsWith("/") ? href : null;
 }
 
-/** Tab layout: open the screen the user picked, at cold start and while the app runs. */
+/** The screen a quick action asked for, until the app is actually there. */
+let pendingHref: string | null = null;
+let currentPath = "";
+const pathOf = (href: string) => href.split("?")[0].replace(/\/\([^)]+\)/g, "") || "/";
+
+/**
+ * Tab layout: open the screen the user picked, at cold start and while the app runs.
+ * T1.9EA fix: on a warm start the jump could be overtaken (the app coming back to the front, or
+ * the layout mounting again), so the app stayed on Forside. The wanted screen is now kept until
+ * the app is there, and the jump is tried again a few times and when the app comes to the front.
+ */
 export function useQuickActionNavigation() {
-  const router = useRouter();
+  const pathname = usePathname();
+  currentPath = pathname || "";
+  if (pendingHref && pathOf(pendingHref) === currentPath) pendingHref = null;
+
   useEffect(() => {
     const mod = quickActionsModule();
     if (!mod) return;
-    let live = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const tryJump = () => {
+      if (!pendingHref) return;
+      if (pathOf(pendingHref) === currentPath) {
+        pendingHref = null;
+        return;
+      }
+      try {
+        router.navigate(pendingHref as any);
+      } catch {
+        // Navigation not ready yet; the next try handles it.
+      }
+    };
     const open = (action: any) => {
       const href = hrefOf(action);
-      if (!live || !href) return;
-      setTimeout(() => router.navigate(href as any), 0);
+      if (!href) return;
+      pendingHref = href;
+      for (const ms of [0, 400, 1200]) timers.push(setTimeout(tryJump, ms));
     };
     let sub: { remove?: () => void } | null = null;
     try {
@@ -62,11 +88,17 @@ export function useQuickActionNavigation() {
     } catch {
       sub = null;
     }
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active" && pendingHref) for (const ms of [0, 400]) timers.push(setTimeout(tryJump, ms));
+    });
+    // A jump that was cut short by the layout mounting again is finished here.
+    if (pendingHref) timers.push(setTimeout(tryJump, 0));
     return () => {
-      live = false;
       sub?.remove?.();
+      appState.remove();
+      timers.forEach(clearTimeout);
     };
-  }, [router]);
+  }, []);
 }
 
 /** Kept for older call sites. */

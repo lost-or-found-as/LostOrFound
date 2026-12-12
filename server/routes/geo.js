@@ -51,24 +51,7 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
 // every suggestion already has its position). Pure helpers are exported for the tests.
 const PLACES_BASE = "https://places.googleapis.com/v1";
 
-function autocompleteBody({ q, language, lat, lng, session }) {
-  const body = { input: q, languageCode: language, sessionToken: session || undefined };
-  if (Number.isFinite(lat) && Number.isFinite(lng)) body.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 50000 } };
-  return body;
-}
-function suggestionsFromPlaces(json) {
-  return (Array.isArray(json?.suggestions) ? json.suggestions : [])
-    .map((s) => s?.placePrediction)
-    .filter((p) => p?.placeId)
-    .slice(0, 6)
-    .map((p) => ({
-      id: p.placeId,
-      label: p.text?.text || p.structuredFormat?.mainText?.text || "",
-      main: p.structuredFormat?.mainText?.text || null,
-      secondary: p.structuredFormat?.secondaryText?.text || null,
-    }))
-    .filter((x) => x.label);
-}
+const { autocompleteBody, suggestionsFromPlaces } = require("../lib/placesSuggest");
 
 router.get("/autocomplete", requireUserOrGuest, async (req, res) => {
   try {
@@ -119,5 +102,3 @@ router.get("/place/:id", requireUserOrGuest, async (req, res) => {
 });
 
 module.exports = router;
-module.exports.autocompleteBody = autocompleteBody;
-module.exports.suggestionsFromPlaces = suggestionsFromPlaces;
