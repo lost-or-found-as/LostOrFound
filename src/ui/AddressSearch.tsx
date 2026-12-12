@@ -33,6 +33,20 @@ export function AddressSearch({ near, onPick }: Props) {
           style={s.input}
         />
         {loading ? <ActivityIndicator color={theme.colors.textSecondary} /> : null}
+        {/* T1.9EH: clear the field in one tap. */}
+        {query.length > 0 && !loading ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("report.map.search.clear")}
+            hitSlop={10}
+            onPress={() => {
+              setPicked(false);
+              setQuery("");
+            }}
+          >
+            <Ionicons name="close-circle" size={20} color={theme.colors.textSecondary} />
+          </Pressable>
+        ) : null}
       </View>
       {suggestions.length > 0 && (
         <View style={s.list}>

@@ -336,6 +336,7 @@ export const en = {
   "report.map.log.in.to.search": "Log in to search.",
   "report.map.address.search.failed": "Address search failed",
   "report.map.search.address.or.place": "Search address or place",
+  "report.map.search.clear": "Clear search",
   "report.map.search": "Search",
   "report.map.finish.the.area": "Finish the area",
   "report.map.add.or.discard.the.points.currently":

@@ -15,7 +15,7 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 // 1. My location and the address search keep the chosen tab: only a place gets a pin.
 ok(/const drawingShape = selectedArea \? selectedArea\.kind !== "CIRCLE" : mode !== "CIRCLE";/.test(map), "route or area is detected");
 ok(/if \(isFound\) \{\s*setFoundPin\(point\);\s*\} else if \(drawingShape\) \{/.test(map), "route or area: the map only moves");
-ok(/mapRef\.current\?\.animateToRegion\(\{ \.\.\.point, latitudeDelta: 0\.02, longitudeDelta: 0\.02 \}, 250\);\s*\};/.test(map), "the map still moves to the point");
+ok(/mapRef\.current\?\.animateToRegion\(\{ \.\.\.point, latitudeDelta: 0\.006, longitudeDelta: 0\.006 \}, 250\);\s*\};/.test(map), "the map still moves to the point");
 ok((map.match(/showsUserLocation=\{showUser\}/g) || []).length === 2, "blue dot on both maps after my location");
 // Fix after build 12: for a lost case my location only moves the map (the tabs stay); found still gets a pin.
 // T1.9CA: with Sted open a place is put where you are; route and area still only move the map.

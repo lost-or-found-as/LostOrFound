@@ -260,7 +260,8 @@ export default function MapPickerScreen() {
       return;
     }
     if (!isFound && !drawingShape) fitCircle(point, selectedArea?.kind === "CIRCLE" ? Number(selectedArea.radiusMeters || radius) : radius);
-    else mapRef.current?.animateToRegion({ ...point, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 250);
+    // T1.9EH: closer (about 500 m across) so the street is easy to see.
+    else mapRef.current?.animateToRegion({ ...point, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 250);
   };
 
   const searchAddress = async () => {
@@ -278,7 +279,9 @@ export default function MapPickerScreen() {
         setNotice({ tone: "warning", title: t("report.map.address.search.failed"), body: t("report.map.log.in.to.search") });
         return;
       }
-      const url = API_BASE_URL + "/geo/search?q=" + encodeURIComponent(q) + "&language=" + encodeURIComponent(language) + "&region=" + encodeURIComponent(phoneRegion());
+      // T1.9EH: near the map, so place names nearby come first.
+      const url = API_BASE_URL + "/geo/search?q=" + encodeURIComponent(q) + "&language=" + encodeURIComponent(language) + "&region=" + encodeURIComponent(phoneRegion()) +
+        "&lat=" + encodeURIComponent(String(initialRegion.latitude)) + "&lng=" + encodeURIComponent(String(initialRegion.longitude));
       const response = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(json?.error || "ADDRESS_SEARCH_FAILED");
@@ -428,6 +431,17 @@ export default function MapPickerScreen() {
             placeholderTextColor={theme.colors.textSecondary}
             accessibilityLabel={t("report.map.search.address.or.place")}
           />
+          {addressQuery.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("report.map.search.clear")}
+              hitSlop={10}
+              style={styles.searchClear}
+              onPress={() => { clearNotice(); setAddressPicked(false); setAddressQuery(""); setAddressResults([]); }}
+            >
+              <Ionicons name="close-circle" size={20} color={theme.colors.textSecondary} />
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ busy: searching }}
@@ -654,6 +668,7 @@ const styles = StyleSheet.create({
   searchCard: { padding: 6, borderRadius: 14, backgroundColor: theme.colors.card, ...floating },
   searchRow: { flexDirection: "row", gap: 8 },
   searchInput: { flex: 1, minHeight: 44, paddingHorizontal: 10, fontSize: 16, color: theme.colors.text },
+  searchClear: { alignSelf: "center", paddingHorizontal: 2 },
   searchButton: {
     minWidth: 64,
     minHeight: 44,

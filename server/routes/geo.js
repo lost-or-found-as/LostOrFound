@@ -2,6 +2,8 @@
 const { Router } = require("express");
 const { requireUserOrGuest } = require("../mw/auth");
 const router = Router();
+const PLACES_BASE = "https://places.googleapis.com/v1";
+const { autocompleteBody, suggestionsFromPlaces, textSearchBody, resultsFromTextSearch } = require("../lib/placesSuggest");
 function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout (${ms}ms)`)), ms))]);
 }
@@ -31,6 +33,22 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
     const language = String(req.query.language || "no");
     if (q.length < 3) return res.status(400).json({ error: "QUERY_TOO_SHORT" });
     const key = apiKey(res); if (!key) return;
+    // T1.9EH: place names (parks, stations, venues) through Places Text Search first; the geocoder
+    // answers when Places is unavailable or finds nothing.
+    try {
+      const lat = Number(req.query.lat), lng = Number(req.query.lng);
+      const pr = await withTimeout(fetch(`${PLACES_BASE}/places:searchText`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location" },
+        body: JSON.stringify(textSearchBody({ q, language, lat, lng, region: req.query.region })),
+      }), 8000);
+      const pj = await pr.json().catch(() => null);
+      const places = pr.ok ? resultsFromTextSearch(pj) : [];
+      if (places.length) return res.json({ results: places, source: "places" });
+      if (!pr.ok) console.warn("[geo] places text search unavailable, using geocode", pr.status, pj?.error?.status || "");
+    } catch (e) {
+      console.warn("[geo] places text search failed, using geocode", e?.message || e);
+    }
     const url = "https://maps.googleapis.com/maps/api/geocode/json" +
       `?address=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}&language=${encodeURIComponent(language)}` +
       // T1.9DX: the phone's region, not always Norway (the app opens in every country).
@@ -49,9 +67,6 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
 // T1.9DX: suggestions while typing. Google Places Autocomplete (New) with a session token, near the
 // map's middle; when Places is not enabled on the key, the plain geocoder answers instead (then
 // every suggestion already has its position). Pure helpers are exported for the tests.
-const PLACES_BASE = "https://places.googleapis.com/v1";
-
-const { autocompleteBody, suggestionsFromPlaces } = require("../lib/placesSuggest");
 
 router.get("/autocomplete", requireUserOrGuest, async (req, res) => {
   try {

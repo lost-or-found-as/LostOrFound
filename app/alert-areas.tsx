@@ -445,7 +445,7 @@ function AlertAreasScreen() {
       setSearching(true);
       setEditorNotice(null);
       const response = await fetch(
-        `${API_BASE_URL}/geo/search?q=${encodeURIComponent(value)}&language=${encodeURIComponent(language)}&region=${encodeURIComponent(phoneRegion())}`,
+        `${API_BASE_URL}/geo/search?q=${encodeURIComponent(value)}&language=${encodeURIComponent(language)}&region=${encodeURIComponent(phoneRegion())}&lat=${center.latitude}&lng=${center.longitude}`,
         { headers: await headers() },
       );
       const data = await response.json();
@@ -471,7 +471,8 @@ function AlertAreasScreen() {
     setPoints([]);
     setQuery(String(item.label || ""));
     setResults([]);
-    editorMapRef.current?.animateToRegion({ ...next, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 250);
+    // T1.9EH: closer, so the street is easy to see.
+    editorMapRef.current?.animateToRegion({ ...next, latitudeDelta: 0.008, longitudeDelta: 0.008 }, 250);
   };
 
   const mapPress = (point: Point) => {
@@ -665,6 +666,21 @@ mapType={APP_MAP_TYPE}
                   placeholderTextColor={theme.colors.muted}
                   accessibilityLabel={t("alertAreas.searchPlaceholder")}
                 />
+                {query.length > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("report.map.search.clear")}
+                    hitSlop={10}
+                    style={s.searchClear}
+                    onPress={() => {
+                      setQueryPicked(false);
+                      setQuery("");
+                      setResults([]);
+                    }}
+                  >
+                    <Ionicons name="close-circle" size={20} color={theme.colors.muted} />
+                  </Pressable>
+                ) : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t("alertAreas.search")}
@@ -1179,6 +1195,7 @@ const s = StyleSheet.create({
     borderColor: theme.colors.fieldBorder,
   },
   searchRow: { flexDirection: "row", gap: 8 },
+  searchClear: { alignSelf: "center", paddingHorizontal: 2 },
   searchInput: {
     flex: 1,
     minHeight: 44,

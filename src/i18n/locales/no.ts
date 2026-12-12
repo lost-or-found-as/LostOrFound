@@ -341,6 +341,7 @@ export const no: TranslationDictionary = {
   "report.map.log.in.to.search": "Logg inn for å søke.",
   "report.map.address.search.failed": "Adressesøket feilet",
   "report.map.search.address.or.place": "Søk etter adresse eller sted",
+  "report.map.search.clear": "Tøm søket",
   "report.map.search": "Søk",
   "report.map.finish.the.area": "Fullfør området",
   "report.map.add.or.discard.the.points.currently":

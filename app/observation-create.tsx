@@ -247,7 +247,7 @@ function Screen() {
                 near={point}
                 onPick={(p) => {
                   pick({ latitude: p.latitude, longitude: p.longitude });
-                  mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
+                  mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400);
                 }}
               />
               <ObservationMap mapRef={mapRef} point={point} initialRegion={initialRegion} onPick={pick} onTouch={setMapTouching} />
