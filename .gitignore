@@ -8,8 +8,9 @@ dist/
 web-build/
 
 # Native build folders generated locally
-android/
-ios/
+# T1.9EC: only the generated native folders at the root; modules/*/ios is source.
+/android/
+/ios/
 
 # Logs
 npm-debug.log*
