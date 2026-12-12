@@ -25,4 +25,12 @@ const sql = read("supabase/migrations/20261213100000_t1_9ef_recheck_held_photos_
 ok(/set moderation_status = null/.test(sql) && /moderation_reason = 'OTHER'/.test(sql), "held OTHER photos unchecked again");
 ok(/>= timestamptz '2026-12-12 00:00:00\+00'/.test(sql) && /<  timestamptz '2026-12-14 00:00:00\+00'/.test(sql) && /from storage\.objects o/.test(sql), "only the window, only existing files");
 
+// T1.9EG: the weekly lost-report limit comes from LOST_REPORT_WEEKLY_LIMIT (default 2).
+const reports = read("server/routes/reports.js");
+const fnSrc = reports.match(/function lostReportWeeklyLimit\(env = process\.env\) \{[\s\S]*?\n\}/)[0];
+const lostReportWeeklyLimit = new Function(`${fnSrc}; return lostReportWeeklyLimit;`)();
+ok(lostReportWeeklyLimit({}) === 2 && lostReportWeeklyLimit({ LOST_REPORT_WEEKLY_LIMIT: "30" }) === 30, "default 2, raised by the variable");
+ok(lostReportWeeklyLimit({ LOST_REPORT_WEEKLY_LIMIT: "0" }) === 2 && lostReportWeeklyLimit({ LOST_REPORT_WEEKLY_LIMIT: "abc" }) === 2 && lostReportWeeklyLimit({ LOST_REPORT_WEEKLY_LIMIT: "500" }) === 2, "nonsense falls back to 2");
+ok(/recentLostCount >= weeklyLimit/.test(reports) && /limit: weeklyLimit,/.test(reports), "the limit is used and reported");
+
 console.log(`T1_9EF_OK: ${n} checks passed`);

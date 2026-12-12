@@ -108,6 +108,13 @@ function configuredTestUserIds() {
       .filter(Boolean),
   );
 }
+// T1.9EG: lost reports per account in seven days. 2 by default; LOST_REPORT_WEEKLY_LIMIT on the
+// server raises it during the test period (for example 30) and is removed at launch.
+function lostReportWeeklyLimit(env = process.env) {
+  const n = Number.parseInt(String(env.LOST_REPORT_WEEKLY_LIMIT || ""), 10);
+  return Number.isFinite(n) && n >= 1 && n <= 100 ? n : 2;
+}
+
 function isLostReportTestUser(userId) {
   return !!userId && configuredTestUserIds().has(String(userId));
 }
@@ -522,11 +529,12 @@ router.post("/", requireUserOrGuest, async (req, res) => {
       const testUser = isLostReportTestUser(user.id);
       const overrideRequested = test_override_weekly_limit === true;
 
-      if (recentLostCount >= 2 && !(testUser && overrideRequested)) {
+      const weeklyLimit = lostReportWeeklyLimit();
+      if (recentLostCount >= weeklyLimit && !(testUser && overrideRequested)) {
         return res.status(429).json({
           error: "LOST_REPORT_WEEKLY_LIMIT",
-          message: "You can create up to two lost reports within seven days.",
-          limit: 2,
+          message: `You can create up to ${weeklyLimit} lost reports within seven days.`,
+          limit: weeklyLimit,
           window_days: 7,
           current_count: recentLostCount,
           test_override_allowed: testUser,
@@ -1461,3 +1469,4 @@ router.get("/:id", requireUser, async (req, res) => {
 
 module.exports = router;
 module.exports.deleteOwnedReport = deleteOwnedReport;
+module.exports.lostReportWeeklyLimit = lostReportWeeklyLimit;
