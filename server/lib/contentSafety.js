@@ -58,7 +58,8 @@ async function modelProblems(texts, { env = process.env, fetchImpl = fetch } = {
       headers: { "content-type": "application/json", "x-api-key": String(env.ANTHROPIC_API_KEY || ""), "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: String(env.IMAGE_ANALYSIS_MODEL || DEFAULT_MODEL),
-        max_tokens: 100,
+        // T1.9EF: room for tokens the model may spend before the short JSON answer.
+        max_tokens: 1024,
         system: moderationPrompt(),
         messages: [{ role: "user", content: [{ type: "text", text: texts.map((t, i) => `Text ${i + 1}: ${t.slice(0, 1000)}`).join("\n") }] }],
       }),

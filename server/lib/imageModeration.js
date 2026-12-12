@@ -60,7 +60,9 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       headers: { "content-type": "application/json", "x-api-key": String(env.ANTHROPIC_API_KEY || ""), "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: String(env.IMAGE_ANALYSIS_MODEL || DEFAULT_MODEL),
-        max_tokens: 150,
+        // T1.9EF: the model may spend tokens before the text (stop_reason max_tokens with no or cut text
+        // in the 12.12 log), so the answer gets ample room; it is still only a short JSON line.
+        max_tokens: 1024,
         system: moderationPrompt(),
         messages: [{ role: "user", content: [
           { type: "image", source: { type: "base64", media_type: "image/jpeg", data: base64 } },
@@ -82,7 +84,8 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       // T1.9EB: the start of the answer is logged (model text only, never the photo) so a wrong
       // hold can be explained.
       const said = (json?.content || []).filter((b) => b?.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").slice(0, 120);
-      log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}), held: ${said}`);
+      const kinds = (json?.content || []).map((b) => b?.type || "?").join(",") || "none";
+      log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}, blocks ${kinds}), held: ${said}`);
       // `silent`: no notice to the owner; the case page still shows that a photo is not public.
       return { status: "HELD", reason: "OTHER", silent: true };
     }

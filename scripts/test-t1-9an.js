@@ -62,7 +62,7 @@ ok(/useFocusEffect/.test(card), "card reloads after adding a tip");
 const detail = read("app/report-details/[id].tsx");
 ok(/pathname: "\/sighting-add"/.test(detail) && /closed\s*\?\s*undefined/.test(detail), "add tip from an open case");
 const screen = read("app/sighting-add.tsx");
-ok(/addOwnerTip\(reportId/.test(screen) && /disabled=\{!canSave\}/.test(screen) && /onPress=\{\(e\) => setPoint/.test(screen), "screen: map point, time and save");
+ok(/addOwnerTip\(reportId/.test(screen) && /disabled=\{!canSave\}/.test(screen) && /onPick=\{setPoint\}/.test(screen), "screen: map point, time and save");
 ok(/^export default requireAccount\(SightingAddScreen\);$/m.test(screen), "accounts only");
 
 // 5. Texts.

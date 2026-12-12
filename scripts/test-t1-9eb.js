@@ -20,8 +20,8 @@ eq(im.parseVerdict('{"public_ok": false, "reason": "PERSON", "note": "face'), { 
 eq(im.parseVerdict("I can't help with that."), null, "still no verdict when there is none");
 
 const src = read("server/lib/imageModeration.js");
-ok(/max_tokens: 150,/.test(src), "longer reply allowed");
-ok(/unreadable answer \(stop_reason .*held: \$\{said\}/.test(src), "start of an unreadable answer is logged");
+ok(/max_tokens: 1024,/.test(src), "T1.9EF: ample room for the reply");
+ok(/unreadable answer \(stop_reason .*blocks \$\{kinds\}\), held: \$\{said\}/.test(src), "start and block types of an unreadable answer are logged");
 
 const sql = read("supabase/migrations/20261212110000_t1_9eb_recheck_held_photos.sql");
 ok(/set moderation_status = null/.test(sql) && /moderation_reason = 'OTHER'/.test(sql), "held OTHER photos go back to unchecked");

@@ -37,14 +37,44 @@ function paramPoint(lat?: string, lng?: string): Point | null {
   return { latitude, longitude };
 }
 
+// T1.9EE: the map sits in its own memoized component. The page stops scrolling while a finger is
+// on the map (state on the ScrollView), and that state change no longer re-draws the map, so a tap
+// moves the pin and a long press drags it. setNativeProps (T1.9DY) does nothing in the new
+// architecture, so the scroll view kept taking the touch (tester 12.12).
+type ObservationMapProps = {
+  mapRef: React.RefObject<null | MapView>;
+  point: Point;
+  initialRegion: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
+  onPick: (next: Point) => void;
+  onTouch: (touching: boolean) => void;
+};
+
+const ObservationMap = React.memo(function ObservationMap({ mapRef, point, initialRegion, onPick, onTouch }: ObservationMapProps) {
+  return (
+    <View
+      style={s.mapBox}
+      onTouchStart={() => onTouch(true)}
+      onTouchEnd={() => onTouch(false)}
+      onTouchCancel={() => onTouch(false)}
+    >
+      <MapView
+        mapType={APP_MAP_TYPE}
+        ref={mapRef}
+        style={StyleSheet.absoluteFill}
+        initialRegion={initialRegion}
+        onPress={(e) => onPick(e.nativeEvent.coordinate)}
+      >
+        <Marker coordinate={point} draggable onDragEnd={(e) => onPick(e.nativeEvent.coordinate)} />
+      </MapView>
+    </View>
+  );
+});
+
 function Screen() {
   const router = useRouter();
   const mapRef = useRef<MapView>(null);
-  // T1.9DY: the page stops scrolling while a finger is on the map (so the pin can be dragged), set
-  // directly on the scroll view. Before, a state change re-drew the screen mid-tap and the map
-  // never got the tap that moves the pin (tester 12.12).
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const lockScroll = (locked: boolean) => (scrollRef.current as any)?.setNativeProps?.({ scrollEnabled: !locked });
+  // T1.9EE: true while a finger is on the map; the page does not scroll then (see ObservationMap).
+  const [mapTouching, setMapTouching] = useState(false);
   const { t } = useI18n();
   const params = useLocalSearchParams<{ campaignId?: string; kind?: Kind; latitude?: string; longitude?: string }>();
   const campaignId = String(params.campaignId || "");
@@ -53,6 +83,12 @@ function Screen() {
   const alertPoint = useMemo(() => paramPoint(params.latitude, params.longitude), [params.latitude, params.longitude]);
 
   const [point, setPoint] = useState<Point>(alertPoint ?? FALLBACK_POINT);
+  // Only the first region: later moves go through mapRef, so the map is never reset by a re-draw.
+  const initialRegion = useMemo(
+    () => ({ ...(alertPoint ?? FALLBACK_POINT), latitudeDelta: alertPoint ? 0.04 : FALLBACK_DELTA, longitudeDelta: alertPoint ? 0.04 : FALLBACK_DELTA }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const [ready, setReady] = useState(false);
   const pickedRef = useRef(false);
   const [comment, setComment] = useState("");
@@ -95,12 +131,12 @@ function Screen() {
     };
   }, [alertPoint]);
 
-  const pick = (next: Point) => {
+  const pick = useCallback((next: Point) => {
     pickedRef.current = true;
     setPoint(next);
     setReady(true);
-    if (fieldError === "location") setFieldError(null);
-  };
+    setFieldError((prev) => (prev === "location" ? null : prev));
+  }, []);
 
   const locateMe = async () => {
     setLocating(true);
@@ -198,7 +234,7 @@ function Screen() {
           right={<InfoButton title={t("observation.create.infoTitle")} body={t("observation.create.infoBody")} />}
         />
         <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <ScrollView scrollEnabled={!mapTouching} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <Text style={s.lead}>
               {kind === "FOUND"
                 ? t("observation.create.register.where.the.item.or.animal.is.now")
@@ -214,22 +250,7 @@ function Screen() {
                   mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
                 }}
               />
-              <View
-                style={s.mapBox}
-                onTouchStart={() => lockScroll(true)}
-                onTouchEnd={() => lockScroll(false)}
-                onTouchCancel={() => lockScroll(false)}
-              >
-                <MapView
-mapType={APP_MAP_TYPE}
-                  ref={mapRef}
-                  style={StyleSheet.absoluteFill}
-                  initialRegion={{ ...point, latitudeDelta: alertPoint ? 0.04 : FALLBACK_DELTA, longitudeDelta: alertPoint ? 0.04 : FALLBACK_DELTA }}
-                  onPress={(e) => pick(e.nativeEvent.coordinate)}
-                >
-                  <Marker coordinate={point} draggable onDragEnd={(e) => pick(e.nativeEvent.coordinate)} />
-                </MapView>
-              </View>
+              <ObservationMap mapRef={mapRef} point={point} initialRegion={initialRegion} onPick={pick} onTouch={setMapTouching} />
               <Text style={fieldError === "location" ? s.fieldError : s.hint}>
                 {t("observation.create.place.the.pin.or.use.your.location")}
               </Text>

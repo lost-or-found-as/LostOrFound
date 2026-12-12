@@ -17,8 +17,9 @@ const tag = read("server/lib/tagPage.js");
 ok(/s\.style\.zoom=w>a\?String\(a\/w\):"1"/.test(tag) && /beforeprint/.test(tag), "sheet scaled to the screen, full size when printing");
 ok(!/\.sheet\{width:auto;padding:0 10px\}/.test(tag), "stickers no longer shrink on their own");
 const obs = read("app/observation-create.tsx");
-ok(!/setMapTouch/.test(obs) && /lockScroll\(true\)/.test(obs), "scroll lock without a re-draw");
-ok(/onPress=\{\(e\) => pick\(e\.nativeEvent\.coordinate\)\}/.test(obs) && /draggable onDragEnd/.test(obs), "tap or drag moves the pin");
+ok(/const ObservationMap = React\.memo\(/.test(obs) && /scrollEnabled=\{!mapTouching\}/.test(obs) && /onTouch=\{setMapTouching\}/.test(obs) && !/setNativeProps\?\.\(/.test(obs), "T1.9EE: scroll lock in state, map memoized so it is not re-drawn");
+ok(/const pick = useCallback\(/.test(obs) && /const initialRegion = useMemo\(/.test(obs), "T1.9EE: stable props for the memoized map");
+ok(/onPress=\{\(e\) => onPick\(e\.nativeEvent\.coordinate\)\}/.test(obs) && /draggable onDragEnd/.test(obs), "tap or drag moves the pin");
 
 // T1.9DZ
 const rr = read("server/routes/reports.js");

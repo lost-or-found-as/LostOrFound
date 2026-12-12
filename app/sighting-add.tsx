@@ -3,7 +3,7 @@
 // themselves. Where (tap the map), when, and a short note. It shows in «Sist sett» on the case.
 import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { AddressSearch } from "../src/ui/AddressSearch";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
@@ -21,6 +21,42 @@ import { knownErrorKey } from "../src/lib/userError";
 
 const NOTE_MAX = 300;
 
+
+// T1.9EE: the map in its own memoized component, so stopping the page scroll while a finger is on
+// the map does not re-draw it. A tap places the pin; a long press drags it.
+type MapPoint = { latitude: number; longitude: number };
+const SightingMap = React.memo(function SightingMap({
+  mapRef,
+  start,
+  point,
+  initialRegion,
+  onPick,
+  onTouch,
+}: {
+  mapRef: React.RefObject<null | MapView>;
+  start: MapPoint | null;
+  point: MapPoint | null;
+  initialRegion: MapPoint & { latitudeDelta: number; longitudeDelta: number };
+  onPick: (next: MapPoint) => void;
+  onTouch: (touching: boolean) => void;
+}) {
+  return (
+    <View style={s.mapFrame} onTouchStart={() => onTouch(true)} onTouchEnd={() => onTouch(false)} onTouchCancel={() => onTouch(false)}>
+      <MapView
+        mapType={APP_MAP_TYPE}
+        ref={mapRef}
+        provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+        style={s.map}
+        initialRegion={initialRegion}
+        onPress={(e) => onPick(e.nativeEvent.coordinate)}
+      >
+        {start && <Marker coordinate={start} pinColor="#475569" />}
+        {point && <Marker coordinate={point} pinColor="#B45309" draggable onDragEnd={(e) => onPick(e.nativeEvent.coordinate)} />}
+      </MapView>
+    </View>
+  );
+});
+
 function SightingAddScreen() {
   const router = useRouter();
   const { language, t } = useI18n();
@@ -31,6 +67,18 @@ function SightingAddScreen() {
   const hasStart = Number.isFinite(startLat) && Number.isFinite(startLng) && (startLat !== 0 || startLng !== 0);
 
   const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(null);
+  // T1.9EE: the page does not scroll while a finger is on the map (see SightingMap).
+  const [mapTouching, setMapTouching] = useState(false);
+  const start = useMemo(() => (hasStart ? { latitude: startLat, longitude: startLng } : null), [hasStart, startLat, startLng]);
+  const initialRegion = useMemo(
+    () =>
+      start
+        ? { ...start, latitudeDelta: 0.03, longitudeDelta: 0.03 }
+        : { ...fallbackCenter(), latitudeDelta: 0.2, longitudeDelta: 0.2 },
+    // Only the first region: later moves go through mapRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const mapRef = useRef<MapView>(null);
   const [seenAt, setSeenAt] = useState(() => new Date());
   const [picker, setPicker] = useState<"date" | "time" | null>(null);
@@ -69,7 +117,7 @@ function SightingAddScreen() {
       <View style={s.safe}>
         <ScreenHeader title={t("sightingAdd.title")} subtitle={String(params.title || "")} onBack={() => router.back()} />
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <ScrollView scrollEnabled={!mapTouching} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <Text style={s.lead}>{t("sightingAdd.lead")}</Text>
 
             <Text style={s.label}>{t("sightingAdd.where")}</Text>
@@ -81,23 +129,7 @@ function SightingAddScreen() {
                 mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
               }}
             />
-            <View style={s.mapFrame}>
-              <MapView
-mapType={APP_MAP_TYPE}
-                ref={mapRef}
-                provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
-                style={s.map}
-                initialRegion={
-                  hasStart
-                    ? { latitude: startLat, longitude: startLng, latitudeDelta: 0.03, longitudeDelta: 0.03 }
-                    : { ...fallbackCenter(), latitudeDelta: 0.2, longitudeDelta: 0.2 }
-                }
-                onPress={(e) => setPoint(e.nativeEvent.coordinate)}
-              >
-                {hasStart && <Marker coordinate={{ latitude: startLat, longitude: startLng }} pinColor="#475569" />}
-                {point && <Marker coordinate={point} pinColor="#B45309" draggable onDragEnd={(e) => setPoint(e.nativeEvent.coordinate)} />}
-              </MapView>
-            </View>
+            <SightingMap mapRef={mapRef} start={start} point={point} initialRegion={initialRegion} onPick={setPoint} onTouch={setMapTouching} />
             <Text style={s.help}>{point ? t("sightingAdd.whereSet") : t("sightingAdd.whereHelp")}</Text>
 
             <Text style={s.label}>{t("sightingAdd.when")}</Text>

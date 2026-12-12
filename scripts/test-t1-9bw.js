@@ -32,7 +32,9 @@ if (saved !== undefined) process.env.GOOGLE_SERVICES_JSON = saved;
 
 // Secrets and generated folders stay out of git.
 const ignore = read(".gitignore");
-for (const line of ["android/", "ios/", "google-services.json", "*firebase-adminsdk*.json"]) ok(ignore.split(/\r?\n/).includes(line), `.gitignore has ${line}`);
+for (const line of ["/android/", "/ios/", "google-services.json", "*firebase-adminsdk*.json"]) ok(ignore.split(/\r?\n/).includes(line), `.gitignore has ${line}`);
+// T1.9EC: only the root native folders; modules/*/ios is source and must be committed.
+ok(!ignore.split(/\r?\n/).includes("ios/") && !ignore.split(/\r?\n/).includes("android/"), ".gitignore leaves modules/*/ios alone");
 
 // An installable test build.
 const eas = JSON.parse(read("eas.json"));

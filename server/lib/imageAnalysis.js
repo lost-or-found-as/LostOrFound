@@ -181,7 +181,8 @@ async function askModel(imageBase64, { env = process.env, fetchImpl = fetch } = 
       },
       body: JSON.stringify({
         model,
-        max_tokens: 400,
+        // T1.9EF: room for tokens the model may spend before the JSON answer.
+        max_tokens: 1500,
         system: [{ type: "text", text: systemPrompt(), cache_control: { type: "ephemeral" } }],
         messages: [
           {
