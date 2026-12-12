@@ -7,7 +7,7 @@
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { router, usePathname } from "expo-router";
-import { quickActionsModule } from "./nativeExtras";
+import { launchActionModule, quickActionsModule } from "./nativeExtras";
 
 type Translate = (key: any) => string;
 
@@ -76,7 +76,17 @@ export function useQuickActionNavigation() {
       const href = hrefOf(action);
       if (!href) return;
       pendingHref = href;
-      for (const ms of [0, 400, 1200]) timers.push(setTimeout(tryJump, ms));
+      for (const ms of [0, 400, 1200, 2500]) timers.push(setTimeout(tryJump, ms));
+    };
+    // T1.9EC: on iOS the action that starts the app never reaches expo-quick-actions (scene life
+    // cycle); our own module keeps it. Taken when the layout mounts and when the app comes to the front.
+    const takeKept = () => {
+      try {
+        const kept = launchActionModule()?.takePending?.();
+        if (kept) open(kept);
+      } catch {
+        // Older builds have no such module.
+      }
     };
     let sub: { remove?: () => void } | null = null;
     try {
@@ -84,13 +94,19 @@ export function useQuickActionNavigation() {
         initialHandled = true;
         open(mod.initial);
       }
-      sub = mod.addListener?.(open) ?? null;
+      sub = mod.addListener?.((action: any) => {
+        launchActionModule()?.takePending?.();
+        open(action);
+      }) ?? null;
     } catch {
       sub = null;
     }
     const appState = AppState.addEventListener("change", (state) => {
-      if (state === "active" && pendingHref) for (const ms of [0, 400]) timers.push(setTimeout(tryJump, ms));
+      if (state !== "active") return;
+      for (const ms of [0, 400]) timers.push(setTimeout(takeKept, ms));
+      if (pendingHref) for (const ms of [0, 400]) timers.push(setTimeout(tryJump, ms));
     });
+    takeKept();
     // A jump that was cut short by the layout mounting again is finished here.
     if (pendingHref) timers.push(setTimeout(tryJump, 0));
     return () => {

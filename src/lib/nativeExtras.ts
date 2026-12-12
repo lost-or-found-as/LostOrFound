@@ -27,3 +27,12 @@ export const NATIVE_NAMES = { storeReview: "ExpoStoreReview", sharing: "ExpoShar
 export const storeReviewModule = () => load(NATIVE_NAMES.storeReview, () => require("expo-store-review"));
 export const sharingModule = () => load(NATIVE_NAMES.sharing, () => require("expo-sharing"));
 export const quickActionsModule = () => load(NATIVE_NAMES.quickActions, () => require("expo-quick-actions"));
+// T1.9EC: our own small iOS module (modules/lof-launch-action) that keeps the quick action that
+// started or woke the app. Only in builds from T1.9EC on; null elsewhere.
+export const launchActionModule = (): { takePending?: () => any } | null => {
+  try {
+    return requireOptionalNativeModule("LofLaunchAction") as any;
+  } catch {
+    return null;
+  }
+};

@@ -7,8 +7,8 @@ let failed = 0;
 const ok = (cond, msg) => { if (!cond) { failed++; console.error("FAIL " + msg); } };
 
 const profile = read("app/(tabs)/profile.tsx");
-ok(/pathname: "\/cases", params: \{ from: "profile" \}/.test(profile), "Profile opens Mine saker with from=profile");
-ok(/pathname: "\/inbox", params: \{ from: "profile" \}/.test(profile), "Profile opens Meldinger with from=profile");
+ok(!/pathname: "\/cases"/.test(profile), "T1.9ED: Mine saker is a tab, not repeated in Profil");
+ok(!/pathname: "\/inbox"/.test(profile), "T1.9ED: Meldinger is a tab, not repeated in Profil");
 for (const f of ["app/(tabs)/cases.tsx", "app/(tabs)/inbox.tsx"]) ok(/<InTab onBack=\{onBack\}>/.test(read(f)) && /useBackToProfile\(\)/.test(read(f)), f + " passes the way back");
 const hook = read("src/lib/useBackToProfile.ts");
 ok(/hardwareBackPress/.test(hook) && /setParams\(\{ from: undefined \}/.test(hook), "Android back and the mark is cleared");
