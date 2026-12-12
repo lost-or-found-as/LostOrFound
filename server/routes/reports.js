@@ -85,8 +85,14 @@ function toIntegerOrNull(v) {
   return Number.isFinite(n) ? Math.round(n) : null;
 }
 
+// T1.9DZ: a found case is active for 90 days and can be extended once by 90 days (180 at most);
+// a lost case 7 days free.
+const FOUND_DAYS = 90;
+const FOUND_EXTEND_DAYS = 90;
+const FOUND_MAX_DAYS = 180;
+const FOUND_MAX_EXTENSIONS = 1;
 function reportVisibilityDays(type) {
-  return String(type).toUpperCase() === "FOUND" ? 30 : 7;
+  return String(type).toUpperCase() === "FOUND" ? FOUND_DAYS : 7;
 }
 
 function visibleUntilForType(type) {
@@ -908,7 +914,7 @@ router.patch("/:id", requireUser, async (req, res) => {
 
 /**
  * POST /reports/:id/extend-found
- * Confirm that the finder still has the item and extend a FOUND report by 30 days.
+ * Confirm that the finder still has the item and extend a FOUND report by 90 days (once; T1.9DZ).
  * Maximum two extensions and 90 active days in total. Available when seven days or less remain,
  * or shortly after expiry while the 90-day maximum has not been reached.
  */
@@ -933,12 +939,12 @@ router.post("/:id/extend-found", requireUser, async (req, res) => {
       return res.status(409).json({ error: "REPORT_CLOSED" });
 
     const extensionCount = Number(existing.extension_count || 0);
-    if (extensionCount >= 2) {
+    if (extensionCount >= FOUND_MAX_EXTENSIONS) {
       return res
         .status(409)
         .json({
           error: "FOUND_EXTENSION_LIMIT",
-          message: "The found report has reached the 90-day maximum.",
+          message: "The found report has reached the 180-day maximum.",
         });
     }
 
@@ -947,13 +953,13 @@ router.post("/:id/extend-found", requireUser, async (req, res) => {
     if (!Number.isFinite(createdAt))
       return res.status(400).json({ error: "INVALID_CREATED_AT" });
 
-    const maxVisibleUntil = createdAt + 90 * 24 * 60 * 60 * 1000;
+    const maxVisibleUntil = createdAt + FOUND_MAX_DAYS * 24 * 60 * 60 * 1000;
     if (Date.now() >= maxVisibleUntil) {
       return res
         .status(409)
         .json({
           error: "FOUND_MAX_AGE_REACHED",
-          message: "The found report cannot be extended beyond 90 days.",
+          message: "The found report cannot be extended beyond 180 days.",
         });
     }
 
@@ -973,7 +979,7 @@ router.post("/:id/extend-found", requireUser, async (req, res) => {
       Number.isFinite(currentVisibleUntil) ? currentVisibleUntil : Date.now(),
     );
     const nextVisibleUntil = new Date(
-      Math.min(base + 30 * 24 * 60 * 60 * 1000, maxVisibleUntil),
+      Math.min(base + FOUND_EXTEND_DAYS * 24 * 60 * 60 * 1000, maxVisibleUntil),
     ).toISOString();
     const nowIso = new Date().toISOString();
 

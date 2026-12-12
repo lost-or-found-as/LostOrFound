@@ -429,7 +429,7 @@ function Screen() {
       destructive: true,
     },
     extend: {
-      title: t("caseDetail.confirm.extendTitle"),
+      title: t("caseDetail.confirm.extendFoundTitle"),
       body: t("cases.keep.the.report.active.for.up.to.30.more.days.found.reports.can.remain"),
       label: t("cases.extend"),
     },

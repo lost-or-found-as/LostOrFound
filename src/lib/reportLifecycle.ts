@@ -9,7 +9,8 @@ import { REPORT_PRODUCT_CODES } from "./reportProducts";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // A FOUND case can be extended when this many days or fewer remain (server rule in /extend-found).
 export const FOUND_EXTENSION_WINDOW_DAYS = 7;
-export const FOUND_MAX_EXTENSIONS = 2;
+// T1.9DZ: found cases run 90 days and can be extended once by 90 days.
+export const FOUND_MAX_EXTENSIONS = 1;
 // T1.9H: a LOST case gets 30 days twice; after that it can become a historic case.
 export const LOST_MAX_EXTENSIONS = 2;
 // T1.9I: a LOST case can be extended from this many days before it ends (same rule on the server).

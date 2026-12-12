@@ -113,9 +113,13 @@ function renderPrintSheet({ lang, code, qrSvg }) {
 .bar p{margin:0;font-size:14px;color:#334155}
 .print{flex-shrink:0;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#111827;color:#fff;font-weight:900;font-size:16px}
 @media print{.bar{display:none}}
-@media screen and (max-width:760px){.sheet{width:auto;padding:0 10px}.bar{padding:12px 10px}}`;
+@media screen and (max-width:760px){.bar{padding:12px 10px}body{overflow-x:hidden}}`;
+  // T1.9DY: on a phone the A4 sheet is shown whole, scaled down to the screen width (the stickers
+  // keep their real sizes for printing). Before, the stickers shrank but their QR codes did not, so
+  // they overlapped.
+  const fit = `<script>(function(){function f(){var s=document.querySelector(".sheet");if(!s)return;s.style.zoom=1;var w=s.offsetWidth,a=document.documentElement.clientWidth-20;s.style.zoom=w>a?String(a/w):"1";}window.addEventListener("resize",f);window.addEventListener("beforeprint",function(){var s=document.querySelector(".sheet");if(s)s.style.zoom=1;});window.addEventListener("afterprint",f);f();})();</script>`;
   const body = `<div class="bar"><p>${esc(message(lang, "tag.print.hint"))}</p><button class="print" onclick="window.print()">${esc(message(lang, "tag.print.button"))}</button></div>
-<div class="sheet"><div class="grid-big">${big}</div><div class="grid-small">${small}</div><div class="brand">Lost or Found · ${shown}</div></div>`;
+<div class="sheet"><div class="grid-big">${big}</div><div class="grid-small">${small}</div><div class="brand">Lost or Found · ${shown}</div></div>${fit}`;
   return `<!doctype html><html lang="${lang === "no" ? "nb" : esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(message(lang, "tag.print.title"))}</title><style>${style}</style></head><body>${body}</body></html>`;
 }
 

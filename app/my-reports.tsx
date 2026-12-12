@@ -571,7 +571,7 @@ function MyReportsScreen() {
     ? null
     : confirmDialog.kind === "extend"
       ? {
-          title: dialogExpired ? t("cases.reactivate.found.report") : t("caseDetail.confirm.extendTitle"),
+          title: dialogExpired ? t("cases.reactivate.found.report") : t("caseDetail.confirm.extendFoundTitle"),
           body: t("cases.keep.the.report.active.for.up.to.30.more.days.found.reports.can.remain"),
           label: dialogExpired ? t("cases.reactivate.2") : t("cases.extend"),
         }

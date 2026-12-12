@@ -13,7 +13,8 @@ let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
 const create = read("app/observation-create.tsx");
-ok(/scrollEnabled=\{!mapTouch\}/.test(create) && /onTouchStart=\{\(\) => setMapTouch\(true\)\}/.test(create), "page stops scrolling while the map is touched");
+// T1.9DY: done on the scroll view directly (no re-draw mid-tap).
+ok(/onTouchStart=\{\(\) => lockScroll\(true\)\}/.test(create) && /setNativeProps\?\.\(\{ scrollEnabled: !locked \}\)/.test(create), "page stops scrolling while the map is touched");
 const chat = read("app/observation-chat/[id].tsx");
 ok(/observation\.resolution\.questionOwnerNamed/.test(chat) && /observation\.resolution\.questionOwner"/.test(chat), "owner question");
 ok(/question \?\? t\("observation\.resolution\.question"\)/.test(read("src/ui/ObservationResolution.tsx")), "observer keeps the old question");
