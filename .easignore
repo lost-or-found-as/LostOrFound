@@ -9,8 +9,9 @@ node_modules/
 .expo-shared/
 
 # Native build folders generated locally. EAS can regenerate these when needed.
-android/
-ios/
+# T1.9EC: only the generated native folders at the root; modules/*/ios is source.
+/android/
+/ios/
 
 # Build outputs
 build/
