@@ -29,7 +29,20 @@ function set(next: ConnectivityState) {
 export function isNetworkFailure(e: unknown): boolean {
   const err = e as { name?: string; message?: string } | null;
   if (!err || err.name === "AbortError") return false;
-  return err.name === "TypeError" || /network request failed|failed to fetch|internet connection appears to be offline/i.test(String(err.message || ""));
+  return (
+    err.name === "TypeError" ||
+    /network request failed|failed to fetch|fetch failed|network ?error|load failed|internet connection appears to be offline|not connected to the internet|offline/i.test(String(err.message || ""))
+  );
+}
+
+/**
+ * T1.9EL: fetch itself threw (no answer at all) and nobody aborted it. In flight mode the wording
+ * differs between iOS, Android and fetch versions ("fetch failed", "Network Error" …), so the
+ * watch no longer depends on it: a request to our server that gets no answer means no connection.
+ */
+export function noAnswer(e: unknown): boolean {
+  const err = e as { name?: string } | null;
+  return !!err && err.name !== "AbortError";
 }
 
 function goOffline() {
@@ -62,7 +75,7 @@ export async function check(): Promise<boolean> {
     goOnline();
     return true;
   } catch (e) {
-    if (isNetworkFailure(e)) goOffline();
+    if (noAnswer(e)) goOffline();
     return false;
   }
 }
@@ -83,7 +96,7 @@ export function installConnectivityWatch() {
       if (watched(url)) goOnline();
       return res;
     } catch (e) {
-      if (watched(url) && isNetworkFailure(e)) goOffline();
+      if (watched(url) && noAnswer(e)) goOffline();
       throw e;
     }
   }) as typeof fetch;

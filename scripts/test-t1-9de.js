@@ -20,6 +20,9 @@ const lib = requireTs(path.join(root, "src/lib/connectivity.ts"), {
 ok(lib.isNetworkFailure(new TypeError("Network request failed")), "no connection counts");
 ok(!lib.isNetworkFailure(Object.assign(new Error("x"), { name: "AbortError" })), "a timeout does not");
 ok(!lib.isNetworkFailure(new Error("HTTP_500")), "a server error does not");
+// T1.9EL: flight mode wording differs; any fetch that throws without an answer (not aborted) counts.
+ok(lib.isNetworkFailure(new Error("fetch failed")) && lib.isNetworkFailure(new Error("Network Error")) && lib.isNetworkFailure(new Error("The Internet connection appears to be offline.")), "other wordings count");
+ok(lib.noAnswer(new Error("anything")) && !lib.noAnswer(Object.assign(new Error("x"), { name: "AbortError" })) && !lib.noAnswer(null), "no answer, not aborted");
 
 const src = read("src/lib/connectivity.ts");
 ok(/POLL_MS = 10_000/.test(src) && /BACK_MS = 3_000/.test(src), "checks every 10 s, «back» for 3 s");
