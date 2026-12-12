@@ -52,6 +52,7 @@ import { analyzeReportPhotos, type PhotoSuggestion } from "../../src/lib/imageAn
 import { ensureFoundIdentity, ensureLostAuthenticated, isAnonymousUser } from "../../src/lib/authGate";
 import { ensureProfileRow } from "../../src/lib/profile";
 import { reverseGeocodeToLabel } from "../../src/lib/reverseGeocode";
+import { useAddressSuggestions } from "../../src/lib/addressSearch";
 import { reportHandledError } from "../../src/lib/sentry";
 import { userErrorMessage } from "../../src/lib/userError";
 import {
@@ -282,6 +283,28 @@ export default function RegisterScreen() {
     if (confirmed) funnelStep("where");
   }, [confirmed, funnelStep]);
   const geoReq = useRef(0);
+  // T1.9EI: «Stedsnavn» suggests places while the user types (tester 12.12: it looked like a search
+  // field). A found case moves its pin to the chosen place; a lost case only takes the name, since
+  // its places and areas are drawn on the map.
+  const [labelTyping, setLabelTyping] = useState(false);
+  const labelSuggest = useAddressSuggestions(
+    draft.locationLabel || "",
+    language,
+    lat != null && lng != null ? { latitude: lat, longitude: lng } : null,
+    !labelTyping,
+  );
+  const pickLabel = async (raw: any) => {
+    const item = await labelSuggest.resolve(raw);
+    setLabelTyping(false);
+    if (!item) return;
+    if (type === "FOUND" && Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude))) {
+      const latitude = Number(item.latitude), longitude = Number(item.longitude);
+      // The chosen name stays: the reverse lookup is skipped for this point.
+      editPointRef.current = `${latitude},${longitude}`;
+      setLocation({ latitude, longitude, radiusMeters: draft.location?.radiusMeters ?? 10, confirmed: true });
+    }
+    setField("locationLabel", String(item.main || item.label || ""));
+  };
   useEffect(() => {
     if (!confirmed || lat == null || lng == null) return;
     // T1.9BC: an edited case keeps its stored place name until the point is moved.
@@ -1299,9 +1322,23 @@ export default function RegisterScreen() {
                 <TextInput
                   accessibilityLabel={t("register.where.placeName")}
                   value={draft.locationLabel || ""}
-                  onChangeText={(v) => setField("locationLabel", v)}
+                  onChangeText={(v) => {
+                    setLabelTyping(true);
+                    setField("locationLabel", v);
+                  }}
+                  onBlur={() => setTimeout(() => setLabelTyping(false), 300)}
                   style={s.input}
                 />
+                {labelTyping && labelSuggest.suggestions.length > 0 && (
+                  <View style={s.labelList}>
+                    {labelSuggest.suggestions.map((item) => (
+                      <Pressable key={item.id || item.label} accessibilityRole="button" style={s.labelItem} onPress={() => void pickLabel(item)}>
+                        <Text style={s.labelMain} numberOfLines={1}>{item.main || item.label}</Text>
+                        {item.secondary ? <Text style={s.mutedSmall} numberOfLines={1}>{item.secondary}</Text> : null}
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
                 {type === "LOST" && areaCount > 0 && <Text style={s.mutedSmall}>{t("register.where.areas", { count: areaCount })}</Text>}
                 <Text style={s.mutedSmall}>{t("register.where.private")}</Text>
               </View>
@@ -1502,6 +1539,9 @@ export default function RegisterScreen() {
 }
 
 const s = StyleSheet.create({
+  labelList: { marginTop: 4, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card, overflow: "hidden" },
+  labelItem: { paddingHorizontal: 12, paddingVertical: 10, minHeight: 44, justifyContent: "center", borderTopWidth: 1, borderTopColor: theme.colors.divider },
+  labelMain: { fontSize: 15, fontWeight: "700", color: theme.colors.text },
   // T1.9AI: photo suggestion
   rowCenter: { flexDirection: "row", alignItems: "center", gap: 10 },
   photoAiBox: { marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: "#F1F5F9", gap: 8 },
