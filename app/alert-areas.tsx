@@ -5,6 +5,7 @@
 // position alert card. The editor opens as a full panel inside this screen (not a Modal), so taps
 // on its map keep working for placing the centre / polygon points. No system dialogs: errors and
 // confirmations show as InlineNotice / ConfirmSheet.
+import { phoneRegion, useAddressSuggestions } from "../src/lib/addressSearch";
 import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -105,6 +106,10 @@ function AlertAreasScreen() {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<any[]>([]);
+  // T1.9DX: suggestions while typing; a search with the button still works as before.
+  const [queryPicked, setQueryPicked] = useState(false);
+  const typeahead = useAddressSuggestions(query, language, center, queryPicked || results.length > 0);
+  const shownResults = results.length ? results : typeahead.suggestions;
 
   // The position alert is managed by its own switch: it never shows in "Mine områder" and does
   // not count towards the limit.
@@ -440,7 +445,7 @@ function AlertAreasScreen() {
       setSearching(true);
       setEditorNotice(null);
       const response = await fetch(
-        `${API_BASE_URL}/geo/search?q=${encodeURIComponent(value)}&language=${encodeURIComponent(language)}`,
+        `${API_BASE_URL}/geo/search?q=${encodeURIComponent(value)}&language=${encodeURIComponent(language)}&region=${encodeURIComponent(phoneRegion())}`,
         { headers: await headers() },
       );
       const data = await response.json();
@@ -453,7 +458,10 @@ function AlertAreasScreen() {
     }
   };
 
-  const chooseResult = (item: any) => {
+  const chooseResult = async (raw: any) => {
+    const item = Number.isFinite(Number(raw?.latitude)) ? raw : await typeahead.resolve(raw);
+    if (!item) return;
+    setQueryPicked(true);
     const next = {
       latitude: Number(item.latitude),
       longitude: Number(item.longitude),
@@ -647,7 +655,10 @@ mapType={APP_MAP_TYPE}
                 <TextInput
                   style={s.searchInput}
                   value={query}
-                  onChangeText={setQuery}
+                  onChangeText={(v) => {
+                    setQueryPicked(false);
+                    setQuery(v);
+                  }}
                   onSubmitEditing={() => void search()}
                   returnKeyType="search"
                   placeholder={t("alertAreas.searchPlaceholder")}
@@ -663,14 +674,14 @@ mapType={APP_MAP_TYPE}
                   {searching ? <ActivityIndicator color="#fff" /> : <Ionicons name="search" size={20} color="#fff" />}
                 </Pressable>
               </View>
-              {results.length > 0 && (
+              {shownResults.length > 0 && (
                 <View style={s.results}>
-                  {results.map((item) => (
+                  {shownResults.map((item: any) => (
                     <Pressable
                       key={item.id || item.label}
                       accessibilityRole="button"
                       style={s.result}
-                      onPress={() => chooseResult(item)}
+                      onPress={() => void chooseResult(item)}
                     >
                       <Text style={s.resultText} numberOfLines={2}>
                         {item.label}

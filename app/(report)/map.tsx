@@ -2,6 +2,7 @@
 // Map picker: search areas for a LOST case (place, route or area, max three) or one pin for a
 // FOUND case. Used by the old and the new registration. T1.9W: floating header card, dark search
 // button, bottom panel with kit buttons and in-panel notices instead of system alerts.
+import { phoneRegion, useAddressSuggestions } from "../../src/lib/addressSearch";
 import React, { useMemo, useRef, useState } from "react";
 import { fallbackCenter } from "../../src/lib/fallbackCenter";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from "react-native";
@@ -93,6 +94,10 @@ export default function MapPickerScreen() {
     latitudeDelta: 0.08,
     longitudeDelta: 0.08,
   }), []);
+  // T1.9DX: address suggestions while typing; the search button still works as before.
+  const [addressPicked, setAddressPicked] = useState(false);
+  const typeahead = useAddressSuggestions(addressQuery, language, initialRegion, addressPicked || addressResults.length > 0);
+  const shownAddressResults = addressResults.length ? addressResults : typeahead.suggestions;
 
   const limitNotice = () => setNotice({
     tone: "warning",
@@ -273,7 +278,7 @@ export default function MapPickerScreen() {
         setNotice({ tone: "warning", title: t("report.map.address.search.failed"), body: t("report.map.log.in.to.search") });
         return;
       }
-      const url = API_BASE_URL + "/geo/search?q=" + encodeURIComponent(q) + "&language=" + encodeURIComponent(language);
+      const url = API_BASE_URL + "/geo/search?q=" + encodeURIComponent(q) + "&language=" + encodeURIComponent(language) + "&region=" + encodeURIComponent(phoneRegion());
       const response = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(json?.error || "ADDRESS_SEARCH_FAILED");
@@ -291,8 +296,11 @@ export default function MapPickerScreen() {
     }
   };
 
-  const chooseAddress = (item: any) => {
+  const chooseAddress = async (raw: any) => {
     clearNotice();
+    const item = Number.isFinite(Number(raw?.latitude)) ? raw : await typeahead.resolve(raw);
+    if (!item) return;
+    setAddressPicked(true);
     const point = { latitude: Number(item.latitude), longitude: Number(item.longitude) };
     placePoint(point);
     setAddressQuery(String(item.label || ""));
@@ -413,7 +421,7 @@ export default function MapPickerScreen() {
           <TextInput
             style={styles.searchInput}
             value={addressQuery}
-            onChangeText={(value) => { clearNotice(); setAddressQuery(value); }}
+            onChangeText={(value) => { clearNotice(); setAddressPicked(false); setAddressQuery(value); }}
             onSubmitEditing={searchAddress}
             returnKeyType="search"
             placeholder={t("report.map.search.address.or.place")}
@@ -430,10 +438,10 @@ export default function MapPickerScreen() {
             {searching ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.searchButtonText}>{t("report.map.search")}</Text>}
           </Pressable>
         </View>
-        {addressResults.length > 0 && (
+        {shownAddressResults.length > 0 && (
           <View style={styles.searchResults}>
-            {addressResults.map((item) => (
-              <Pressable accessibilityRole="button" key={item.id || item.label} onPress={() => chooseAddress(item)} style={styles.searchResult}>
+            {shownAddressResults.map((item: any) => (
+              <Pressable accessibilityRole="button" key={item.id || item.label} onPress={() => void chooseAddress(item)} style={styles.searchResult}>
                 <Text style={styles.searchResultText} numberOfLines={2}>{item.label}</Text>
               </Pressable>
             ))}

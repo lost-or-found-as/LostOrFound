@@ -130,6 +130,8 @@ const GUEST_ALLOWED = new Set([
   "storage.js POST /signed-upload",
   "geo.js GET /reverse",
   "geo.js GET /search",
+  "geo.js GET /autocomplete",
+  "geo.js GET /place/:id",
   // T1.9V: guests can send feedback (2 per day).
   "feedback.js POST /",
   // T1.9AI: photo suggestions while registering a find (3 per day for guests).

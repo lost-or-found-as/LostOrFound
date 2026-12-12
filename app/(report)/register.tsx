@@ -316,7 +316,13 @@ export default function RegisterScreen() {
   }, []);
 
   const hits = useMemo(() => searchItems(query, language), [query, language]);
-  const swatchKeys = allColors ? ALL_COLOR_KEYS : COMMON_COLOR_KEYS;
+  // T1.9DX: a colour chosen by the photo check (or earlier) that is not among the common ones is
+  // shown first in the short list, so the tick is visible (light blue, navy, beige …).
+  const swatchKeys = useMemo(() => {
+    if (allColors) return ALL_COLOR_KEYS;
+    const chosen = [draft.color, draft.colorSecondary].filter((c): c is string => !!c && !COMMON_COLOR_KEYS.includes(c) && ALL_COLOR_KEYS.includes(c));
+    return [...new Set([...chosen, ...COMMON_COLOR_KEYS])];
+  }, [allColors, draft.color, draft.colorSecondary]);
   const longAgo = type === "LOST" && isLongAgo(draft.occurredAtISO);
   const areaCount = (draft.searchAreas || []).length;
 

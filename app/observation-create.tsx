@@ -4,6 +4,7 @@
 import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AddressSearch } from "../src/ui/AddressSearch";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { APP_MAP_TYPE } from "../src/lib/mapStyle";
@@ -39,6 +40,11 @@ function paramPoint(lat?: string, lng?: string): Point | null {
 function Screen() {
   const router = useRouter();
   const mapRef = useRef<MapView>(null);
+  // T1.9DY: the page stops scrolling while a finger is on the map (so the pin can be dragged), set
+  // directly on the scroll view. Before, a state change re-drew the screen mid-tap and the map
+  // never got the tap that moves the pin (tester 12.12).
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const lockScroll = (locked: boolean) => (scrollRef.current as any)?.setNativeProps?.({ scrollEnabled: !locked });
   const { t } = useI18n();
   const params = useLocalSearchParams<{ campaignId?: string; kind?: Kind; latitude?: string; longitude?: string }>();
   const campaignId = String(params.campaignId || "");
@@ -59,7 +65,6 @@ function Screen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   // T1.9CS: while a finger is on the map, the page does not scroll, so the map can be moved and
   // the pin placed (before, the page took the gesture and only "use my position" worked).
-  const [mapTouch, setMapTouch] = useState(false);
   const clientRequestId = useMemo(() => `obs_${Date.now()}_${Math.random().toString(36).slice(2)}`, []);
 
   const moveTo = (next: Point, delta = CLOSE_DELTA) => {
@@ -193,7 +198,7 @@ function Screen() {
           right={<InfoButton title={t("observation.create.infoTitle")} body={t("observation.create.infoBody")} />}
         />
         <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" scrollEnabled={!mapTouch}>
+          <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <Text style={s.lead}>
               {kind === "FOUND"
                 ? t("observation.create.register.where.the.item.or.animal.is.now")
@@ -201,11 +206,19 @@ function Screen() {
             </Text>
 
             <View style={[s.card, fieldError === "location" && s.cardMissing]}>
+              {/* T1.9DX: find the place by address; the pin moves there and can still be dragged. */}
+              <AddressSearch
+                near={point}
+                onPick={(p) => {
+                  pick({ latitude: p.latitude, longitude: p.longitude });
+                  mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
+                }}
+              />
               <View
                 style={s.mapBox}
-                onTouchStart={() => setMapTouch(true)}
-                onTouchEnd={() => setMapTouch(false)}
-                onTouchCancel={() => setMapTouch(false)}
+                onTouchStart={() => lockScroll(true)}
+                onTouchEnd={() => lockScroll(false)}
+                onTouchCancel={() => lockScroll(false)}
               >
                 <MapView
 mapType={APP_MAP_TYPE}

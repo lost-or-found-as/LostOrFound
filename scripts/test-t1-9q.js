@@ -26,7 +26,7 @@ ok(order("navy") === order("blue") + 1 && order("light-blue") === order("blue") 
 for (const k of [...sw.COMMON_COLOR_KEYS, ...sw.ALL_COLOR_KEYS]) ok(!!sw.COLOR_SWATCHES[k], `swatch for ${k}`);
 
 const reg = read("app/(report)/register.tsx");
-ok(/allColors \? ALL_COLOR_KEYS : COMMON_COLOR_KEYS/.test(reg), "registration uses the ordered list");
+ok(/if \(allColors\) return ALL_COLOR_KEYS;/.test(reg) && /COMMON_COLOR_KEYS\]\)\]/.test(reg), "registration uses the ordered list (T1.9DX: chosen colour first)");
 ok(!/s\.segment|register\.when\.precision|register\.when\.yesterday/.test(reg), "no precision bar and no I går");
 // T1.9CB: the "more than a year ago" choice is gone from the form (the start screen still offers it).
 ok(!/register\.when\.longAgo/.test(reg) && /params\.longAgo === "1"/.test(reg), "long ago only from the start screen");

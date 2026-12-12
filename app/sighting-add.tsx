@@ -3,7 +3,8 @@
 // themselves. Where (tap the map), when, and a short note. It shows in «Sist sett» on the case.
 import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { AddressSearch } from "../src/ui/AddressSearch";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { APP_MAP_TYPE } from "../src/lib/mapStyle";
@@ -30,6 +31,7 @@ function SightingAddScreen() {
   const hasStart = Number.isFinite(startLat) && Number.isFinite(startLng) && (startLat !== 0 || startLng !== 0);
 
   const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(null);
+  const mapRef = useRef<MapView>(null);
   const [seenAt, setSeenAt] = useState(() => new Date());
   const [picker, setPicker] = useState<"date" | "time" | null>(null);
   const [note, setNote] = useState("");
@@ -71,9 +73,18 @@ function SightingAddScreen() {
             <Text style={s.lead}>{t("sightingAdd.lead")}</Text>
 
             <Text style={s.label}>{t("sightingAdd.where")}</Text>
+            {/* T1.9DX: find the place by address; tap or drag the pin to adjust. */}
+            <AddressSearch
+              near={point ?? (hasStart ? { latitude: startLat, longitude: startLng } : null)}
+              onPick={(p) => {
+                setPoint({ latitude: p.latitude, longitude: p.longitude });
+                mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
+              }}
+            />
             <View style={s.mapFrame}>
               <MapView
 mapType={APP_MAP_TYPE}
+                ref={mapRef}
                 provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
                 style={s.map}
                 initialRegion={
