@@ -84,7 +84,7 @@ const STYLE = `:root{--bg:#F7F8FA;--card:#FFFFFF;--text:#0F172A;--muted:#475569;
 main{max-width:560px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:14px}
 .brand{font-weight:900;font-size:16px;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--border)}
+.photo{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:14px;background:#F1F5F9}
 .kicker{display:inline-block;align-self:flex-start;background:#FFF1F2;color:#881337;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
 h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}.sub{margin:0;color:var(--muted);font-weight:700}
 .meta{margin:0;font-weight:700}.desc{margin:0;white-space:pre-line}
@@ -239,7 +239,7 @@ function renderPoster({ report, lang, photoUrl, pageUrl, qrSvg }) {
   const style = `@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#0F172A;background:#FFFFFF}
 .page{max-width:186mm;margin:0 auto;padding:6mm 0;display:flex;flex-direction:column;gap:5mm}
 .kicker{font-size:64px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#B91C1C;text-align:center;line-height:1}
-.photo{width:100%;height:88mm;object-fit:cover;border-radius:6mm;background:#E5E7EB}\n.kicker.found{color:#1D4ED8}\n.tabs{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px dashed #0F172A;margin-top:2mm}\n.tab{border-right:1px dashed #64748B;padding:2mm 1mm;display:flex;flex-direction:column;align-items:center;gap:1.5mm;height:34mm}\n.tab:last-child{border-right:0}.tab .tq{width:13mm;height:13mm}.tab .tq svg{width:100%;height:100%}\n.tab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;max-height:17mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.photo{width:100%;height:88mm;object-fit:contain;border-radius:6mm;background:#F1F5F9}\n.kicker.found{color:#1D4ED8}\n.tabs{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px dashed #0F172A;margin-top:2mm}\n.tab{border-right:1px dashed #64748B;padding:2mm 1mm;display:flex;flex-direction:column;align-items:center;gap:1.5mm;height:34mm}\n.tab:last-child{border-right:0}.tab .tq{width:13mm;height:13mm}.tab .tq svg{width:100%;height:100%}\n.tab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;max-height:17mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 h1{margin:0;font-size:44px;text-align:center;line-height:1.1}.sub,.meta{margin:0;text-align:center;font-size:20px;font-weight:700;color:#334155}
 .desc{margin:0;text-align:center;font-size:17px;white-space:pre-line}
 .warn{border:2px solid #92400E;border-radius:4mm;padding:3mm 4mm;font-size:18px;font-weight:800;text-align:center;color:#78350F}

@@ -34,4 +34,10 @@ ok(/latitudeDelta: 0\.008, longitudeDelta: 0\.008 \}, 250\)/.test(read("app/aler
 for (const f of ["app/observation-create.tsx", "app/sighting-add.tsx"]) ok(/latitudeDelta: 0\.006, longitudeDelta: 0\.006 \}, 400\)/.test(read(f)), `${f}: closer`);
 ok(/&lat=\$\{center\.latitude\}&lng=\$\{center\.longitude\}/.test(read("app/alert-areas.tsx")) && /"&lat=" \+ encodeURIComponent\(String\(initialRegion\.latitude\)\)/.test(read("app/(report)/map.tsx")), "search sends the map point");
 
+// T1.9EK: shared pictures and pages show the whole photo (contain/meet), never a cut item.
+const card = read("server/lib/shareCard.js");
+ok(!/xMidYMid slice/.test(card) && (card.match(/xMidYMid meet/g) || []).length >= 2, "share card and Stories picture show the whole photo");
+const page = read("server/lib/sharePage.js");
+ok(!/object-fit:cover/.test(page) && (page.match(/object-fit:contain/g) || []).length >= 2, "share page and poster show the whole photo");
+
 console.log(`T1_9EH_OK: ${n} checks passed`);

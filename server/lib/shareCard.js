@@ -91,7 +91,8 @@ function cardSvg({ kind = "LOST", kicker, heading, meta, ask, footer, photo = nu
   }
   const logo = logoDataUri();
   const left = photo
-    ? `<image href="${photo}" x="0" y="0" width="${PHOTO_W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`
+    ? // T1.9EK: the whole photo is shown (meet, not slice), on a light panel, so the item is never cut.
+      `<rect x="0" y="0" width="${PHOTO_W}" height="${H}" fill="#F1F5F9"/><image href="${photo}" x="0" y="0" width="${PHOTO_W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`
     : `<rect x="0" y="0" width="${PHOTO_W}" height="${H}" fill="${look.panel}"/>${
         logo ? `<image href="${logo}" x="${PHOTO_W / 2 - 110}" y="${H / 2 - 110}" width="220" height="220" opacity="0.9"/>` : ""
       }`;
@@ -140,7 +141,8 @@ function storySvg({ kind = "LOST", kicker, heading, meta, ask, scan, photo = nul
   const PY = 230;
   const PS = 820;
   const picture = photo
-    ? `<clipPath id="pc"><rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44"/></clipPath><image href="${photo}" x="${PX}" y="${PY}" width="${PS}" height="${PS}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`
+    ? // T1.9EK: the whole photo inside the white card (meet, not slice), so the item is never cut.
+      `<clipPath id="pc"><rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44"/></clipPath><rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44" fill="#FFFFFF"/><image href="${photo}" x="${PX + 24}" y="${PY + 24}" width="${PS - 48}" height="${PS - 48}" preserveAspectRatio="xMidYMid meet" clip-path="url(#pc)"/>`
     : `<rect x="${PX}" y="${PY}" width="${PS}" height="${PS}" rx="44" fill="#FFFFFF" fill-opacity="0.14"/>${
         logo ? `<image href="${logo}" x="${PX + PS / 2 - 150}" y="${PY + PS / 2 - 150}" width="300" height="300"/>` : ""
       }`;
