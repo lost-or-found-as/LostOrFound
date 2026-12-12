@@ -32,15 +32,21 @@ function parseVerdict(text) {
   const s = String(text || "");
   const start = s.indexOf("{");
   const end = s.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const v = JSON.parse(s.slice(start, end + 1));
-    if (v?.public_ok === true) return { status: "OK", reason: null };
-    if (v?.public_ok === false) return { status: "HELD", reason: REASONS.has(v.reason) ? v.reason : "OTHER" };
-    return null;
-  } catch {
-    return null;
+  if (start >= 0 && end > start) {
+    try {
+      const v = JSON.parse(s.slice(start, end + 1));
+      if (v?.public_ok === true) return { status: "OK", reason: null };
+      if (v?.public_ok === false) return { status: "HELD", reason: REASONS.has(v.reason) ? v.reason : "OTHER" };
+    } catch {
+      // Falls through to the plain reading below.
+    }
   }
+  // T1.9EB: an answer wrapped in extra words or cut off after the verdict still counts.
+  const m = s.match(/"public_ok"\s*:\s*(true|false)/);
+  if (!m) return null;
+  if (m[1] === "true") return { status: "OK", reason: null };
+  const r = s.match(/"reason"\s*:\s*"([A-Z]+)"/);
+  return { status: "HELD", reason: r && REASONS.has(r[1]) ? r[1] : "OTHER" };
 }
 
 /** Asks the model about one JPEG (base64). Returns { status, reason } or null when it could not answer. */
@@ -54,7 +60,7 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       headers: { "content-type": "application/json", "x-api-key": String(env.ANTHROPIC_API_KEY || ""), "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: String(env.IMAGE_ANALYSIS_MODEL || DEFAULT_MODEL),
-        max_tokens: 60,
+        max_tokens: 150,
         system: moderationPrompt(),
         messages: [{ role: "user", content: [
           { type: "image", source: { type: "base64", media_type: "image/jpeg", data: base64 } },
@@ -73,7 +79,10 @@ async function judgeImage(base64, { env = process.env, fetchImpl = fetch, log = 
       // T1.9CB: the model looked at the photo but gave no usable answer (it may decline to talk
       // about a bank card or ID). Asking again gives the same answer, so the photo was never
       // checked and stayed visible in matches. Keep it to the owner instead.
-      log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}), held`);
+      // T1.9EB: the start of the answer is logged (model text only, never the photo) so a wrong
+      // hold can be explained.
+      const said = (json?.content || []).filter((b) => b?.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").slice(0, 120);
+      log.warn?.(`[image-moderation] no verdict: unreadable answer (stop_reason ${json?.stop_reason || "none"}), held: ${said}`);
       // `silent`: no notice to the owner; the case page still shows that a photo is not public.
       return { status: "HELD", reason: "OTHER", silent: true };
     }
