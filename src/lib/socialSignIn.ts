@@ -136,6 +136,20 @@ async function signInInApp(provider: string): Promise<void> {
   if (error) throw error;
   if (!data?.url) throw codedError("OAUTH_NOT_READY");
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type !== "success" || !result.url) throw codedError("SIGN_IN_CANCELLED");
-  await completeSignInFromUrl(result.url);
+  // T1.9EN: on Android the link can also open the auth-callback screen, which may finish the
+  // sign-in first. A session that exists by now means the sign-in worked, whichever path did it.
+  const signedIn = async () => {
+    const user = (await supabase.auth.getSession()).data.session?.user;
+    return !!user && user.is_anonymous !== true;
+  };
+  if (result.type !== "success" || !result.url) {
+    if (await signedIn()) return;
+    throw codedError("SIGN_IN_CANCELLED");
+  }
+  try {
+    await completeSignInFromUrl(result.url);
+  } catch (e) {
+    if (await signedIn()) return;
+    throw e;
+  }
 }

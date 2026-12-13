@@ -31,6 +31,26 @@ function getQueryParam(url: string, key: string) {
   return p.get(key);
 }
 
+/**
+ * T1.9EN: on Android a Google or Vipps sign-in comes back twice: the in-app browser hands the URL to
+ * the sign-in code, and Android also opens this screen with the link. The one-time code can be used
+ * once, and this screen sometimes gets the link without it. So it first looks for a session that
+ * the other path made, waiting up to a few seconds, before it says something went wrong.
+ */
+async function sessionSoon(ms = 4000): Promise<boolean> {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (realSession((await supabase.auth.getSession()).data.session)) return true;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return realSession((await supabase.auth.getSession()).data.session);
+}
+
+/** A signed-in account, not a guest session (guests also have one). */
+function realSession(session: any): boolean {
+  return !!session?.user && session.user.is_anonymous !== true;
+}
+
 export default function AuthCallbackScreen() {
   const router = useRouter();
   const { t } = useI18n();
@@ -68,7 +88,10 @@ export default function AuthCallbackScreen() {
           const exchange = (supabase.auth as any).exchangeCodeForSession;
           if (code && typeof exchange === "function") {
             const { error } = await exchange.call(supabase.auth, url);
-            if (error) throw error;
+            // T1.9EN: the code may already have been used by the other path; a session means it worked.
+            if (error && !(await sessionSoon(2500))) throw error;
+          } else if (await sessionSoon()) {
+            // T1.9EN: signed in by the in-app browser path; nothing to do here.
           } else {
             throw new Error(
               "No access_token/refresh_token was found in the callback URL. Check the Supabase redirect URLs."
