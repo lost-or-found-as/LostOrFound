@@ -393,7 +393,7 @@ function ChatScreen() {
         )}
         {resolutionBar}
       </ScreenHeader>
-      <KeyboardAvoidingView style={styles.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex1} behavior="padding">
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator />

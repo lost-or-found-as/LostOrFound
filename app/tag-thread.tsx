@@ -2,7 +2,7 @@
 // T1.9BS: a conversation with a finder who scanned one of the user's QR tags. The finder reads the
 // answers on their own web page; neither side sees the other's contact details.
 import React, { useCallback, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { requireAccount } from "../src/ui/AccountRequired";
 import { SkeletonList } from "../src/ui/Skeleton";
@@ -102,7 +102,7 @@ function Screen() {
       {messages === null ? (
         <SkeletonList rows={3} thumb={false} />
       ) : (
-        <KeyboardAvoidingView style={s.flex} behavior={Platform.select({ ios: "padding", android: undefined })} keyboardVerticalOffset={0}>
+        <KeyboardAvoidingView style={s.flex} behavior="padding" keyboardVerticalOffset={0}>
           <FlatList
             ref={listRef}
             data={messages}

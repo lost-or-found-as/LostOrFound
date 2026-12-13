@@ -178,7 +178,7 @@ function Screen() {
           }
         />
       </ScreenHeader>
-      <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={s.flex1} behavior="padding">
         {loading ? (
           <View style={s.center}>
             <ActivityIndicator />

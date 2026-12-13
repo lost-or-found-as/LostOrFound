@@ -8,7 +8,8 @@
 // The active tab is the blue of the logo with a soft pill behind the icon; unread messages and
 // notices show a red count.
 import React, { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Tabs, usePathname } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,6 +27,7 @@ const badgeText = (n: number) => (n > 0 ? (n > 99 ? "99+" : n) : undefined);
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const { session } = useAuth();
   const { t } = useI18n();
@@ -96,7 +98,9 @@ export default function TabsLayout() {
         tabBarActiveTintColor: theme.colors.brand,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: styles.label,
-        tabBarStyle: styles.bar,
+        // T1.9EM: on Android the app is drawn behind the system buttons (edge to edge); the bar
+        // grows by the bottom inset so Samsung's button row no longer covers the tabs.
+        tabBarStyle: Platform.OS === "android" ? [styles.bar, { height: 70 + insets.bottom, paddingBottom: 10 + insets.bottom }] : styles.bar,
         tabBarBadgeStyle: styles.badge,
         tabBarHideOnKeyboard: true,
         // T1.9BQ: tab labels keep their size with very large text (iOS shows the large-content
