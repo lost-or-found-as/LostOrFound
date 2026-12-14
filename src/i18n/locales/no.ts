@@ -342,6 +342,11 @@ export const no: TranslationDictionary = {
   "report.map.address.search.failed": "Adressesøket feilet",
   "report.map.search.address.or.place": "Søk etter adresse eller sted",
   "report.map.search.clear": "Tøm søket",
+  "mapPicker.open": "Velg på kartet",
+  "mapPicker.hint": "Trykk i kartet eller dra nåla",
+  "mapPicker.use": "Bruk dette stedet",
+  "mapPicker.myLocation": "Min posisjon",
+  "mapPicker.close": "Lukk kartet",
   "report.map.search": "Søk",
   "report.map.finish.the.area": "Fullfør området",
   "report.map.add.or.discard.the.points.currently":

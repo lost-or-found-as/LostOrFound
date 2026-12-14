@@ -337,6 +337,11 @@ export const en = {
   "report.map.address.search.failed": "Address search failed",
   "report.map.search.address.or.place": "Search address or place",
   "report.map.search.clear": "Clear search",
+  "mapPicker.open": "Choose on the map",
+  "mapPicker.hint": "Tap the map or drag the pin",
+  "mapPicker.use": "Use this place",
+  "mapPicker.myLocation": "My location",
+  "mapPicker.close": "Close the map",
   "report.map.search": "Search",
   "report.map.finish.the.area": "Finish the area",
   "report.map.add.or.discard.the.points.currently":

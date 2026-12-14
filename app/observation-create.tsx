@@ -5,6 +5,7 @@ import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddressSearch } from "../src/ui/AddressSearch";
+import { MapPickerModal } from "../src/ui/MapPickerModal";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { APP_MAP_TYPE } from "../src/lib/mapStyle";
@@ -37,34 +38,29 @@ function paramPoint(lat?: string, lng?: string): Point | null {
   return { latitude, longitude };
 }
 
-// T1.9EE: the map sits in its own memoized component. The page stops scrolling while a finger is
-// on the map (state on the ScrollView), and that state change no longer re-draws the map, so a tap
-// moves the pin and a long press drags it. setNativeProps (T1.9DY) does nothing in the new
-// architecture, so the scroll view kept taking the touch (tester 12.12).
+// T1.9EO: the map on the page is a preview only (it takes no touch, so the page scrolls freely);
+// the place is chosen in MapPickerModal, a full-screen map where taps and drags work on iPhone
+// too (tester 14.12: neither worked inside the scroll view, even with the T1.9EE lock).
 type ObservationMapProps = {
   mapRef: React.RefObject<null | MapView>;
   point: Point;
   initialRegion: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
-  onPick: (next: Point) => void;
-  onTouch: (touching: boolean) => void;
 };
 
-const ObservationMap = React.memo(function ObservationMap({ mapRef, point, initialRegion, onPick, onTouch }: ObservationMapProps) {
+const ObservationMap = React.memo(function ObservationMap({ mapRef, point, initialRegion }: ObservationMapProps) {
   return (
-    <View
-      style={s.mapBox}
-      onTouchStart={() => onTouch(true)}
-      onTouchEnd={() => onTouch(false)}
-      onTouchCancel={() => onTouch(false)}
-    >
+    <View style={s.mapBox} pointerEvents="none">
       <MapView
         mapType={APP_MAP_TYPE}
         ref={mapRef}
         style={StyleSheet.absoluteFill}
         initialRegion={initialRegion}
-        onPress={(e) => onPick(e.nativeEvent.coordinate)}
+        scrollEnabled={false}
+        zoomEnabled={false}
+        rotateEnabled={false}
+        pitchEnabled={false}
       >
-        <Marker coordinate={point} draggable onDragEnd={(e) => onPick(e.nativeEvent.coordinate)} />
+        <Marker coordinate={point} />
       </MapView>
     </View>
   );
@@ -73,8 +69,8 @@ const ObservationMap = React.memo(function ObservationMap({ mapRef, point, initi
 function Screen() {
   const router = useRouter();
   const mapRef = useRef<MapView>(null);
-  // T1.9EE: true while a finger is on the map; the page does not scroll then (see ObservationMap).
-  const [mapTouching, setMapTouching] = useState(false);
+  // T1.9EO: the full-screen map picker.
+  const [pickerOpen, setPickerOpen] = useState(false);
   const { t } = useI18n();
   const params = useLocalSearchParams<{ campaignId?: string; kind?: Kind; latitude?: string; longitude?: string }>();
   const campaignId = String(params.campaignId || "");
@@ -234,7 +230,7 @@ function Screen() {
           right={<InfoButton title={t("observation.create.infoTitle")} body={t("observation.create.infoBody")} />}
         />
         <KeyboardAvoidingView style={s.flex1} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView scrollEnabled={!mapTouching} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <Text style={s.lead}>
               {kind === "FOUND"
                 ? t("observation.create.register.where.the.item.or.animal.is.now")
@@ -250,7 +246,8 @@ function Screen() {
                   mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400);
                 }}
               />
-              <ObservationMap mapRef={mapRef} point={point} initialRegion={initialRegion} onPick={pick} onTouch={setMapTouching} />
+              <ObservationMap mapRef={mapRef} point={point} initialRegion={initialRegion} />
+              <Button label={t("mapPicker.open")} variant="secondary" onPress={() => setPickerOpen(true)} />
               <Text style={fieldError === "location" ? s.fieldError : s.hint}>
                 {t("observation.create.place.the.pin.or.use.your.location")}
               </Text>
@@ -326,6 +323,16 @@ function Screen() {
             <Button label={t("observation.create.send")} onPress={() => void submit()} busy={busy} />
           </ScrollView>
         </KeyboardAvoidingView>
+        <MapPickerModal
+          visible={pickerOpen}
+          start={point}
+          onClose={() => setPickerOpen(false)}
+          onPick={(p) => {
+            setPickerOpen(false);
+            pick(p);
+            moveTo(p);
+          }}
+        />
       </View>
     </>
   );

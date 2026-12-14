@@ -31,7 +31,7 @@ ok(/SUGGEST_MIN_CHARS = 3/.test(lib) && /SUGGEST_DELAY_MS = 350/.test(lib) && /s
 for (const f of ["app/(report)/map.tsx", "app/alert-areas.tsx"]) ok(/useAddressSuggestions\(/.test(read(f)) && /typeahead\.resolve\(raw\)/.test(read(f)), `${f} suggests while typing`);
 for (const f of ["app/observation-create.tsx", "app/sighting-add.tsx"]) {
   const s = read(f);
-  ok(/<AddressSearch/.test(s) && /animateToRegion/.test(s) && /draggable onDragEnd/.test(s), `${f}: address search and movable pin`);
+  ok(/<AddressSearch/.test(s) && /animateToRegion/.test(s) && /<MapPickerModal/.test(s), `${f}: address search and full-screen pin picker (T1.9EO)`);
 }
 
 const reg = read("app/(report)/register.tsx");

@@ -13,8 +13,8 @@ let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n += 1; };
 
 const sight = read("app/sighting-add.tsx");
-ok(/const SightingMap = React\.memo\(/.test(sight) && /scrollEnabled=\{!mapTouching\}/.test(sight) && /onTouch=\{setMapTouching\}/.test(sight), "sighting map memoized, scroll locked while touching");
-ok(/draggable onDragEnd=\{\(e\) => onPick\(e\.nativeEvent\.coordinate\)\}/.test(sight) && /onPress=\{\(e\) => onPick\(e\.nativeEvent\.coordinate\)\}/.test(sight), "tap and drag place the pin");
+ok(/const SightingMap = React\.memo\(/.test(sight) && /pointerEvents="none"/.test(sight) && /<MapPickerModal/.test(sight) && !/mapTouching/.test(sight), "sighting map is a preview; T1.9EO picker chooses the place");
+ok(/reference=\{start\}/.test(sight) && /setPoint\(p\);/.test(sight), "picker shows where the pet was last seen and returns the point");
 ok(/const initialRegion = useMemo\(/.test(sight), "stable first region");
 
 ok(/max_tokens: 1024,/.test(read("server/lib/imageModeration.js")), "photo check room");

@@ -5,6 +5,7 @@ import { requireAccount } from "../src/ui/AccountRequired";
 import { fallbackCenter } from "../src/lib/fallbackCenter";
 import React, { useMemo, useRef, useState } from "react";
 import { AddressSearch } from "../src/ui/AddressSearch";
+import { MapPickerModal } from "../src/ui/MapPickerModal";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { APP_MAP_TYPE } from "../src/lib/mapStyle";
@@ -22,36 +23,35 @@ import { knownErrorKey } from "../src/lib/userError";
 const NOTE_MAX = 300;
 
 
-// T1.9EE: the map in its own memoized component, so stopping the page scroll while a finger is on
-// the map does not re-draw it. A tap places the pin; a long press drags it.
+// T1.9EO: the map on the page is a preview only (no touch, so the page scrolls freely); the
+// place is chosen in MapPickerModal, where taps and drags work on iPhone too (tester 14.12).
 type MapPoint = { latitude: number; longitude: number };
 const SightingMap = React.memo(function SightingMap({
   mapRef,
   start,
   point,
   initialRegion,
-  onPick,
-  onTouch,
 }: {
   mapRef: React.RefObject<null | MapView>;
   start: MapPoint | null;
   point: MapPoint | null;
   initialRegion: MapPoint & { latitudeDelta: number; longitudeDelta: number };
-  onPick: (next: MapPoint) => void;
-  onTouch: (touching: boolean) => void;
 }) {
   return (
-    <View style={s.mapFrame} onTouchStart={() => onTouch(true)} onTouchEnd={() => onTouch(false)} onTouchCancel={() => onTouch(false)}>
+    <View style={s.mapFrame} pointerEvents="none">
       <MapView
         mapType={APP_MAP_TYPE}
         ref={mapRef}
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
         style={s.map}
         initialRegion={initialRegion}
-        onPress={(e) => onPick(e.nativeEvent.coordinate)}
+        scrollEnabled={false}
+        zoomEnabled={false}
+        rotateEnabled={false}
+        pitchEnabled={false}
       >
         {start && <Marker coordinate={start} pinColor="#475569" />}
-        {point && <Marker coordinate={point} pinColor="#B45309" draggable onDragEnd={(e) => onPick(e.nativeEvent.coordinate)} />}
+        {point && <Marker coordinate={point} pinColor="#B45309" />}
       </MapView>
     </View>
   );
@@ -67,8 +67,8 @@ function SightingAddScreen() {
   const hasStart = Number.isFinite(startLat) && Number.isFinite(startLng) && (startLat !== 0 || startLng !== 0);
 
   const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(null);
-  // T1.9EE: the page does not scroll while a finger is on the map (see SightingMap).
-  const [mapTouching, setMapTouching] = useState(false);
+  // T1.9EO: the full-screen map picker.
+  const [pickerOpen, setPickerOpen] = useState(false);
   const start = useMemo(() => (hasStart ? { latitude: startLat, longitude: startLng } : null), [hasStart, startLat, startLng]);
   const initialRegion = useMemo(
     () =>
@@ -117,7 +117,7 @@ function SightingAddScreen() {
       <View style={s.safe}>
         <ScreenHeader title={t("sightingAdd.title")} subtitle={String(params.title || "")} onBack={() => router.back()} />
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView scrollEnabled={!mapTouching} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <Text style={s.lead}>{t("sightingAdd.lead")}</Text>
 
             <Text style={s.label}>{t("sightingAdd.where")}</Text>
@@ -129,7 +129,8 @@ function SightingAddScreen() {
                 mapRef.current?.animateToRegion({ latitude: p.latitude, longitude: p.longitude, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400);
               }}
             />
-            <SightingMap mapRef={mapRef} start={start} point={point} initialRegion={initialRegion} onPick={setPoint} onTouch={setMapTouching} />
+            <SightingMap mapRef={mapRef} start={start} point={point} initialRegion={initialRegion} />
+            <Button label={t("mapPicker.open")} variant="secondary" onPress={() => setPickerOpen(true)} />
             <Text style={s.help}>{point ? t("sightingAdd.whereSet") : t("sightingAdd.whereHelp")}</Text>
 
             <Text style={s.label}>{t("sightingAdd.when")}</Text>
@@ -169,6 +170,17 @@ function SightingAddScreen() {
             <Button label={t("sightingAdd.save")} onPress={() => void save()} busy={saving} disabled={!canSave} />
           </ScrollView>
         </KeyboardAvoidingView>
+        <MapPickerModal
+          visible={pickerOpen}
+          start={point ?? start ?? { latitude: initialRegion.latitude, longitude: initialRegion.longitude }}
+          reference={start}
+          onClose={() => setPickerOpen(false)}
+          onPick={(p) => {
+            setPickerOpen(false);
+            setPoint(p);
+            mapRef.current?.animateToRegion({ ...p, latitudeDelta: 0.006, longitudeDelta: 0.006 }, 400);
+          }}
+        />
 
         {picker && Platform.OS === "android" && (
           <DateTimePicker
