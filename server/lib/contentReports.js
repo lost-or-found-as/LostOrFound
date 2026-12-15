@@ -4,6 +4,7 @@
 // area-alert view, and pending bonus from it is withdrawn. Admin is told (push, in-app, e-mail)
 // and can restore or hide a case by hand. The owner gets an in-app notice.
 const crypto = require("crypto");
+const { loadThumbnailUrls } = require("./reportThumbnails");
 
 const HIDE_AFTER = 3;
 const REASONS = Object.freeze(["PERSON", "HARASSMENT", "PERSONAL_INFO", "SPAM", "OTHER"]);
@@ -106,4 +107,34 @@ async function listReported(supa) {
   return [...byReport.values()];
 }
 
-module.exports = { HIDE_AFTER, REASONS, normalizeContentReport, visitorKey, hideReport, revokePendingBonus, recordContentReport, restoreReport, closeReports, listReported };
+// T1.9EP: admin sees the newest cases (hidden ones too) with their first photo, to hide junk at once.
+const RECENT_DAYS = 7;
+const RECENT_LIMIT = 100;
+const RECENT_FIELDS = "id,type,title,category,subcategory_key,subcategory_custom,color,description,location_label,hidden_at,hidden_reason,created_at";
+
+function recentSince(now = Date.now(), days = RECENT_DAYS) {
+  return new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
+/** rows from reports + Map(report id -> signed photo URL) -> admin list items, newest first. */
+function shapeRecent(rows, urls) {
+  return (rows || [])
+    .filter((r) => r && r.id)
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+    .map((r) => {
+      const { created_at, ...report } = r;
+      return { reportId: String(r.id), report, photoUrl: urls?.get(r.id) || null, createdAt: created_at || null };
+    });
+}
+
+/** Admin: cases created in the last RECENT_DAYS days (not deleted), with the first photo, held ones included. */
+async function listRecent(supa, { now = Date.now(), thumbnails = loadThumbnailUrls } = {}) {
+  const { data, error } = await supa.from("reports").select(RECENT_FIELDS)
+    .is("deleted_at", null).gte("created_at", recentSince(now))
+    .order("created_at", { ascending: false }).limit(RECENT_LIMIT);
+  if (error) throw error;
+  const urls = await thumbnails(supa, (data || []).map((r) => r.id));
+  return shapeRecent(data, urls);
+}
+
+module.exports = { RECENT_DAYS, recentSince, shapeRecent, listRecent, HIDE_AFTER, REASONS, normalizeContentReport, visitorKey, hideReport, revokePendingBonus, recordContentReport, restoreReport, closeReports, listReported };

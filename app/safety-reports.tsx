@@ -24,11 +24,14 @@ import { Button, ConfirmSheet, EmptyState, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
 import { fetchBonusFlags, fetchReportedCases, type BonusFlag, type ReportedCase } from "../src/lib/contentAdmin";
 import { ReportedCasesList } from "../src/ui/admin/ReportedCasesList";
+import { RecentCasesList } from "../src/ui/admin/RecentCasesList";
 import { BonusFlagsList } from "../src/ui/admin/BonusFlagsList";
 import { theme } from "../src/ui/theme";
 
 type Tab = "open" | "handled";
 type Section = "chat" | "cases" | "bonus";
+// T1.9EP: Saker has two views: reported cases, and the newest cases (hide junk before reports).
+type CasesView = "reported" | "recent";
 type Pending = { kind: "suspend" | "restore" | "noAction"; report: AdminReport } | null;
 
 function Screen() {
@@ -36,6 +39,8 @@ function Screen() {
   const { language, t } = useI18n();
   const [section, setSection] = useState<Section>("chat");
   const [tab, setTab] = useState<Tab>("open");
+  const [casesView, setCasesView] = useState<CasesView>("reported");
+  const [recentKey, setRecentKey] = useState(0);
   const [cases, setCases] = useState<ReportedCase[]>([]);
   const [flags, setFlags] = useState<BonusFlag[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
@@ -140,6 +145,24 @@ function Screen() {
           ))}
         </View>
         )}
+        {section === "cases" && (
+        <View style={s.tabs} accessibilityRole="tablist">
+          {(["reported", "recent"] as const).map((key) => (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: casesView === key }}
+              onPress={() => setCasesView(key)}
+              style={[s.tab, casesView === key && s.tabOn]}
+            >
+              <Text style={[s.tabText, casesView === key && s.tabTextOn]}>
+                {t(key === "reported" ? "admin.cases.reported" : "admin.cases.recent")}
+                {key === "reported" && !loading ? ` (${cases.length})` : ""}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        )}
       </ScreenHeader>
 
       {loading ? (
@@ -149,10 +172,11 @@ function Screen() {
       ) : (
         <ScrollView
           contentContainerStyle={s.content}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load("refresh")} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRecentKey((k) => k + 1); void load("refresh"); }} />}
         >
           {!!error && <InlineNotice tone="error" title={error} style={s.noMargin} actionLabel={t("errors.retry")} onAction={() => void load()} />}
-          {section === "cases" && <ReportedCasesList items={cases} onChanged={() => load()} />}
+          {section === "cases" && casesView === "reported" && <ReportedCasesList items={cases} onChanged={() => load()} />}
+          {section === "cases" && casesView === "recent" && <RecentCasesList key={recentKey} onChanged={() => load()} />}
           {section === "bonus" && <BonusFlagsList flags={flags} onChanged={() => load()} />}
           {section === "chat" && !error && reports.length === 0 && <EmptyState icon="shield-checkmark-outline" title={t("admin.reports.empty")} />}
           {section === "chat" && reports.map((r) => {

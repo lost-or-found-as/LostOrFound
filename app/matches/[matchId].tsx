@@ -39,6 +39,7 @@ import { STORED_MONEY_CURRENCY } from "../../src/lib/market";
 import { caseTitle } from "../../src/lib/caseDisplay";
 import { reportDescriptionText, reportSecondaryColor } from "../../src/lib/reportDescription";
 import { InlineNotice } from "../../src/ui/InlineNotice";
+import { ContentReportButton } from "../../src/ui/ContentReportButton";
 import { theme } from "../../src/ui/theme";
 import {
   Button,
@@ -645,6 +646,9 @@ function MatchDetailsScreen() {
             </View>
           </View>
         )}
+
+        {/* T1.9EP: report the other side's case (junk photo, a person, personal details). */}
+        {!!other?.id && <ContentReportButton reportId={String(other.id)} />}
       </ScrollView>
 
       {(showOwnerActions || showChatAction || showPreviewActions) && (

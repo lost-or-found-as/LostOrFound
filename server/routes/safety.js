@@ -12,6 +12,7 @@
 // T1.9AY: reporting a case (area alert, «I nærheten», share page) and bonus checks.
 //   POST   /safety/content/:reportId/report       { reason, comment? }  (signed in)
 //   GET    /safety/admin/content                  reported and hidden cases
+//   GET    /safety/admin/content/recent           T1.9EP: cases from the last 7 days, with photo
 //   POST   /safety/admin/content/:reportId/restore
 //   POST   /safety/admin/content/:reportId/hide
 //   POST   /safety/admin/content/:reportId/close  T1.9BB: close the reports, leave the case as it is
@@ -289,6 +290,15 @@ router.get("/admin/content", requireUser, requireAdmin, async (req, res) => {
     return res.json({ ok: true, items: await contentReports.listReported(supaAdmin) });
   } catch (e) {
     return fail(res, e, "CONTENT_LIST_FAILED");
+  }
+});
+
+router.get("/admin/content/recent", requireUser, requireAdmin, async (req, res) => {
+  try {
+    void logAdminAccess({ adminUserId: req.user.id, action: "VIEW_RECENT_CASES", entityType: "report", entityId: null });
+    return res.json({ ok: true, items: await contentReports.listRecent(supaAdmin) });
+  } catch (e) {
+    return fail(res, e, "CONTENT_RECENT_FAILED");
   }
 });
 

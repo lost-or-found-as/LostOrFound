@@ -30,6 +30,16 @@ export type BonusFlag = {
   rows: { id: string; event: string; points: number; status: string; at: string; counterpart: string }[];
 };
 
+// T1.9EP: newest cases (last 7 days) so admin can hide junk without waiting for reports.
+export type RecentCase = {
+  reportId: string;
+  report: NonNullable<ReportedCase["report"]>;
+  photoUrl: string | null;
+  createdAt: string | null;
+};
+export async function fetchRecentCases(): Promise<RecentCase[]> {
+  return (await safetyRequest<{ items: RecentCase[] }>("/admin/content/recent")).items || [];
+}
 export async function fetchReportedCases(): Promise<ReportedCase[]> {
   return (await safetyRequest<{ items: ReportedCase[] }>("/admin/content")).items || [];
 }
