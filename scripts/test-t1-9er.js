@@ -60,4 +60,13 @@ const keys = [...no.matchAll(/"(publicGate\.[A-Za-z._]+)":/g)].map((m) => m[1]);
 ok(keys.length >= 29, "gate texts");
 for (const k of keys) ok(en.includes(`"${k}":`), `${k} in English`);
 for (const f of ["terms.no.html", "terms.en.html"]) ok(/låses bildene, tittelen og kategorien|the photos, title and category are locked/.test(read(`server/legal/${f}`)), `${f}: lock in the terms`);
+// T1.9EV: the area-alert view shows the checked photos large.
+{
+  const geo = read("server/routes/geoAlertDelivery.js");
+  ok(/publicPhotoUrls\(supaAdmin, report\.id\)/.test(geo) && /mapCenter, photos, recipientStatus/.test(geo), "area-alert view returns visible photos");
+  const lib = read("server/lib/publicReadiness.js");
+  ok(/status !== "HELD" && !\(strict && !status\)/.test(lib), "only checked, not held photos");
+  const view = read("app/area-alert/[id].tsx");
+  ok(/<Image source=\{\{ uri: photos\[0\] \}\} style=\{styles\.photo\} resizeMode="contain" \/>/.test(view) && /<ImageViewing/.test(view), "photo large, whole, tap for full screen");
+}
 console.log(`T1_9ER_OK: ${n} checks passed`);

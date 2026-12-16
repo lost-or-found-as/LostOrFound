@@ -2221,6 +2221,8 @@ export const en = {
   "areaAlert.status.ended": "Ended",
   "areaAlert.status.notStarted": "Not started",
   "areaAlert.details": "Details",
+  "areaAlert.openPhoto": "Open the photo full size",
+  "areaAlert.photoCount": "{{count}} photos",
   "areaAlert.endedTitle": "This alert is no longer active",
   "areaAlert.endedBody": "You can no longer report through this alert. Thanks for keeping an eye out.",
   "areaAlert.solvedTitle": "The case is solved",

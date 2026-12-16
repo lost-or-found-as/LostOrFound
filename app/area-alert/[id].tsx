@@ -1,10 +1,12 @@
 // app/area-alert/[id].tsx
 // Incoming area alert: a lost case near the user. The user can say they found it or saw it.
 // T1.9W: kit header with an explanation, one case card with badges, translated status and
-// in-screen notices instead of system alerts. The view payload has no images, so none is shown.
+// in-screen notices instead of system alerts. T1.9EV: the checked photos are shown large at the
+// top (the whole photo); a tap opens them full screen.
 import { requireAccount } from "../../src/ui/AccountRequired";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import ImageViewing from "react-native-image-viewing";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { theme } from "../../src/ui/theme";
 import { useI18n } from "../../src/i18n/I18nProvider";
@@ -67,6 +69,8 @@ function AreaAlertDetails() {
   useEffect(() => { void load(); }, [load]);
 
   const campaign = data?.campaign;
+  const photos: string[] = Array.isArray(data?.photos) ? data.photos : [];
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const report = campaign?.reports;
   const state = campaign ? alertState(campaign, report) : "ended";
   const daysLeft = campaign?.ends_at
@@ -129,6 +133,12 @@ function AreaAlertDetails() {
         ) : (
           <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.card}>
+              {photos.length > 0 && (
+                <Pressable accessibilityRole="imagebutton" accessibilityLabel={t("areaAlert.openPhoto")} onPress={() => setViewerIndex(0)}>
+                  <Image source={{ uri: photos[0] }} style={styles.photo} resizeMode="contain" />
+                  {photos.length > 1 && <Text style={styles.photoCount}>{t("areaAlert.photoCount", { count: photos.length })}</Text>}
+                </Pressable>
+              )}
               <View style={styles.badges}>
                 <Text style={[styles.badge, styles.badgeLost]}>{t("common.lost")}</Text>
                 <Text style={[styles.badge, state === "active" ? styles.badgeActive : styles.badgeMuted]}>{statusLabel}</Text>
@@ -181,12 +191,17 @@ function AreaAlertDetails() {
             {!!report?.id && <ContentReportButton reportId={String(report.id)} />}
           </ScrollView>
         )}
+        {photos.length > 0 && (
+          <ImageViewing images={photos.map((uri) => ({ uri }))} imageIndex={viewerIndex ?? 0} visible={viewerIndex !== null} onRequestClose={() => setViewerIndex(null)} />
+        )}
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: 14, backgroundColor: "#F1F5F9" },
+  photoCount: { position: "absolute", right: 8, bottom: 8, fontSize: 12, fontWeight: "800", color: "#FFFFFF", backgroundColor: "rgba(15,23,42,0.7)", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden" },
   safe: { flex: 1, backgroundColor: theme.colors.bg },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 40, gap: 12 },

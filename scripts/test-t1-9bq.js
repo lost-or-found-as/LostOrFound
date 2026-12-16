@@ -45,7 +45,7 @@ const maps = ["app/geo-alert-create.tsx", "app/area-visibility-create.tsx", "app
 for (const f of maps) {
   const s = read(f);
   const tags = (s.match(/<MapView\s/g) || []).length;
-  const typed = (s.match(/<MapView\s+mapType=\{APP_MAP_TYPE\}/g) || []).length;
+  const typed = (s.match(/<MapView\s+(?:userInterfaceStyle="light"\s+)?mapType=\{APP_MAP_TYPE\}/g) || []).length;
   ok(tags > 0 && tags === typed, `${f}: every map muted`);
 }
 ok(/"mutedStandard"/.test(read("src/lib/mapStyle.ts")), "muted on iOS");

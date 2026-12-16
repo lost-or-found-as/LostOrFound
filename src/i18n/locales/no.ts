@@ -2217,6 +2217,8 @@ export const no: TranslationDictionary = {
   "areaAlert.status.ended": "Avsluttet",
   "areaAlert.status.notStarted": "Ikke startet",
   "areaAlert.details": "Detaljer",
+  "areaAlert.openPhoto": "Åpne bildet i full størrelse",
+  "areaAlert.photoCount": "{{count}} bilder",
   "areaAlert.endedTitle": "Varselet er ikke lenger aktivt",
   "areaAlert.endedBody": "Du kan ikke melde fra via dette varselet lenger. Takk for at du holdt utkikk.",
   "areaAlert.solvedTitle": "Saken er løst",

@@ -39,7 +39,7 @@ const SightingMap = React.memo(function SightingMap({
 }) {
   return (
     <View style={s.mapFrame} pointerEvents="none">
-      <MapView
+      <MapView userInterfaceStyle="light"
         mapType={APP_MAP_TYPE}
         ref={mapRef}
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}

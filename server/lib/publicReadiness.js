@@ -71,4 +71,27 @@ async function photoReadiness(supa, reportId, { env = process.env } = {}) {
   return gate;
 }
 
-module.exports = { LOCKED_FIELDS, checkEnabled, photoGate, liveCampaignUntil, lockedChanges, loadImages, loadLockedUntil, photoReadiness };
+/** T1.9EV: signed links to the photos strangers may see (checked and not held), in order. */
+async function publicPhotoUrls(supa, reportId, { env = process.env, limit = 5, ttlSeconds = 60 * 60 } = {}) {
+  const { data, error } = await supa.from("report_images").select("path,sort_order,id,moderation_status").eq("report_id", reportId).order("sort_order", { ascending: true }).order("id", { ascending: true });
+  if (error) throw error;
+  const strict = checkEnabled(env);
+  const visible = (data || []).filter((r) => {
+    const status = String(r.moderation_status || "").toUpperCase();
+    return r.path && status !== "HELD" && !(strict && !status);
+  }).slice(0, limit);
+  const urls = [];
+  for (const r of visible) {
+    const split = splitImagePath(r.path);
+    if (!split) continue;
+    try {
+      const { data: signed } = await supa.storage.from(split.bucket).createSignedUrl(split.objectPath, ttlSeconds);
+      if (signed?.signedUrl) urls.push(signed.signedUrl);
+    } catch {
+      // A photo that cannot be signed is left out; the rest still show.
+    }
+  }
+  return urls;
+}
+
+module.exports = { publicPhotoUrls, LOCKED_FIELDS, checkEnabled, photoGate, liveCampaignUntil, lockedChanges, loadImages, loadLockedUntil, photoReadiness };

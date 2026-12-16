@@ -101,7 +101,7 @@ export function PetSightingsCard({ reportId, petName, refreshKey, onOpenObservat
     <View style={s.card}>
       <Text style={s.h2}>{t("caseDetail.sightings.title")}</Text>
       {region && (
-        <MapView mapType={APP_MAP_TYPE} style={s.map} initialRegion={region} scrollEnabled={false} zoomEnabled={false} pitchEnabled={false} rotateEnabled={false}>
+        <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE} style={s.map} initialRegion={region} scrollEnabled={false} zoomEnabled={false} pitchEnabled={false} rotateEnabled={false}>
           {path.length > 1 && <Polyline coordinates={path} strokeColor={SIGHTING_COLOR} strokeWidth={3} lineDashPattern={[6, 6]} />}
           <Marker coordinate={{ latitude: data.start.latitude, longitude: data.start.longitude }} pinColor={START_COLOR} />
           {data.sightings.map((x, i) => (

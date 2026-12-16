@@ -6,6 +6,7 @@ const { supaAdmin } = require("../supabaseClient");
 const { requireUser } = require("../mw/auth");
 const { dispatchAreaAlertCampaign } = require("../lib/geoAlertDispatch");
 const { getAreaAlertAccess } = require("../lib/areaAlertAccess");
+const { publicPhotoUrls } = require("../lib/publicReadiness");
 
 const testUsers = () => new Set(String(process.env.GEO_ALERT_TEST_USER_IDS || "").split(",").map(x => x.trim()).filter(Boolean));
 const testEnabled = () => String(process.env.GEO_ALERT_TEST_MODE || "").toLowerCase() === "true";
@@ -66,7 +67,9 @@ router.get("/:campaignId/view", requireUser, async (req, res) => {
       delete report.lat;
       delete report.lng;
     }
-    return res.json({ ok: true, campaign, mapCenter, recipientStatus: access.recipientStatus });
+    // T1.9EV: the photos people may see (checked, not held), so the case is recognised.
+    const photos = report?.id ? await publicPhotoUrls(supaAdmin, report.id).catch(() => []) : [];
+    return res.json({ ok: true, campaign, mapCenter, photos, recipientStatus: access.recipientStatus });
   } catch (e) {
     return res.status(500).json({ error: e?.message || "AREA_ALERT_VIEW_FAILED" });
   }

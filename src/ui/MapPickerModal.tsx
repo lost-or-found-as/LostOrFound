@@ -81,7 +81,7 @@ export function MapPickerModal({ visible, start, reference, onClose, onPick }: P
     // Honor phone, 16.12); a Modal is such a window unless asked.
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" hardwareAccelerated onRequestClose={onClose}>
       <View style={s.root}>
-        <MapView
+        <MapView userInterfaceStyle="light"
           ref={mapRef}
           mapType={APP_MAP_TYPE}
           provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}

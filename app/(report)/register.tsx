@@ -100,7 +100,7 @@ function previewDelta(radiusMeters?: number | null): number {
 function PreviewMap({ region, showsUserLocation, children }: { region: PreviewRegion; showsUserLocation?: boolean; children?: React.ReactNode }) {
   const ref = useRef<MapView>(null);
   return (
-    <MapView
+    <MapView userInterfaceStyle="light"
 mapType={APP_MAP_TYPE}
       key={`${region.latitude},${region.longitude},${region.latitudeDelta}`}
       ref={ref}

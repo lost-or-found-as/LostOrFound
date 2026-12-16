@@ -50,7 +50,7 @@ type ObservationMapProps = {
 const ObservationMap = React.memo(function ObservationMap({ mapRef, point, initialRegion }: ObservationMapProps) {
   return (
     <View style={s.mapBox} pointerEvents="none">
-      <MapView
+      <MapView userInterfaceStyle="light"
         mapType={APP_MAP_TYPE}
         ref={mapRef}
         style={StyleSheet.absoluteFill}

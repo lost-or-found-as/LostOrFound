@@ -481,7 +481,7 @@ export default function MapPickerScreen() {
   if (isFound) {
     return (
       <View style={styles.safe}>
-        <MapView mapType={APP_MAP_TYPE} ref={mapRef} provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined} style={styles.map} initialRegion={initialRegion} showsUserLocation={showUser} onPress={onMapPress}>
+        <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE} ref={mapRef} provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined} style={styles.map} initialRegion={initialRegion} showsUserLocation={showUser} onPress={onMapPress}>
           <Marker coordinate={foundPin} draggable onDragEnd={(event) => { clearNotice(); setFoundPin(event.nativeEvent.coordinate); }} />
         </MapView>
         {renderTop()}
@@ -500,7 +500,7 @@ export default function MapPickerScreen() {
 
   return (
     <View style={styles.safe}>
-      <MapView mapType={APP_MAP_TYPE} ref={mapRef} provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined} style={styles.map} initialRegion={initialRegion} showsUserLocation={showUser} onPress={onMapPress}>
+      <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE} ref={mapRef} provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined} style={styles.map} initialRegion={initialRegion} showsUserLocation={showUser} onPress={onMapPress}>
         {areas.map(renderArea)}
         {workingPoints.map((point, index) => <Marker key={`working-${index}`} coordinate={point} pinColor="#F59E0B" />)}
         {mode === "ROUTE" && workingPoints.length > 1 && <Polyline coordinates={workingPoints} strokeWidth={6} strokeColor="#F59E0B" />}
