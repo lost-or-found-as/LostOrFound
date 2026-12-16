@@ -7,7 +7,7 @@
 const API_URL = "https://api.anthropic.com/v1/messages";
 const DEFAULT_MODEL = "claude-haiku-5-5";
 const TIMEOUT_MS = 8000;
-const MODEL_REASONS = new Set(["NAMED_PERSON", "HARASSMENT", "HATE", "SEXUAL"]);
+const MODEL_REASONS = new Set(["NAMED_PERSON", "HARASSMENT", "HATE", "SEXUAL", "OBSCENE", "SPAM"]);
 
 // Phone: 8 to 12 digits, optionally with a +country code, separated only by spaces or hyphens.
 // Dates (19.11.2026) and short numbers are not matched.
@@ -37,11 +37,13 @@ function modelEnabled(env = process.env) {
 function moderationPrompt() {
   return [
     "You check short texts that a lost-and-found app will show to strangers (a lost item or pet notice).",
-    "Answer with ONE JSON object and nothing else: {\"ok\":true|false,\"reasons\":[\"NAMED_PERSON\"|\"HARASSMENT\"|\"HATE\"|\"SEXUAL\"]}",
+    "Answer with ONE JSON object and nothing else: {\"ok\":true|false,\"reasons\":[\"NAMED_PERSON\"|\"HARASSMENT\"|\"HATE\"|\"SEXUAL\"|\"OBSCENE\"|\"SPAM\"]}",
     "- NAMED_PERSON: the text names or points out a private person (full name, or a description meant to expose someone). A pet's name is fine.",
     "- HARASSMENT: insults, threats, accusations or shaming of someone.",
     "- HATE: hateful content about a group.",
     "- SEXUAL: sexual content.",
+    "- OBSCENE: crude or obscene language beyond an everyday swear word (an alert can reach many strangers). A single mild swear word in an ordinary notice is ok.",
+    "- SPAM: advertising, selling or promoting something, or links and text unrelated to the lost or found item.",
     "Ordinary descriptions of items, pets, places and times are ok. When in doubt about an ordinary notice, answer ok.",
   ].join("\n");
 }

@@ -54,6 +54,7 @@ import {
   type GeoAlertStatus,
 } from "../src/lib/areaAlertStatus";
 import { InlineNotice } from "../src/ui/InlineNotice";
+import { PublicReadyGate } from "../src/ui/PublicReadyGate";
 import { knownErrorKey } from "../src/lib/userError";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { Ionicons } from "@expo/vector-icons";
@@ -101,6 +102,8 @@ function GeoAlertCreateScreen() {
   const [activating, setActivating] = useState(false);
   // T1.9R: consent that the alert starts at once (right of withdrawal lapses).
   const [consent, setConsent] = useState(false);
+  // T1.9ER: photos and text checked before anything is bought.
+  const [publicReady, setPublicReady] = useState(false);
   const [result, setResult] = useState<GeoAlertPreviewResult | null>(null);
   const [activatedUntil, setActivatedUntil] = useState<string | null>(null);
   const [status, setStatus] = useState<GeoAlertStatus | null>(null);
@@ -617,13 +620,14 @@ mapType={APP_MAP_TYPE}
                   busy={activating}
                 />
               )}
+              {!noticeView && !!reportId && <PublicReadyGate reportId={reportId} onReadyChange={setPublicReady} />}
               {!noticeView && <WithdrawalConsent checked={consent} onChange={setConsent} />}
               {!noticeView ? (
                 <Pressable
-                  disabled={activating || !consent || result.quote.recipients.kind === "NONE"}
+                  disabled={activating || !consent || !publicReady || result.quote.recipients.kind === "NONE"}
                   accessibilityRole="button"
-                  accessibilityState={{ disabled: activating || !consent || result.quote.recipients.kind === "NONE" }}
-                  style={[styles.activate, (activating || !consent || result.quote.recipients.kind === "NONE") && styles.disabled]}
+                  accessibilityState={{ disabled: activating || !consent || !publicReady || result.quote.recipients.kind === "NONE" }}
+                  style={[styles.activate, (activating || !consent || !publicReady || result.quote.recipients.kind === "NONE") && styles.disabled]}
                   onPress={createAndActivate}
                 >
                   {activating ? (

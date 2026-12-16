@@ -5,6 +5,7 @@ const { requireUser, requireUserOrGuest } = require("../mw/auth");
 const { stripJpegMetadata } = require("../lib/jpegMetadata");
 const { moderateImageRow } = require("../lib/imageModeration");
 const { notifyImageHeld } = require("../lib/adminAlert");
+const { loadLockedUntil } = require("../lib/publicReadiness");
 const router = Router();
 
 async function stripStoredImageMetadata(dbPath, reportId) {
@@ -34,6 +35,9 @@ router.post("/:id/images", requireUserOrGuest, async (req, res) => {
     if (!path.startsWith(prefix)) return res.status(400).json({error:"Invalid image path"});
     const {data:report,error:rErr}=await supaAdmin.from("reports").select("id").eq("id",reportId).eq("user_id",user.id).maybeSingle();
     if (rErr || !report) return res.status(403).json({error:"Not allowed"});
+    // T1.9ER: no new photos while an area alert or «Synlig i nærheten» is live.
+    const lockedUntil = await loadLockedUntil(supaAdmin, reportId);
+    if (lockedUntil) return res.status(409).json({ error: "CASE_LOCKED", lockedUntil });
     // T1.9L: remove GPS position and other hidden metadata before anyone can see the photo.
     await stripStoredImageMetadata(path, reportId);
     const {data,error}=await supaAdmin.from("report_images").insert({report_id:reportId,path,sort_order:Number(sort_order)||0,created_by:user.id}).select().single();
@@ -53,6 +57,13 @@ router.post("/:id/images/remove", requireUser, async (req, res) => {
     const { data: report, error: rErr } = await supaAdmin.from("reports").select("id").eq("id", reportId).eq("user_id", req.user.id).maybeSingle();
     if (rErr) throw rErr;
     if (!report) return res.status(403).json({ error: "NOT_ALLOWED" });
+    // T1.9ER: while a campaign is live only a held photo (that nobody else sees) can be removed.
+    const lockedUntil = await loadLockedUntil(supaAdmin, reportId);
+    if (lockedUntil) {
+      const { data: img, error: hErr } = await supaAdmin.from("report_images").select("moderation_status").eq("report_id", reportId).eq("path", path).maybeSingle();
+      if (hErr) throw hErr;
+      if (String(img?.moderation_status || "").toUpperCase() !== "HELD") return res.status(409).json({ error: "CASE_LOCKED", lockedUntil });
+    }
     const { data: rows, error: dErr } = await supaAdmin.from("report_images").delete().eq("report_id", reportId).eq("path", path).select("id");
     if (dErr) throw dErr;
     if (!rows || !rows.length) return res.status(404).json({ error: "IMAGE_NOT_FOUND" });

@@ -14,3 +14,19 @@ export type UploadedImage={path:string;url?:string};
 const wait=(n:number)=>new Promise(r=>setTimeout(r,n));
 async function put(url:string,uri:string){const f=new File(uri);if(!f.exists||!f.size)throw new Error("IMAGE_FILE_UNAVAILABLE");let status=0;for(let i=0;i<2;i++){const r=await expoFetch(url,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:f as any});if(r.ok)return;status=r.status;if(i===0&&(status===408||status===429||status>=500)){await wait(700);continue}break}throw new Error(`STORAGE_UPLOAD_FAILED_${status||"NETWORK"}`)}
 export async function uploadReportImage(reportId:string,localUri:string,sortOrder=0):Promise<UploadedImage>{if(!reportId)throw new Error("REPORT_ID_INVALID");const uri=/\.jpe?g$/i.test(localUri)&&localUri.includes("ImageManipulator")?localUri:await normalize(localUri);const {data:s}=await supabase.auth.getSession();const token=s.session?.access_token;if(!token)throw new Error("AUTH_REQUIRED");const signed=await jsonFetch<any>(`${API_BASE_URL}/storage/signed-upload`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({reportId,ext:"jpg"})});if(!signed.ok||!signed.data?.path||!signed.data?.signedUrl)throw new Error("SIGNED_UPLOAD_FAILED");await put(signed.data.signedUrl,uri);const reg=await jsonFetch<any>(`${API_BASE_URL}/reports/${encodeURIComponent(reportId)}/images`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({path:signed.data.path,sort_order:sortOrder})});if(!reg.ok)throw new Error("IMAGE_REGISTRATION_FAILED");return{path:signed.data.path}}
+
+// T1.9ER: remove one stored photo of a case (a held photo before an area alert, or while editing).
+export async function removeReportImage(reportId: string, path: string): Promise<void> {
+  const { data: s } = await supabase.auth.getSession();
+  const token = s.session?.access_token;
+  if (!token) throw new Error("AUTH_REQUIRED");
+  const r = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(reportId)}/images/remove`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ path }),
+  });
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    throw Object.assign(new Error(String(j?.error || "IMAGE_REMOVE_FAILED")), { code: String(j?.error || "IMAGE_REMOVE_FAILED") });
+  }
+}

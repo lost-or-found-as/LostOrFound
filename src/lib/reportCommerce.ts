@@ -221,3 +221,15 @@ export async function completeReportOrder(order: any) {
   // Paid but not confirmed: the webhook or «Gjenopprett kjøp» finishes it.
   throw Object.assign(new Error("PURCHASE_NOT_CONFIRMED"), { code: "PURCHASE_NOT_CONFIRMED", cause: lastError });
 }
+
+// T1.9ER: is the case ready to reach strangers? Photos waiting for or held by the check and,
+// with text, the public-text check. Shown before an area alert or «Synlig i nærheten» is bought.
+export type PublicCheck = {
+  ready: boolean;
+  photos: { pending: string[]; held: { path: string; reason: string; url: string | null }[] };
+  text: { ok: boolean; reasons: string[] } | null;
+  lockedUntil: string | null;
+};
+export function fetchPublicCheck(reportId: string, withText: boolean) {
+  return request<PublicCheck>(`/reports/${encodeURIComponent(reportId)}/public-check${withText ? "?text=1" : ""}`);
+}

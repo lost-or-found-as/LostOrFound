@@ -25,6 +25,7 @@ const { normalizeItemSize } = require("../lib/reportItemSize");
 const { normalizeRewardCurrency, keepRewardCurrency } = require("../lib/rewardCurrency");
 const { lowersLockedReward, hasContact } = require("../lib/rewardLock");
 const { checkPublicText } = require("../lib/contentSafety");
+const { liveCampaignUntil, loadLockedUntil, lockedChanges } = require("../lib/publicReadiness");
 const { checkLimit, limitResponse } = require("../lib/rateLimits");
 const { isSuspended } = require("../lib/chatSafetyStore");
 
@@ -789,8 +790,15 @@ router.patch("/:id", requireUser, async (req, res) => {
         .json({ error: "category, title and occurred_at are required" });
     }
 
-    // T1.9AY: a shared case keeps its public text clean when it is edited.
-    if (existing.share_token && ["description", "location_label", "pet_name", "subcategory_custom"].some((k) => k in patch)) {
+    // T1.9ER: while an area alert or «Synlig i nærheten» is live, title and category stay as
+    // people were alerted about them.
+    const campaignUntil = await loadLockedUntil(supaAdmin, reportId);
+    const lockedFields = campaignUntil ? lockedChanges(existing, patch) : [];
+    if (lockedFields.length) return res.status(409).json({ error: "CASE_LOCKED", lockedUntil: campaignUntil, fields: lockedFields });
+
+    // T1.9AY: a shared case keeps its public text clean when it is edited (T1.9ER: also while a
+    // campaign is live).
+    if ((existing.share_token || campaignUntil) && ["description", "location_label", "pet_name", "subcategory_custom"].some((k) => k in patch)) {
       const text = await checkPublicText(next);
       if (!text.ok) return res.status(422).json({ error: "PUBLIC_TEXT_NOT_ALLOWED", reasons: text.reasons });
     }
@@ -1454,6 +1462,8 @@ router.get("/:id", requireUser, async (req, res) => {
       images,
       entitlements: entitlementsResult.data || [],
       geo_alert_campaigns: campaignsResult.data || [],
+      // T1.9ER: photos, title and category are locked until then (a live campaign).
+      locked_until: liveCampaignUntil(campaignsResult.data),
       confirmed_matches: confirmedMatches,
       last_messages: lastMessages,
       observations: observationsResult.data || [],

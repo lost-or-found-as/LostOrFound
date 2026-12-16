@@ -11,6 +11,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { InfoButton, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
+import { PublicReadyGate } from "../src/ui/PublicReadyGate";
 import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { theme } from "../src/ui/theme";
 import { useI18n } from "../src/i18n/I18nProvider";
@@ -45,6 +46,8 @@ function AreaVisibilityCreateScreen() {
   const [quoting, setQuoting] = useState(false);
   const [buying, setBuying] = useState(false);
   const [consent, setConsent] = useState(false);
+  // T1.9ER: photos and text checked before anything is bought.
+  const [publicReady, setPublicReady] = useState(false);
   const [noticeCode, setNoticeCode] = useState<string | null>(null);
   const [visibleUntil, setVisibleUntil] = useState<string | null>(null);
   const [doneUntil, setDoneUntil] = useState<string | null>(null);
@@ -166,7 +169,7 @@ function AreaVisibilityCreateScreen() {
   const errorInfo = noticeCode && noticeCode !== "AREA_VISIBILITY_NO_FOLLOWERS" ? classifyAreaAlertError(noticeCode) : null;
   const noticeKey = noticeCode ? visibilityNoticeKey(noticeCode) : null;
   const price = quote ? (quote.pilotFree ? t("areaAlertCreate.pilotFree") : formatMoney(quote.amountOre / 100, STORED_MONEY_CURRENCY, language)) : "";
-  const canBuy = !!quote && !noFollowers && consent && !buying && !quoting;
+  const canBuy = !!quote && !noFollowers && consent && publicReady && !buying && !quoting;
 
   return (
     <>
@@ -267,6 +270,7 @@ mapType={APP_MAP_TYPE}
           </Pressable>
 
           {!!quote && !quote.pilotFree && <Text style={s.help}>{t("areaAlertCreate.test.mode.no.real.payment.is.made.activation.cre")}</Text>}
+          {!!reportId && <PublicReadyGate reportId={reportId} onReadyChange={setPublicReady} />}
           <WithdrawalConsent checked={consent} onChange={setConsent} />
           <Pressable
             accessibilityRole="button"

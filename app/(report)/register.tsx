@@ -182,6 +182,8 @@ export default function RegisterScreen() {
   const [editError, setEditError] = useState<string | null>(null);
   // T1.9BI: after someone has been in touch, the stored reward is the lowest allowed (in NOK).
   const [rewardFloor, setRewardFloor] = useState<number | null>(null);
+  // T1.9ER: while an area alert or nearby visibility runs, photos and the item are locked.
+  const [lockedUntil, setLockedUntil] = useState<string | null>(null);
   const editSavedRef = useRef(false);
   const editPointRef = useRef<string | null>(null);
   const maxNewImages = Math.max(0, MAX_IMAGES - keptImages.length);
@@ -230,6 +232,7 @@ export default function RegisterScreen() {
         await reset();
         const fields = draftFromReport(j.report, j.identifier);
         setRewardFloor(j.reward_locked === true ? Math.round(Number(j.report?.reward_ore || 0) / 100) : null);
+        setLockedUntil(typeof j.locked_until === "string" && j.locked_until ? j.locked_until : null);
         if (fields.location) editPointRef.current = `${fields.location.latitude},${fields.location.longitude}`;
         for (const [key, value] of Object.entries(fields)) setField(key as any, value as any);
         const stored = (Array.isArray(j.images) ? j.images : [])
@@ -757,6 +760,15 @@ export default function RegisterScreen() {
           {/* T1.9BC: editing an existing case. */}
           {isEdit && !!editError && <InlineNotice tone="error" title={t("report.create.could.not.load.case.2")} body={editError} style={s.notice} />}
           {isEdit && !editError && <InlineNotice tone="info" icon="create-outline" title={t("register.edit.noticeTitle")} body={t("register.edit.noticeBody")} style={s.notice} />}
+          {isEdit && !!lockedUntil && (
+            <InlineNotice
+              tone="warning"
+              icon="lock-closed-outline"
+              title={t("publicGate.lockedTitle", { date: formatDateTimeCustom(new Date(lockedUntil), language, { day: "numeric", month: "short" }) })}
+              body={t("publicGate.lockedBody")}
+              style={s.notice}
+            />
+          )}
           {/* 1 Hva */}
           <View style={[s.card, isMissing("what") && s.cardMissing]} onLayout={(e) => (sectionY.current.what = e.nativeEvent.layout.y)}>
             <View style={s.cardHeader}>
@@ -772,14 +784,16 @@ export default function RegisterScreen() {
                       <Ionicons name="eye-off-outline" size={14} color="#FFFFFF" />
                     </View>
                   )}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t("register.what.removePhoto")}
-                    style={s.photoRemove}
-                    onPress={() => setRemovedPaths((list) => [...list, img.path])}
-                  >
-                    <Ionicons name="close" size={16} color="#FFFFFF" />
-                  </Pressable>
+                  {(!lockedUntil || img.held) && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t("register.what.removePhoto")}
+                      style={s.photoRemove}
+                      onPress={() => setRemovedPaths((list) => [...list, img.path])}
+                    >
+                      <Ionicons name="close" size={16} color="#FFFFFF" />
+                    </Pressable>
+                  )}
                 </View>
               ))}
               {images.map((uri) => (
@@ -800,7 +814,7 @@ export default function RegisterScreen() {
                   </Pressable>
                 </View>
               ))}
-              {images.length < maxNewImages && (
+              {images.length < maxNewImages && !lockedUntil && (
                 <>
                   <Pressable accessibilityRole="button" style={s.photoAdd} onPress={() => void chooseImage(true)}>
                     <Ionicons name="camera-outline" size={22} color={theme.colors.text} />
@@ -940,9 +954,11 @@ export default function RegisterScreen() {
                   <Text style={s.selectedName}>{selectedItem}</Text>
                   <Text style={s.muted}>{categoryName(draft.category, language)}</Text>
                 </View>
-                <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setField("subcategoryKey", "")}>
-                  <Text style={s.link}>{t("register.change")}</Text>
-                </Pressable>
+                {!lockedUntil && (
+                  <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setField("subcategoryKey", "")}>
+                    <Text style={s.link}>{t("register.change")}</Text>
+                  </Pressable>
+                )}
               </View>
             ) : (
               <View style={s.field}>

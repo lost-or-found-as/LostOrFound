@@ -68,6 +68,10 @@ const EXACT: Record<string, TranslationKey> = {
   EMAIL_NOT_VERIFIED: "errors.emailNotVerified",
   PUBLIC_TEXT_NOT_ALLOWED: "errors.publicText",
   REPORT_HIDDEN: "errors.reportHidden",
+  // T1.9ER: photos checked before strangers are alerted; locked while a campaign runs.
+  PHOTO_CHECK_PENDING: "publicGate.pendingBody",
+  PHOTO_NOT_ALLOWED: "publicGate.heldTitle",
+  CASE_LOCKED: "publicGate.lockedError",
   CANNOT_REPORT_OWN_CASE: "errors.cannotReportOwn",
   // T1.9AE: store purchases
   STORE_NOT_READY: "purchases.storeNotReady",

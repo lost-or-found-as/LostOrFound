@@ -1,6 +1,7 @@
 "use strict";
 const express = require("express");
 const { checkPublicText, isVerifiedUser } = require("../lib/contentSafety");
+const { photoGate, loadImages, photoReadiness, loadLockedUntil } = require("../lib/publicReadiness");
 const crypto = require("crypto");
 const router = express.Router();
 
@@ -196,6 +197,23 @@ function requestId(value) {
   return v;
 }
 
+// T1.9ER: is the case ready to reach strangers? Photos waiting for or held by the check, and (with
+// ?text=1) the public-text check. The order screens show this before anything is bought.
+router.get("/reports/:reportId/public-check", requireUser, async (req, res) => {
+  try {
+    const reportId = String(req.params.reportId || "").trim();
+    const report = await ownedReport(reportId, req.user?.id);
+    if (!report) return res.status(404).json({ error: "REPORT_NOT_FOUND" });
+    const [photos, lockedUntil] = await Promise.all([photoReadiness(supaAdmin, reportId), loadLockedUntil(supaAdmin, reportId)]);
+    const text = String(req.query?.text || "") === "1" ? await checkPublicText(report) : null;
+    const ready = !photos.pending.length && !photos.held.length && (text ? text.ok : true);
+    return res.json({ ok: true, ready, photos, text, lockedUntil });
+  } catch (e) {
+    console.error("[public-check] failed", e?.message || e);
+    return res.status(500).json({ error: "PUBLIC_CHECK_FAILED" });
+  }
+});
+
 // T1.8E.5I: area-alert status for the report owner (service card and order screen).
 router.get("/reports/:reportId/geo-alert-status", requireUser, async (req, res) => {
   try {
@@ -379,6 +397,10 @@ router.post("/orders", requireUser, async (req, res) => {
     if (productCode === "GEO_ALERT" || productCode === VISIBILITY_REQUEST_CODE) {
       if (!isVerifiedUser(req.user)) return res.status(403).json({ error: "EMAIL_NOT_VERIFIED" });
       if (report.hidden_at) return res.status(403).json({ error: "REPORT_HIDDEN" });
+      // T1.9ER: every photo must have passed the check before strangers are alerted.
+      const photos = photoGate(await loadImages(supaAdmin, reportId));
+      if (photos.pending.length) return res.status(409).json({ error: "PHOTO_CHECK_PENDING" });
+      if (photos.held.length) return res.status(422).json({ error: "PHOTO_NOT_ALLOWED", reasons: [...new Set(photos.held.map((h) => h.reason))] });
       const text = await checkPublicText(report);
       if (!text.ok) return res.status(422).json({ error: "PUBLIC_TEXT_NOT_ALLOWED", reasons: text.reasons });
     }

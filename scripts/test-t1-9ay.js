@@ -67,7 +67,7 @@ async function main() {
   ok(/PUBLIC_TEXT_NOT_ALLOWED/.test(commerce) && /REPORT_HIDDEN/.test(commerce), "alerts need clean text and a visible case");
   const reports = read("server/routes/reports.js");
   ok(/if \(report\.hidden_at\) return res\.status\(403\)\.json\(\{ error: "REPORT_HIDDEN" \}\);\s*const text = await checkPublicText\(report\);/.test(reports), "share checks hidden and text");
-  ok(/existing\.share_token && \["description", "location_label", "pet_name", "subcategory_custom"\]/.test(reports), "editing a shared case checks the text");
+  ok(/existing\.share_token(?: \|\| campaignUntil\))? && \["description", "location_label", "pet_name", "subcategory_custom"\]/.test(reports), "editing a shared case checks the text");
 
   // 2. Reporting and hiding.
   eq(cr.normalizeContentReport({ reason: "person" }).reason, "PERSON", "reason upper-cased");
