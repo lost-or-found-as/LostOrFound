@@ -723,7 +723,7 @@ function NotificationsScreen() {
                   </View>
                   <View style={styles.cardText}>
                     <View style={styles.rowTop}>
-                      <Text style={[styles.title, !unread && styles.titleRead]} numberOfLines={2}>
+                      <Text style={[styles.title, !unread && styles.titleRead]} numberOfLines={selectedTab === "nearby" ? 2 : undefined}>
                         {title}
                       </Text>
                       <View style={styles.timeWrap}>
@@ -748,7 +748,8 @@ function NotificationsScreen() {
                       <Text style={styles.alertedTag}>{t("notifications.alertedTag")}</Text>
                     )}
                     {!!body && (
-                      <Text style={styles.body} numberOfLines={2}>
+                      // T1.9EU: own notices show the whole text (they are not repeated elsewhere); nearby stays short.
+                      <Text style={styles.body} numberOfLines={selectedTab === "nearby" ? 2 : undefined}>
                         {body}
                       </Text>
                     )}

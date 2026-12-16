@@ -141,6 +141,9 @@ function PushSettingsScreen() {
     }
   };
 
+  // T1.9EU: «Send testvarsel» only in the staging build; users switch notices off and on instead.
+  const isStagingBuild = process.env.EXPO_PUBLIC_APP_ENV === "staging";
+
   const test = async () => {
     setFeedback(null);
     try {
@@ -214,14 +217,14 @@ function PushSettingsScreen() {
                     busy={busy}
                     onPress={() => void enable()}
                   />
-                ) : (
+                ) : isStagingBuild ? (
                   <Button
                     label={t("pushSettings.send.test.notification")}
                     variant="neutral"
                     busy={busy}
                     onPress={() => void test()}
                   />
-                )}
+                ) : null}
               </>
             )}
           </View>
