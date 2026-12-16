@@ -33,7 +33,7 @@ const off = { IMAGE_ANALYSIS_ENABLED: "false" };
   const loose = mod.dropHeldImages(match(), "me", off);
   ok(loose.found.report_images.map((i) => i.path).join() === "b,c", "with the check off only held photos are hidden");
 
-  ok(/push: true/.test(read("server/lib/adminAlert.js").slice(read("server/lib/adminAlert.js").indexOf("async function notifyImageHeld"))), "owner gets a push");
+  ok(/push: false/.test(read("server/lib/adminAlert.js").slice(read("server/lib/adminAlert.js").indexOf("async function notifyImageHeld"))), "owner gets an in-app notice, no push (T1.9ES)");
   for (const lang of ["no", "en", "de"]) ok(/dekket|covered|verdeckt/.test(JSON.parse(read(`server/locales/${lang}.json`))["image.held.DOCUMENT"]), `document text says how to fix it (${lang})`);
   // The hourly catch-up never sends notices, even with notifyHeld passed in.
   let notices = 0;
