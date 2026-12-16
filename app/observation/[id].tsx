@@ -229,8 +229,7 @@ function Screen() {
 
             {hasPoint && (
               <View style={s.mapBox} pointerEvents="none" accessible accessibilityLabel={placeLabel ?? t("observation.detail.mapLabel")}>
-                <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+                <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
                   style={StyleSheet.absoluteFill}
                   initialRegion={{ latitude: lat, longitude: lng, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
                   scrollEnabled={false}

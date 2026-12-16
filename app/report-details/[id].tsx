@@ -637,8 +637,7 @@ function Screen() {
         {r.lat != null && r.lng != null && (
           <View style={s.card}>
             <Text style={s.h2}>{t("caseDetail.area")}</Text>
-            <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+            <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
               style={s.map}
               initialRegion={areasMapRegion ?? { latitude: Number(r.lat), longitude: Number(r.lng), latitudeDelta: radiusDelta, longitudeDelta: radiusDelta }}
               scrollEnabled={false}

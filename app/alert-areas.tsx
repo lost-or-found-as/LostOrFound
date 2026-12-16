@@ -626,8 +626,7 @@ function AlertAreasScreen() {
             raised
           />
           <View style={s.editorMapWrap}>
-            <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+            <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
               ref={editorMapRef}
               provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
               style={StyleSheet.absoluteFill}
@@ -817,8 +816,7 @@ mapType={APP_MAP_TYPE}
           {!!notice && <InlineNotice tone={notice.tone} title={notice.title} body={notice.body} style={s.noticeTop} />}
 
           <View style={s.mapCard}>
-            <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+            <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
               ref={overviewMapRef}
               provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
               style={StyleSheet.absoluteFill}

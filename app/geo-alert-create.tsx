@@ -438,8 +438,7 @@ function GeoAlertCreateScreen() {
         />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.mapFrame}>
-            <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+            <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
               ref={mapRef}
               provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
               style={styles.map}

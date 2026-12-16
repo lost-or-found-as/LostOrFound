@@ -22,7 +22,7 @@ ok((map.match(/showsUserLocation=\{showUser\}/g) || []).length === 2, "blue dot 
 ok(/setShowUser\(true\);[\s\S]{0,420}if \(isFound \|\| placeOpen\) placePoint\(point\);/.test(map), "dot switched on by my location");
 
 // 2. The small preview map zooms to the chosen place.
-ok(/function PreviewMap\(/.test(form) && /onMapReady=\{\(\) => ref\.current\?\.animateToRegion\(region, 0\)\}/.test(form), "preview moves itself once ready");
+ok(/function PreviewMap\(/.test(form) && /onMapReady=\{\(\) => \{?[\s\S]{0,60}ref\.current\?\.animateToRegion\(region, 0\)/.test(form), "preview moves itself once ready");
 ok(/key=\{`\$\{region\.latitude\},\$\{region\.longitude\},\$\{region\.latitudeDelta\}`\}/.test(form), "preview mounts anew for a new region");
 ok(!/region=\{\{ latitude: lat, longitude: lng, latitudeDelta: 0\.02/.test(form), "no controlled region prop left on the preview");
 ok(/previewDelta\(draft\.location\?\.radiusMeters\)/.test(form), "preview span follows the search radius");

@@ -48,6 +48,7 @@ import { formatDate, formatDateTimeCustom, formatMoney, formatTime } from "../..
 import { API_BASE_URL } from "../../src/lib/config";
 import { supabase } from "../../src/lib/supabase";
 import { captureOneImage, pickOneImage, uploadReportImage } from "../../src/lib/images";
+import { useMapLoadWatch } from "../../src/lib/mapWatch";
 import { analyzeReportPhotos, type PhotoSuggestion } from "../../src/lib/imageAnalysis";
 import { ensureFoundIdentity, ensureLostAuthenticated, isAnonymousUser } from "../../src/lib/authGate";
 import { ensureProfileRow } from "../../src/lib/profile";
@@ -99,15 +100,19 @@ function previewDelta(radiusMeters?: number | null): number {
  */
 function PreviewMap({ region, showsUserLocation, children }: { region: PreviewRegion; showsUserLocation?: boolean; children?: React.ReactNode }) {
   const ref = useRef<MapView>(null);
+  const watch = useMapLoadWatch("register.preview");
   return (
-    <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+    <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
+      onMapLoaded={watch.onMapLoaded}
       key={`${region.latitude},${region.longitude},${region.latitudeDelta}`}
       ref={ref}
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
       initialRegion={region}
-      onMapReady={() => ref.current?.animateToRegion(region, 0)}
+      onMapReady={() => {
+        watch.onMapReady();
+        ref.current?.animateToRegion(region, 0);
+      }}
       showsUserLocation={showsUserLocation}
       scrollEnabled={false}
       zoomEnabled={false}

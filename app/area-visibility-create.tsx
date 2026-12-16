@@ -178,8 +178,7 @@ function AreaVisibilityCreateScreen() {
         {header}
         <ScrollView contentContainerStyle={s.content}>
           <View style={s.mapFrame}>
-            <MapView userInterfaceStyle="light"
-mapType={APP_MAP_TYPE}
+            <MapView userInterfaceStyle="light" mapType={APP_MAP_TYPE}
               ref={mapRef}
               provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
               style={s.map}
