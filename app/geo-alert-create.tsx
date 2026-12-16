@@ -594,11 +594,7 @@ mapType={APP_MAP_TYPE}
                     : formatMoney(result.quote.amountOre / 100, STORED_MONEY_CURRENCY, language)}
                 </Text>
               </View>
-              {result.quote.pilotFree && (
-                <Text style={styles.listPrice}>
-                  {t("areaAlertCreate.listPrice", { price: formatMoney(result.quote.listPriceOre / 100, STORED_MONEY_CURRENCY, language) })}
-                </Text>
-              )}
+              {/* T1.9ET: no «usual price» while everything is free (store review: no paid feature without a purchase). */}
               <Text style={styles.rules}>{t("areaAlertCreate.rules")}</Text>
               {/* T1.9W: the test-payment note only when something would be charged. */}
               {!result.quote.pilotFree && (

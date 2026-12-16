@@ -227,11 +227,6 @@ mapType={APP_MAP_TYPE}
               <Text style={s.rowLabel}>{t("areaVisibility.priceFor7Days")}</Text>
               <Text style={s.rowValue}>{quoting || !quote ? "–" : price}</Text>
             </View>
-            {!!quote?.pilotFree && (
-              <Text style={s.help}>
-                {t("areaAlertCreate.listPrice", { price: formatMoney(quote.listPriceOre / 100, STORED_MONEY_CURRENCY, language) })}
-              </Text>
-            )}
             <View style={s.divider} />
             <Text style={s.help}>{t("areaVisibility.howPriced")}</Text>
           </View>

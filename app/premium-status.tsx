@@ -51,6 +51,9 @@ function MyPurchasesScreen() {
     void load();
   }, [load]);
 
+  // T1.9ET: «Gjenopprett kjøp» only when something was paid for (1.0.0 has no store purchases).
+  const anyPaid = [...active, ...history].some((item) => !isFreePurchase(item));
+
   // T1.9AE: one-time purchases are not restored by the stores; this finds paid purchases whose
   // confirmation was lost and activates them on their orders.
   const restore = async () => {
@@ -150,7 +153,7 @@ function MyPurchasesScreen() {
 
           <Text style={styles.note}>{t("purchases.footnote")}</Text>
 
-          {!!restoreResult && (
+          {anyPaid && !!restoreResult && (
             <InlineNotice
               tone={restoreResult.tone === "success" ? "success" : "warning"}
               icon={restoreResult.tone === "success" ? "checkmark-circle-outline" : "information-circle-outline"}
@@ -160,13 +163,15 @@ function MyPurchasesScreen() {
             />
           )}
 
-          <Button
-            label={restoreLoading ? t("purchases.restoring") : t("purchases.restore")}
-            variant="secondary"
-            busy={restoreLoading}
-            disabled={loading}
-            onPress={() => void restore()}
-          />
+          {anyPaid && (
+            <Button
+              label={restoreLoading ? t("purchases.restoring") : t("purchases.restore")}
+              variant="secondary"
+              busy={restoreLoading}
+              disabled={loading}
+              onPress={() => void restore()}
+            />
+          )}
         </ScrollView>
       </View>
     </>
