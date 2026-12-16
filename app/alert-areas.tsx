@@ -365,6 +365,7 @@ function AlertAreasScreen() {
     setAreaAllCategories(true);
     setAreaCategories([]);
     setQuery("");
+    setQueryPicked(false);
     setResults([]);
     setEditorNotice(null);
     setEditor({ id: null });
@@ -381,6 +382,7 @@ function AlertAreasScreen() {
     setAreaAllCategories(item.all_categories);
     setAreaCategories(item.category_keys || []);
     setQuery("");
+    setQueryPicked(false);
     setResults([]);
     setEditorNotice(null);
     setEditor({ id: item.id });
@@ -451,6 +453,8 @@ function AlertAreasScreen() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setResults(data.results || []);
+      // T1.9FB: say so when nothing was found, instead of showing nothing.
+      if (!(data.results || []).length) setEditorNotice({ tone: "info", title: t("report.map.search.noResults") });
     } catch (error: any) {
       setEditorNotice({ tone: "error", title: friendly(error, t("alertAreas.searchFailed")) });
     } finally {
@@ -656,7 +660,9 @@ function AlertAreasScreen() {
                   style={s.searchInput}
                   value={query}
                   onChangeText={(v) => {
+                    // T1.9FB: new text clears the last search, so suggestions start again for the new words.
                     setQueryPicked(false);
+                    setResults([]);
                     setQuery(v);
                   }}
                   onSubmitEditing={() => void search()}
