@@ -77,7 +77,9 @@ export function MapPickerModal({ visible, start, reference, onClose, onPick }: P
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    // T1.9EW: Android draws a Google map black in a window without hardware acceleration (tester,
+    // Honor phone, 16.12); a Modal is such a window unless asked.
+    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" hardwareAccelerated onRequestClose={onClose}>
       <View style={s.root}>
         <MapView
           ref={mapRef}
