@@ -777,6 +777,7 @@ export const no: TranslationDictionary = {
   "auth.callback.successMessage": "Innlogging OK – sender deg videre …",
   "auth.callback.title": "Fullfører innlogging",
   "auth.callback.unknownError": "Ukjent feil",
+  "auth.callback.providerError": "Innloggingen ble stoppet hos oss. Har du laget konto med e-post før, bekreft den først (se etter e-posten fra Lost or Found, også i søppelpost), og prøv igjen. Du kan også logge inn med e-post.",
   "auth.callback.wait": "Vent litt …",
   "auth.login.create.account": "Opprett konto",
   "auth.login.email": "E-post",

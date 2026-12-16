@@ -318,7 +318,7 @@ export default function DashboardScreen() {
 
         {isGuest && <Text style={styles.footnote}>{t("guest.homeFootnote")}</Text>}
 
-        <Text style={styles.footnote}>{t("dashboard.safety")}</Text>
+        {/* T1.9FA: the contact note is said where it matters (match, chat, FAQ), not on Forside. */}
       </ScrollView>
     </SafeAreaView>
   );

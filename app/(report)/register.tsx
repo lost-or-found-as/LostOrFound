@@ -823,11 +823,11 @@ export default function RegisterScreen() {
                 <>
                   <Pressable accessibilityRole="button" style={s.photoAdd} onPress={() => void chooseImage(true)}>
                     <Ionicons name="camera-outline" size={22} color={theme.colors.text} />
-                    <Text style={s.photoAddText}>{t("register.what.camera")}</Text>
+                    <Text style={s.photoAddText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t("register.what.camera")}</Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" style={s.photoAdd} onPress={() => void chooseImage(false)}>
                     <Ionicons name="images-outline" size={22} color={theme.colors.text} />
-                    <Text style={s.photoAddText}>{t("register.what.album")}</Text>
+                    <Text style={s.photoAddText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t("register.what.album")}</Text>
                   </Pressable>
                 </>
               )}
@@ -1624,7 +1624,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
-  photoAddText: { fontSize: 12, fontWeight: "800", color: theme.colors.text },
+  // T1.9FA: full width and centred, so Android does not clip bold text («Ta», «Albu») on some phones.
+  photoAddText: { width: "100%", paddingHorizontal: 4, textAlign: "center", fontSize: 12, fontWeight: "800", color: theme.colors.text },
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: "800", color: theme.colors.text },
   input: {

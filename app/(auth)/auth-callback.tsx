@@ -72,6 +72,13 @@ export default function AuthCallbackScreen() {
 
         // 1) Hash-token flow
         const hash = getHashParams(url);
+        // T1.9EY: Supabase sends errors back in the link (?error=…&error_code=…&error_description=…).
+        // Say so plainly and keep the real reason for Sentry, unless the other path signed in anyway.
+        const errCode = getQueryParam(url, "error_code") || hash.error_code || getQueryParam(url, "error") || hash.error;
+        if (errCode && !(await sessionSoon(2500))) {
+          const desc = getQueryParam(url, "error_description") || hash.error_description || "";
+          throw Object.assign(new Error(`OAUTH_CALLBACK_ERROR ${errCode}: ${decodeURIComponent(desc.replace(/\+/g, " "))}`), { code: "OAUTH_PROVIDER_ERROR" });
+        }
         const access_token = hash.access_token;
         const refresh_token = hash.refresh_token;
 
@@ -118,7 +125,8 @@ export default function AuthCallbackScreen() {
       } catch (e: any) {
         if (cancelled) return;
         setStatus("error");
-        setMessage(userErrorMessage(e, t, "auth.callback.unknownError", "auth.callback"));
+        // T1.9EY: an error Supabase sent back gets a plain message; the reason goes to Sentry.
+        setMessage(userErrorMessage(e, t, e?.code === "OAUTH_PROVIDER_ERROR" ? "auth.callback.providerError" : "auth.callback.unknownError", "auth.callback"));
       }
     }
 

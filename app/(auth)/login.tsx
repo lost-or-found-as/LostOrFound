@@ -207,7 +207,8 @@ export default function LoginScreen() {
       await signInWithGoogleInApp();
       await finishSocial();
     } catch (e) {
-      if (!isCancelled(e)) setError(userErrorMessage(e, t, "auth.login.unknown.error", "auth.oauth"));
+      // T1.9EY: an error Supabase sent back gets the plain explanation.
+      if (!isCancelled(e)) setError(userErrorMessage(e, t, (e as any)?.code === "OAUTH_PROVIDER_ERROR" ? "auth.callback.providerError" : "auth.login.unknown.error", "auth.oauth"));
     } finally {
       setBusy(null);
     }

@@ -78,7 +78,9 @@ function paramsFrom(url: string): Record<string, string> {
 /** Finishes a sign-in from the URL Supabase sent back (tokens in the hash, or a code). */
 export async function completeSignInFromUrl(url: string): Promise<void> {
   const p = paramsFrom(url);
-  if (p.error || p.error_description) throw codedError(String(p.error_code || p.error || "OAUTH_FAILED"));
+  // T1.9EY: keep Supabase's own reason (error_description) for Sentry; the user gets a plain message.
+  if (p.error || p.error_description)
+    throw Object.assign(new Error(`OAUTH_CALLBACK_ERROR ${String(p.error_code || p.error || "OAUTH_FAILED")}: ${String(p.error_description || "")}`), { code: "OAUTH_PROVIDER_ERROR" });
   if (p.access_token && p.refresh_token) {
     const { error } = await supabase.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
     if (error) throw error;

@@ -777,6 +777,7 @@ export const en = {
   "auth.callback.successMessage": "Sign-in complete. Redirecting…",
   "auth.callback.title": "Completing sign-in",
   "auth.callback.unknownError": "Unknown error",
+  "auth.callback.providerError": "The sign-in was stopped on our side. If you created an account with e-mail before, confirm it first (look for the e-mail from Lost or Found, also in spam), then try again. You can also sign in with e-mail.",
   "auth.callback.wait": "Please wait…",
   "auth.login.create.account": "Create account",
   "auth.login.email": "Email",
