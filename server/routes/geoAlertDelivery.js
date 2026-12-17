@@ -19,6 +19,38 @@ async function ownedCampaign(campaignId, userId) {
   return data;
 }
 
+// T1.9FE: why this alert reached the viewer. Each place of the alert with a rounded middle (about
+// 1 km, like mapCenter) and a circle wide enough to cover it, and the viewer's own area that it
+// reaches. The exact places never leave the server.
+const ROUNDING_MARGIN_M = 800;
+async function viewerPlaces(campaignId, userId) {
+  const { data, error } = await supaAdmin.rpc("geo_alert_viewer_places", { p_campaign_id: campaignId, p_user_id: userId });
+  if (error) throw error;
+  const rows = Array.isArray(data) ? data : [];
+  const places = rows
+    .map((r) => {
+      const center = roundedPoint(r.center_lat, r.center_lng);
+      if (!center) return null;
+      const reach = Math.round(Number(r.extent_m) || 0);
+      return { index: Number(r.place_index) || 0, center, radiusM: reach + ROUNDING_MARGIN_M, hit: !!r.watch_area_id };
+    })
+    .filter(Boolean);
+  if (!places.length) return null;
+  const hit = rows.find((r) => r.watch_area_id);
+  const lat = Number(hit?.watch_lat);
+  const lng = Number(hit?.watch_lng);
+  const area = hit
+    ? {
+        name: hit.watch_area_name || null,
+        sourceType: hit.watch_source_type || null,
+        circle: hit.watch_lat != null && Number.isFinite(lat) && Number.isFinite(lng)
+          ? { latitude: lat, longitude: lng, radiusM: Number(hit.watch_radius_m) || 0 }
+          : null,
+      }
+    : null;
+  return { places, area };
+}
+
 router.get("/:campaignId/estimate", requireUser, async (req, res) => {
   try {
     const campaign = await ownedCampaign(String(req.params.campaignId), req.user.id);
@@ -69,7 +101,12 @@ router.get("/:campaignId/view", requireUser, async (req, res) => {
     }
     // T1.9EV: the photos people may see (checked, not held), so the case is recognised.
     const photos = report?.id ? await publicPhotoUrls(supaAdmin, report.id).catch(() => []) : [];
-    return res.json({ ok: true, campaign, mapCenter, photos, recipientStatus: access.recipientStatus });
+    // T1.9FE: a failed lookup only leaves the explanation out; the alert still opens.
+    const why = await viewerPlaces(campaign.id, req.user.id).catch((e) => {
+      console.error("[area-alert-view][why-failed]", { campaignId: campaign.id, error: e?.message || String(e) });
+      return null;
+    });
+    return res.json({ ok: true, campaign, mapCenter, photos, why, recipientStatus: access.recipientStatus });
   } catch (e) {
     return res.status(500).json({ error: e?.message || "AREA_ALERT_VIEW_FAILED" });
   }

@@ -18,6 +18,7 @@ import { formatArea, formatDistance, formatLocalizedDateTime } from "../../src/i
 import { Button, EmptyState, InfoButton, ScreenHeader } from "../../src/ui/kit";
 import { InlineNotice } from "../../src/ui/InlineNotice";
 import { ContentReportButton } from "../../src/ui/ContentReportButton";
+import { AreaAlertWhy } from "../../src/ui/AreaAlertWhy";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOT_STARTED = new Set(["DRAFT", "PENDING_PAYMENT", "SCHEDULED"]);
@@ -144,11 +145,14 @@ function AreaAlertDetails() {
                 <Text style={[styles.badge, state === "active" ? styles.badgeActive : styles.badgeMuted]}>{statusLabel}</Text>
               </View>
               <Text style={styles.title}>{reportSummary(report, language, t) || t("areaAlert.lost.item")}</Text>
-              {!!report?.location_label && <Text style={styles.meta}>{report.location_label}</Text>}
+              {/* T1.9FE: the address is where the case was registered; the places can reach further. */}
+              {!!report?.location_label && <Text style={styles.meta}>{t("areaAlert.registeredAt", { place: report.location_label })}</Text>}
               <Text style={[styles.body, !report?.description && styles.bodyMuted]}>
                 {report?.description || t("areaAlert.no.description.available")}
               </Text>
             </View>
+
+            <AreaAlertWhy why={data?.why} />
 
             <View style={styles.card}>
               <Text style={styles.h2}>{t("areaAlert.details")}</Text>

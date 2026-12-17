@@ -69,9 +69,7 @@ import { PetSearchTips } from "../../src/ui/PetSearchTips";
 import { WhereElseCard } from "../../src/ui/WhereElseCard";
 import { CaseStatsCard } from "../../src/ui/CaseStatsCard";
 import { LiveActivityCard } from "../../src/ui/LiveActivityCard";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Confetti } from "../../src/ui/Confetti";
-import { pawConfettiKey } from "../../src/lib/easterEggs";
+import { SolvedCelebration } from "../../src/ui/SolvedCelebration";
 import { maybeAskForReview, REVIEW_DELAY_MS } from "../../src/lib/reviewPrompt";
 import { PushAskSheet } from "../../src/ui/PushAskSheet";
 import { ShareCaseSheet } from "../../src/ui/ShareCaseSheet";
@@ -123,8 +121,6 @@ function Screen() {
   const justCreated = useRef(created === "1").current;
   const [liveAuto, setLiveAuto] = useState(false);
   const [activityReady, setActivityReady] = useState(false);
-  // T1.9DJ: paw confetti the first time the owner sees a lost animal case solved.
-  const [paws, setPaws] = useState(false);
 
   const load = useCallback(
     async (quiet = false) => {
@@ -299,7 +295,6 @@ function Screen() {
   // T1.9CJ: a solved case can share the good news («Kom hjem»).
   const solved = closed && !!(r as any).solved_at;
   const canShareHome = (lost || animal) && solved;
-  const pawsCase = lost && animal && solved ? String(r.id) : null;
   const shareCase = async (kind: "link" | "poster") => {
     setShareError(null);
     setShareBusy(true);
@@ -760,7 +755,8 @@ function Screen() {
           ))}
         </View>
       )}
-      <PawCelebration reportId={pawsCase} show={paws} setShow={setPaws} />
+      {/* T1.9FE: confetti for every solved case (paws for an animal), once per case on this phone. */}
+      <SolvedCelebration caseId={solved ? String(r.id) : null} animal={animal} />
       <ReviewAsk active={lost && solved} />
 
       <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} accessibilityLabel={t("common.cancel")}>
@@ -1078,26 +1074,6 @@ const s = StyleSheet.create({
 
 // T1.9A: registered accounts only; guests see the account-required screen.
 export default requireAccount(Screen);
-
-// T1.9DJ: once per solved lost-animal case on this phone. Only for fun; storage errors are ignored.
-function PawCelebration({ reportId, show, setShow }: { reportId: string | null; show: boolean; setShow: (v: boolean) => void }) {
-  useEffect(() => {
-    if (!reportId) return;
-    let live = true;
-    const key = pawConfettiKey(reportId);
-    void AsyncStorage.getItem(key)
-      .then(async (seen) => {
-        if (seen || !live) return;
-        await AsyncStorage.setItem(key, "1");
-        if (live) setShow(true);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [reportId, setShow]);
-  return show ? <Confetti variant="paws" onDone={() => setShow(false)} /> : null;
-}
 
 // T1.9DN: a solved lost case is a happy moment: ask once for a store rating (newer builds only).
 function ReviewAsk({ active }: { active: boolean }) {

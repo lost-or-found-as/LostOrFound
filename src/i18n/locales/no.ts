@@ -2616,4 +2616,11 @@ export const no: TranslationDictionary = {
   "caseDetail.action.extend": "Forleng",
   "caseDetail.action.solved": "Løst",
   "caseDetail.action.handedOver": "Levert",
+  // T1.9FE: why an area alert reached you.
+  "areaAlert.registeredAt": "Registrert: {{place}}",
+  "areaAlert.why.hitArea": "Ett av søkestedene er innenfor området ditt «{{name}}».",
+  "areaAlert.why.hitHere": "Ett av søkestedene er nær der du er.",
+  "areaAlert.why.places": "Saken har {{count}} søkesteder. Adressen over er der eieren registrerte saken.",
+  "areaAlert.why.legend": "Oransje: søkestedet som nådde deg. Blått: området ditt.",
+  "areaAlert.why.mapLabel": "Kart over søkestedene",
 };

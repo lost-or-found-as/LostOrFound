@@ -70,7 +70,7 @@ const eq = (a, b, label) => {
   eq(delivery.roundedPoint(95, 10), null, "invalid latitude");
   const route = read("server/routes/geoAlertDelivery.js");
   ok(/delete report\.lat;/.test(route) && /delete report\.lng;/.test(route), "exact case location is not sent");
-  ok(/mapCenter,(?: photos,)? recipientStatus/.test(route), "view returns mapCenter");
+  ok(/mapCenter,(?: photos,)?(?: why,)? recipientStatus/.test(route), "view returns mapCenter");
   const screen = read("app/area-alert/[id].tsx");
   ok(/params: \{ campaignId: String\(id \|\| ""\), kind, \.\.\.where \}/.test(screen), "alert passes the point to the observation screen");
   ok(/paramPoint\(params\.latitude, params\.longitude\)/.test(read("app/observation-create.tsx")), "observation screen starts at the passed point");

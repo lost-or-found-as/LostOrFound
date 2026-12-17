@@ -2620,6 +2620,13 @@ export const en = {
   "caseDetail.action.extend": "Extend",
   "caseDetail.action.solved": "Solved",
   "caseDetail.action.handedOver": "Returned",
+  // T1.9FE: why an area alert reached you.
+  "areaAlert.registeredAt": "Registered: {{place}}",
+  "areaAlert.why.hitArea": "One of the search places is inside your area “{{name}}”.",
+  "areaAlert.why.hitHere": "One of the search places is near where you are.",
+  "areaAlert.why.places": "The case has {{count}} search places. The address above is where the owner registered it.",
+  "areaAlert.why.legend": "Orange: the search place that reached you. Blue: your area.",
+  "areaAlert.why.mapLabel": "Map of the search places",
 } as const;
 
 export type TranslationKey = keyof typeof en;

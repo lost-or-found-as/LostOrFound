@@ -30,6 +30,8 @@ import { formatDateTimeCustom, formatMoney, formatTime, type Translate } from ".
 import { STORED_MONEY_CURRENCY } from "../../src/lib/market";
 import { solvedChatState } from "../../src/lib/chatAfterSolved";
 import { SolvedChatBar } from "../../src/ui/SolvedChatBar";
+import { SolvedCelebration } from "../../src/ui/SolvedCelebration";
+import { isAnimal } from "../../src/lib/registerForm";
 import { setLastSeen } from "../../src/lib/unread";
 import { caseTitle } from "../../src/lib/caseDisplay";
 import { InlineNotice } from "../../src/ui/InlineNotice";
@@ -450,6 +452,10 @@ function ChatScreen() {
           />
         )}
         {solved && !safety.state.closed && <SolvedChatBar closesAt={solved.closesAt} closed={solved.closed} bottomInset={insets.bottom} />}
+        {/* T1.9FE: the helper gets confetti too the first time the solved conversation is opened. */}
+        {solved && !solved.closed && !!itemReport?.id && (
+          <SolvedCelebration caseId={String(itemReport.id)} animal={isAnimal((itemReport as any).category, (itemReport as any).subcategory_key)} />
+        )}
         {safety.state.closed ? (
           <ChatClosedBar
             state={safety.state}

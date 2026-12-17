@@ -63,7 +63,7 @@ for (const f of ["terms.no.html", "terms.en.html"]) ok(/låses bildene, tittelen
 // T1.9EV: the area-alert view shows the checked photos large.
 {
   const geo = read("server/routes/geoAlertDelivery.js");
-  ok(/publicPhotoUrls\(supaAdmin, report\.id\)/.test(geo) && /mapCenter, photos, recipientStatus/.test(geo), "area-alert view returns visible photos");
+  ok(/publicPhotoUrls\(supaAdmin, report\.id\)/.test(geo) && /mapCenter, photos,(?: why,)? recipientStatus/.test(geo), "area-alert view returns visible photos");
   const lib = read("server/lib/publicReadiness.js");
   ok(/status !== "HELD" && !\(strict && !status\)/.test(lib), "only checked, not held photos");
   const view = read("app/area-alert/[id].tsx");

@@ -40,7 +40,9 @@ const home = read("app/(tabs)/index.tsx");
 ok(/seasonFor\(new Date\(\), language\)/.test(home) && /EGG_LOOK\[egg\]/.test(home), "home uses the looks");
 ok(/variant === "paws"/.test(read("src/ui/Confetti.tsx")), "paw confetti");
 const det = read("app/report-details/[id].tsx");
-ok(/lost && animal && solved \? String\(r\.id\) : null/.test(det) && /pawConfettiKey\(reportId\)/.test(det) && /<Confetti variant="paws"/.test(det), "paws once per solved lost animal");
+// T1.9FE: now SolvedCelebration (every solved case; paws for an animal, same key).
+const cele = read("src/ui/SolvedCelebration.tsx");
+ok(/<SolvedCelebration caseId=\{solved \? String\(r\.id\) : null\} animal=\{animal\} \/>/.test(det) && /pawConfettiKey\(caseId\)/.test(cele) && /variant=\{animal \? "paws" : "pieces"\}/.test(cele), "paws once per solved animal case");
 
 const no = read("src/i18n/locales/no.ts"), en = read("src/i18n/locales/en.ts");
 const keys = ["register.egg.glasses", "register.egg.phone", "register.egg.remote", "register.egg.wallet", "home.egg.valentine", "home.egg.april", "home.egg.national"];

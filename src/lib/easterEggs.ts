@@ -85,3 +85,5 @@ export const BADGE_ICONS: Record<HiddenBadge, string> = {
 
 /** T1.9DJ: paw confetti once per solved lost-animal case (the key is per case). */
 export const pawConfettiKey = (reportId: string) => `lof.egg.pawConfetti.${reportId}`;
+// T1.9FE: confetti for any solved case, once per case on the phone.
+export const solvedConfettiKey = (reportId: string) => `lof.egg.solvedConfetti.${reportId}`;
