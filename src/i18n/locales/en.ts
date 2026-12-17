@@ -908,7 +908,7 @@ export const en = {
   "alertAreas.maximumReached": "Maximum reached",
   "alertAreas.maximumReachedBody": "You can follow up to three areas.",
   "alertAreas.nameRequired": "Name required",
-  "alertAreas.namePlaceholder": "Area name, e.g. Home",
+  "alertAreas.namePlaceholder": "e.g. Home, Cabin, Work",
   "alertAreas.allCategories": "All categories",
   "alertAreas.myLocation": "My location",
   "alertAreas.saveArea": "Save area",
@@ -2605,6 +2605,20 @@ export const en = {
   "offline.back": "Connected again",
   "offline.sendLater": "Send when you are online",
   "offline.draftSaved": "The draft is saved on the phone. You can send it when you are online again.",
+  // T1.9FC: radius stepper, numbered steps in the alert-area editor, visible case actions.
+  "radius.smaller": "Smaller area",
+  "radius.larger": "Larger area",
+  "radius.value": "Radius {{distance}}",
+  "radius.hint": "In town, 500 m–1 km is often enough. In the mountains or forest you can go larger (up to 10 km).",
+  "alertAreas.step.where": "1. Where?",
+  "alertAreas.step.size": "2. How big?",
+  "alertAreas.step.draw": "2. Draw the area",
+  "alertAreas.step.categories": "3. What do you want alerts about?",
+  "alertAreas.step.name": "4. Name the area",
+  "caseDetail.action.edit": "Edit",
+  "caseDetail.action.extend": "Extend",
+  "caseDetail.action.solved": "Solved",
+  "caseDetail.action.handedOver": "Returned",
 } as const;
 
 export type TranslationKey = keyof typeof en;

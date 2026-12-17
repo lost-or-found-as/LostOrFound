@@ -35,6 +35,7 @@ import { API_BASE_URL } from "../src/lib/config";
 import { formatDistance, formatTimeAgo } from "../src/i18n/formatters";
 import { BottomSheet, Button, ConfirmSheet, EmptyState, IconButton, InfoButton, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
+import { RadiusStepper } from "../src/ui/RadiusStepper";
 import {
   type Area,
   type AreaMode,
@@ -48,7 +49,6 @@ import {
   DEFAULT_SAVED_RADIUS,
   EXPIRIES,
   MAX_SAVED_AREAS,
-  RADII,
   areaBounds,
   areaCenter,
   areaColor,
@@ -656,6 +656,8 @@ function AlertAreasScreen() {
             </MapView>
             <View style={s.searchBox}>
               <View style={s.searchRow}>
+                {/* T1.9FC: a clear search field, like a map app, so it is not mixed up with the name. */}
+                <Ionicons name="search" size={20} color="#334155" style={s.searchIcon} />
                 <TextInput
                   style={s.searchInput}
                   value={query}
@@ -719,6 +721,7 @@ function AlertAreasScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={s.editorContent}
             >
+              <Text style={s.step} accessibilityRole="header">{t("alertAreas.step.where")}</Text>
               <View style={s.segment}>
                 {(["CIRCLE", "POLYGON"] as AreaMode[]).map((value) => (
                   <Pressable
@@ -738,23 +741,12 @@ function AlertAreasScreen() {
                 ))}
               </View>
               <Text style={s.help}>{mode === "CIRCLE" ? t("alertAreas.tapPlace") : t("alertAreas.tapPolygon")}</Text>
-              <Text style={s.label}>{t("alertAreas.nameLabel")}</Text>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder={t("alertAreas.namePlaceholder")}
-                placeholderTextColor={theme.colors.muted}
-                accessibilityLabel={t("alertAreas.nameLabel")}
-                maxLength={80}
-                style={s.input}
-              />
+              {/* T1.9FC: numbered steps (where, how big, what, name); the name comes last. */}
+              <Text style={s.step} accessibilityRole="header">
+                {mode === "CIRCLE" ? t("alertAreas.step.size") : t("alertAreas.step.draw")}
+              </Text>
               {mode === "CIRCLE" ? (
-                <>
-                  <Text style={s.label}>{t("alertAreas.radius")}</Text>
-                  <View style={s.chips}>
-                    {RADII.map((value) => chip(value, formatDistance(value, language, t), areaRadius === value, () => setAreaRadius(value)))}
-                  </View>
-                </>
+                <RadiusStepper value={areaRadius} onChange={setAreaRadius} />
               ) : (
                 <View style={s.pointRow}>
                   <Text style={s.pointCount}>{t("alertAreas.pointCount", { count: points.length })}</Text>
@@ -771,7 +763,7 @@ function AlertAreasScreen() {
                   </Pressable>
                 </View>
               )}
-              <Text style={s.label}>{t("alertAreas.categories")}</Text>
+              <Text style={s.step} accessibilityRole="header">{t("alertAreas.step.categories")}</Text>
               {categoryChips(
                 areaAllCategories,
                 areaCategories,
@@ -781,6 +773,16 @@ function AlertAreasScreen() {
                 },
                 toggleAreaCategory,
               )}
+              <Text style={s.step} accessibilityRole="header">{t("alertAreas.step.name")}</Text>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder={t("alertAreas.namePlaceholder")}
+                placeholderTextColor={theme.colors.muted}
+                accessibilityLabel={t("alertAreas.nameLabel")}
+                maxLength={80}
+                style={s.input}
+              />
               {!!editorNotice && <InlineNotice tone={editorNotice.tone} title={editorNotice.title} body={editorNotice.body} />}
               <View style={s.actions}>
                 <Button
@@ -1194,20 +1196,25 @@ const s = StyleSheet.create({
     right: 12,
     backgroundColor: theme.colors.card,
     borderRadius: 14,
-    padding: 8,
+    padding: 6,
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
     borderWidth: 1,
-    borderColor: theme.colors.fieldBorder,
+    borderColor: theme.colors.border,
   },
-  searchRow: { flexDirection: "row", gap: 8 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  searchIcon: { marginLeft: 6 },
+  step: { marginTop: 8, fontSize: 15, fontWeight: "900", color: theme.colors.text },
   searchClear: { alignSelf: "center", paddingHorizontal: 2 },
   searchInput: {
     flex: 1,
     minHeight: 44,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: theme.colors.fieldBorder,
-    paddingHorizontal: 12,
-    fontSize: 15,
+    paddingHorizontal: 4,
+    fontSize: 16,
     color: theme.colors.text,
     backgroundColor: theme.colors.inputBg,
   },

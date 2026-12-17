@@ -8,7 +8,10 @@ const { supaAdmin } = require("../supabaseClient");
 const { requireUser } = require("../mw/auth");
 const { backfillNearby } = require("../lib/nearbyBackfill");
 
-const RADII = new Set([250, 500, 1000, 3000, 5000, 10000]);
+// T1.9FC: a saved area can have any whole radius from 100 m to 10 km (radius stepper in the app).
+// The table check allows the same range (migration t1_9fc).
+const SAVED_RADIUS_M = Object.freeze({ min: 100, max: 10000 });
+const validSavedRadius = (m) => Number.isInteger(m) && m >= SAVED_RADIUS_M.min && m <= SAVED_RADIUS_M.max;
 const CURRENT_LOCATION_RADII = new Set([1000, 3000, 5000, 10000]);
 const CURRENT_LOCATION_EXPIRIES = new Set([0, 24, 72, 168]);
 
@@ -193,7 +196,7 @@ router.post("/", requireUser, async (req, res) => {
         return res.status(400).json({ error: "INVALID_COORDINATES" });
       }
 
-      if (!RADII.has(radiusM)) {
+      if (!validSavedRadius(radiusM)) {
         return res.status(400).json({ error: "INVALID_RADIUS" });
       }
     } else {
@@ -271,7 +274,7 @@ router.patch("/:id", requireUser, async (req, res) => {
         radiusM = Number(req.body?.radiusM);
         if (!validCoordinate(latitude, longitude))
           return res.status(400).json({ error: "INVALID_COORDINATES" });
-        if (!RADII.has(radiusM))
+        if (!validSavedRadius(radiusM))
           return res.status(400).json({ error: "INVALID_RADIUS" });
       } else {
         boundaryPoints = cleanBoundaryPoints(req.body?.boundaryPoints);

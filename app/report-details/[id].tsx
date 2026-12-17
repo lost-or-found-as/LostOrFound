@@ -11,6 +11,7 @@ import * as WebBrowser from "expo-web-browser";
 import { shareUrls, startSharing, stopSharing } from "../../src/lib/reportShare";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MapView, { Marker, Circle } from "react-native-maps";
 import { APP_MAP_TYPE } from "../../src/lib/mapStyle";
 import { areasRegion, SearchAreaShapes, usableAreas } from "../../src/ui/SearchAreaShapes";
@@ -91,6 +92,7 @@ type Confirm = "close" | "delete" | "extend" | "reactivate" | null;
 
 function Screen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id, created, updated, action } = useLocalSearchParams<{ id: string; created?: string; updated?: string; action?: string }>();
   // T1.9BC: a short confirmation after «Lagre endringer».
   const [updatedOpen, setUpdatedOpen] = useState(updated === "1");
@@ -415,6 +417,16 @@ function Screen() {
       onPress: () => fromMenu(() => setConfirm("close")),
     });
   menuItems.push({ key: "delete", icon: "trash-outline", label: t("caseDetail.menu.delete"), danger: true, onPress: () => fromMenu(() => setConfirm("delete")) });
+  // T1.9FC: edit, extend and solved also as buttons at the bottom, only those that can be used now
+  // (the same rules as the menu). Share, poster and delete stay under ⋯; no buttons, no bar.
+  const barActions: { key: string; label: string; primary?: boolean; onPress: () => void }[] = [];
+  for (const item of menuItems) {
+    if (item.key === "edit") barActions.push({ key: item.key, label: t("caseDetail.action.edit"), onPress: editReport });
+    else if (item.key === "extend") barActions.push({ key: item.key, label: t("caseDetail.action.extend"), onPress: () => setConfirm("extend") });
+    else if (item.key === "reactivate") barActions.push({ key: item.key, label: t("caseDetail.action.extend"), onPress: () => setConfirm("reactivate") });
+    else if (item.key === "close")
+      barActions.push({ key: item.key, label: lost ? t("caseDetail.action.solved") : t("caseDetail.action.handedOver"), primary: true, onPress: () => setConfirm("close") });
+  }
 
   const confirmCopy: Record<Exclude<Confirm, null>, { title: string; body: string; label: string; destructive?: boolean }> = {
     close: {
@@ -733,9 +745,21 @@ function Screen() {
             })}
           </View>
         )}
-
-        <Text style={s.footnote}>{t("caseDetail.menuHint")}</Text>
       </ScrollView>
+      {barActions.length > 0 && (
+        <View style={[s.actionBar, { paddingBottom: 12 + insets.bottom }]}>
+          {barActions.map((a) => (
+            <Button
+              key={a.key}
+              label={a.label}
+              variant={a.primary ? undefined : "neutral"}
+              disabled={busy}
+              onPress={a.onPress}
+              style={s.actionButton}
+            />
+          ))}
+        </View>
+      )}
       <PawCelebration reportId={pawsCase} show={paws} setShow={setPaws} />
       <ReviewAsk active={lost && solved} />
 
@@ -1015,7 +1039,16 @@ const s = StyleSheet.create({
   eventText: { flex: 1, gap: 2 },
   eventTitle: { fontSize: 14, fontWeight: "800", color: theme.colors.text },
   eventTime: { fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary },
-  footnote: { textAlign: "center", fontSize: 13, lineHeight: 19, fontWeight: "600", color: theme.colors.textSecondary, paddingHorizontal: 12 },
+  actionBar: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    backgroundColor: theme.colors.card,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+  },
+  actionButton: { flex: 1 },
   sheetTitle: { fontSize: 18, fontWeight: "900", color: theme.colors.text },
   menuItem: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 12, paddingHorizontal: 4 },
   menuItemPressed: { backgroundColor: theme.colors.divider },

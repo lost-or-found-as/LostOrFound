@@ -20,13 +20,13 @@ import { userErrorMessage } from "../../src/lib/userError";
 import { formatDistance, deviceDistanceSystem } from "../../src/i18n/formatters";
 import { Button, IconButton, InfoButton } from "../../src/ui/kit";
 import { InlineNotice } from "../../src/ui/InlineNotice";
+import { RadiusStepper } from "../../src/ui/RadiusStepper";
 import { theme } from "../../src/ui/theme";
 import { getAlertPlaces, setAlertPlaces } from "../../src/lib/alertPlacesStore";
 import { alertCircleOptions, alertRouteOptions } from "../../src/lib/alertRadius";
 
 const MAX_SEARCH_AREAS = 3;
-// T1.9CA: 100 m was too narrow; a saved 100 m area from before stays as it is.
-const RADIUS_OPTIONS = [250, 500, 1000, 2000, 5000];
+// T1.9FC: search areas use the radius stepper (100 m to 10 km) instead of fixed sizes.
 // T1.9BG: an area alert reaches further than a search area; a route is at most 2 km each side.
 // T1.9DT: the largest area alert is about 5 km: 1, 2, 3, 5 km, or ½, 1, 2, 3 miles on phones that
 // use miles (USA, UK). Routes at most 2 km (1 mile) each side.
@@ -591,25 +591,28 @@ export default function MapPickerScreen() {
 
         {(editableRadius || (!selectedArea && mode !== "POLYGON")) && (
           <>
-            <View style={styles.radiusRow}>
-              {(isAlert
-                ? selectedArea?.kind === "ROUTE" || (!selectedArea && mode === "ROUTE") ? ALERT_ROUTE_OPTIONS : ALERT_CIRCLE_OPTIONS
-                : RADIUS_OPTIONS
-              ).map((m) => {
-                const active = displayedRadius === m;
-                return (
-                  <Pressable
-                    key={m}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => changeSelectedRadius(m)}
-                    style={[styles.radius, active && styles.radiusActive]}
-                  >
-                    <Text style={[styles.radiusText, active && styles.radiusTextActive]}>{distance(m)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            {/* T1.9FC: a lost case picks any size from 100 m to 10 km; an area alert keeps its priced sizes. */}
+            {!isAlert ? (
+              <RadiusStepper value={Number(displayedRadius) || 500} onChange={changeSelectedRadius} />
+            ) : (
+              <View style={styles.radiusRow}>
+                {(selectedArea?.kind === "ROUTE" || (!selectedArea && mode === "ROUTE") ? ALERT_ROUTE_OPTIONS : ALERT_CIRCLE_OPTIONS
+                ).map((m) => {
+                  const active = displayedRadius === m;
+                  return (
+                    <Pressable
+                      key={m}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => changeSelectedRadius(m)}
+                      style={[styles.radius, active && styles.radiusActive]}
+                    >
+                      <Text style={[styles.radiusText, active && styles.radiusTextActive]}>{distance(m)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
             <Text style={styles.radiusHelp}>{radiusHelp()}</Text>
           </>
         )}
