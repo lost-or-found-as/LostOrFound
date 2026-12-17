@@ -2606,6 +2606,7 @@ export const no: TranslationDictionary = {
   "radius.larger": "Større område",
   "radius.value": "Radius {{distance}}",
   "radius.hint": "I by holder ofte 500 m–1 km. På fjellet og i skogen kan du gå større (opptil 10 km).",
+  "radius.routeHint": "Bredden på hver side av ruten. Langs en vei eller sti holder ofte 50–100 m.",
   "alertAreas.step.where": "1. Hvor?",
   "alertAreas.step.size": "2. Hvor stort?",
   "alertAreas.step.draw": "2. Tegn området",

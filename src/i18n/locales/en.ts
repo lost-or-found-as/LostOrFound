@@ -2610,6 +2610,7 @@ export const en = {
   "radius.larger": "Larger area",
   "radius.value": "Radius {{distance}}",
   "radius.hint": "In town, 500 m–1 km is often enough. In the mountains or forest you can go larger (up to 10 km).",
+  "radius.routeHint": "The width on each side of the route. Along a road or path, 50–100 m is often enough.",
   "alertAreas.step.where": "1. Where?",
   "alertAreas.step.size": "2. How big?",
   "alertAreas.step.draw": "2. Draw the area",

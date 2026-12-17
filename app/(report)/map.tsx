@@ -21,6 +21,7 @@ import { formatDistance, deviceDistanceSystem } from "../../src/i18n/formatters"
 import { Button, IconButton, InfoButton } from "../../src/ui/kit";
 import { InlineNotice } from "../../src/ui/InlineNotice";
 import { RadiusStepper } from "../../src/ui/RadiusStepper";
+import { CIRCLE_SCALE, ROUTE_SCALE, ROUTE_START_WIDTH } from "../../src/lib/radiusSteps";
 import { theme } from "../../src/ui/theme";
 import { getAlertPlaces, setAlertPlaces } from "../../src/lib/alertPlacesStore";
 import { alertCircleOptions, alertRouteOptions } from "../../src/lib/alertRadius";
@@ -85,6 +86,7 @@ export default function MapPickerScreen() {
   const selectedArea = areas.find((area) => area.id === selectedAreaId) ?? null;
   const atLimit = areas.length >= MAX_SEARCH_AREAS;
   const editableRadius = selectedArea?.kind === "CIRCLE" || selectedArea?.kind === "ROUTE";
+  const routeOpen = selectedArea ? selectedArea.kind === "ROUTE" : mode === "ROUTE";
   const displayedRadius = editableRadius ? selectedArea?.radiusMeters ?? radius : radius;
   const distance = (meters: number | null | undefined) => formatDistance(meters, language, t);
 
@@ -155,6 +157,9 @@ export default function MapPickerScreen() {
     clearNotice();
     setMode(next);
     setWorkingPoints([]);
+    // T1.9FD: a new route starts narrow (100 m each side); a place starts at 500 m again.
+    if (!isAlert && next === "ROUTE") setRadius(ROUTE_START_WIDTH);
+    if (!isAlert && next === "CIRCLE") setRadius((r) => (r < CIRCLE_SCALE.min ? 500 : r));
   };
 
   const stopAndSelect = (event: any, id: string) => {
@@ -593,7 +598,12 @@ export default function MapPickerScreen() {
           <>
             {/* T1.9FC: a lost case picks any size from 100 m to 10 km; an area alert keeps its priced sizes. */}
             {!isAlert ? (
-              <RadiusStepper value={Number(displayedRadius) || 500} onChange={changeSelectedRadius} />
+              <RadiusStepper
+                value={Number(displayedRadius) || 500}
+                onChange={changeSelectedRadius}
+                scale={routeOpen ? ROUTE_SCALE : CIRCLE_SCALE}
+                hintKey={routeOpen ? "radius.routeHint" : "radius.hint"}
+              />
             ) : (
               <View style={styles.radiusRow}>
                 {(selectedArea?.kind === "ROUTE" || (!selectedArea && mode === "ROUTE") ? ALERT_ROUTE_OPTIONS : ALERT_CIRCLE_OPTIONS

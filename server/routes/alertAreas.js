@@ -12,7 +12,9 @@ const { backfillNearby } = require("../lib/nearbyBackfill");
 // The table check allows the same range (migration t1_9fc).
 const SAVED_RADIUS_M = Object.freeze({ min: 100, max: 10000 });
 const validSavedRadius = (m) => Number.isInteger(m) && m >= SAVED_RADIUS_M.min && m <= SAVED_RADIUS_M.max;
-const CURRENT_LOCATION_RADII = new Set([1000, 3000, 5000, 10000]);
+// T1.9FD: «where I am» from 500 m to 10 km, any whole metre (was 1, 3, 5 or 10 km).
+const CURRENT_RADIUS_M = Object.freeze({ min: 500, max: 10000 });
+const validCurrentRadius = (m) => Number.isInteger(m) && m >= CURRENT_RADIUS_M.min && m <= CURRENT_RADIUS_M.max;
 const CURRENT_LOCATION_EXPIRIES = new Set([0, 24, 72, 168]);
 
 const cleanCategories = (value) =>
@@ -74,7 +76,7 @@ router.put("/current-location", requireUser, async (req, res) => {
     const keepExpiry = req.body?.keepExpiry === true;
     if (!validCoordinate(latitude, longitude))
       return res.status(400).json({ error: "INVALID_COORDINATES" });
-    if (!CURRENT_LOCATION_RADII.has(radiusM))
+    if (!validCurrentRadius(radiusM))
       return res.status(400).json({ error: "INVALID_RADIUS" });
     if (!CURRENT_LOCATION_EXPIRIES.has(expiryHours))
       return res.status(400).json({ error: "INVALID_EXPIRY" });

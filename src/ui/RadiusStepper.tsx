@@ -6,30 +6,32 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../i18n/I18nProvider";
 import { formatDistance } from "../i18n/formatters";
-import { RADIUS_MAX_M, RADIUS_MIN_M, RADIUS_QUICK_M, stepRadius } from "../lib/radiusSteps";
+import { CIRCLE_SCALE, stepRadius, type RadiusScale } from "../lib/radiusSteps";
+import type { TranslationKey } from "../i18n/locales/en";
 import { theme } from "./theme";
 
 type Props = {
   value: number;
   onChange: (meters: number) => void;
-  min?: number;
-  max?: number;
-  /** Hide the town / mountain hint where the screen already explains the size. */
-  hint?: boolean;
+  /** T1.9FD: a place, a route's width or «where I am»; see radiusSteps. */
+  scale?: RadiusScale;
+  /** The hint under the stepper; null hides it. */
+  hintKey?: TranslationKey | null;
 };
 
-export function RadiusStepper({ value, onChange, min = RADIUS_MIN_M, max = RADIUS_MAX_M, hint = true }: Props) {
+export function RadiusStepper({ value, onChange, scale = CIRCLE_SCALE, hintKey = "radius.hint" }: Props) {
+  const { min, max } = scale;
   const { t, language } = useI18n();
   const label = formatDistance(value, language, t);
   const canDown = value > min;
   const canUp = value < max;
-  const down = () => canDown && onChange(stepRadius(value, -1, min, max));
-  const up = () => canUp && onChange(stepRadius(value, 1, min, max));
+  const down = () => canDown && onChange(stepRadius(value, -1, scale));
+  const up = () => canUp && onChange(stepRadius(value, 1, scale));
 
   return (
     <View style={s.wrap}>
       <View style={s.quick}>
-        {RADIUS_QUICK_M.map((m) => {
+        {scale.quick.map((m) => {
           const on = value === m;
           return (
             <Pressable
@@ -82,7 +84,7 @@ export function RadiusStepper({ value, onChange, min = RADIUS_MIN_M, max = RADIU
           <Ionicons name="add" size={24} color={canUp ? theme.colors.unread : theme.colors.muted} />
         </Pressable>
       </View>
-      {hint && <Text style={s.hint}>{t("radius.hint")}</Text>}
+      {!!hintKey && <Text style={s.hint}>{t(hintKey)}</Text>}
     </View>
   );
 }

@@ -18,7 +18,7 @@ const map = read("app/(report)/map.tsx");
 ok(/const placeOpen = selectedArea \? selectedArea\.kind === "CIRCLE" : mode === "CIRCLE";\s*if \(isFound \|\| placeOpen\) placePoint\(point\);/.test(map), "my location places a pin with Sted open");
 // T1.9FC: search areas now use the radius stepper (100 m to 10 km, by the owner's choice); the
 // area-alert route sizes are unchanged.
-ok(/<RadiusStepper value=/.test(map) && /ALERT_ROUTE_METRIC = \[250, 500, 1000, 2000\]/.test(read("src/lib/alertRadius.ts")), "radius stepper; alert routes unchanged");
+ok(/<RadiusStepper\s+value=/.test(map) && /ALERT_ROUTE_METRIC = \[250, 500, 1000, 2000\]/.test(read("src/lib/alertRadius.ts")), "radius stepper; alert routes unchanged");
 ok(/onPress=\{\(\) => deleteArea\(area\.id\)\}/.test(map) && /name="trash-outline"/.test(map), "a bin on each area");
 ok(!/selectedBar|deleteSelected|styles\.deleteButton/.test(map), "the big delete box is gone");
 ok(/label=\{t\("report\.map\.saveAndBack"\)\} variant="brand"/.test(map) && /saveButton: \{ flex: 1\.4 \}/.test(map), "save is the main, wider button");

@@ -36,6 +36,7 @@ import { formatDistance, formatTimeAgo } from "../src/i18n/formatters";
 import { BottomSheet, Button, ConfirmSheet, EmptyState, IconButton, InfoButton, ScreenHeader } from "../src/ui/kit";
 import { InlineNotice } from "../src/ui/InlineNotice";
 import { RadiusStepper } from "../src/ui/RadiusStepper";
+import { CURRENT_LOCATION_SCALE } from "../src/lib/radiusSteps";
 import {
   type Area,
   type AreaMode,
@@ -44,7 +45,6 @@ import {
   CATEGORIES,
   CATEGORY_LABEL_KEYS,
   CURRENT_LOCATION_COLOR,
-  CURRENT_LOCATION_RADII,
   DEFAULT_CURRENT_SETTINGS,
   DEFAULT_SAVED_RADIUS,
   EXPIRIES,
@@ -955,9 +955,8 @@ function AlertAreasScreen() {
                 {current?.active && (
                   <>
                     <Text style={s.label}>{t("alertAreas.radius")}</Text>
-                    <View style={s.chips}>
-                      {CURRENT_LOCATION_RADII.map((v) => chip(v, formatDistance(v, language, t), radius === v, () => setRadius(v)))}
-                    </View>
+                    {/* T1.9FD: the same stepper, from 500 m (was 1 km at least). */}
+                    <RadiusStepper value={radius} onChange={setRadius} scale={CURRENT_LOCATION_SCALE} hintKey={null} />
                     <Text style={s.label}>{t("alertAreas.categories")}</Text>
                     {categoryChips(
                       allCategories,

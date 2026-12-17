@@ -30,7 +30,7 @@ ok(RADIUS_QUICK_M.join(",") === "500,1000,3000", "quick picks");
 
 // Screens
 const stepper = read("src/ui/RadiusStepper.tsx");
-ok(/accessibilityRole="adjustable"/.test(stepper) && /t\("radius\.hint"\)/.test(stepper), "stepper is adjustable and has the hint");
+ok(/accessibilityRole="adjustable"/.test(stepper) && /hintKey = "radius\.hint"/.test(stepper), "stepper is adjustable and has the hint");
 const areas = read("app/alert-areas.tsx");
 ok(/<RadiusStepper value=\{areaRadius\} onChange=\{setAreaRadius\} \/>/.test(areas), "alert-area editor uses the stepper");
 const iWhere = areas.indexOf('t("alertAreas.step.where")');
