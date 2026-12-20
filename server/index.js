@@ -285,6 +285,7 @@ try { const tagPageRoutes=require("./routes/tagPages"); app.use("/t",tagPageRout
 try { const liveRoutes=require("./routes/liveActivities"); app.use("/live-activities",liveRoutes); console.log("[BOOT] Mounted /live-activities routes"); } catch(e){ console.warn("[BOOT] /live-activities NOT mounted:",e?.message||e); }
 // T1.9FG: business portal (hidden behind ORG_PORTAL_ENABLED).
 try { const orgRoutes=require("./routes/org"); app.use("/org",orgRoutes); console.log("[BOOT] Mounted /org routes"); } catch(e){ console.warn("[BOOT] /org NOT mounted:",e?.message||e); }
+try { const portalRoutes=require("./routes/portal"); app.use("/portal",portalRoutes); console.log("[BOOT] Mounted /portal"); } catch(e){ console.warn("[BOOT] /portal NOT mounted:",e?.message||e); }
 
 // ---- Mount /geo ----
 try {

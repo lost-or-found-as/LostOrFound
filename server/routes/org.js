@@ -9,13 +9,14 @@
 const express = require("express");
 const { supaAdmin } = require("../supabaseClient");
 const { requireUser } = require("../mw/auth");
-const { requireAdmin } = require("../mw/admin");
+const { requireAdmin, adminAccess } = require("../mw/admin");
 const orgs = require("../lib/orgs");
 
 const router = express.Router();
 
 const enabled = () => String(process.env.ORG_PORTAL_ENABLED || "").toLowerCase() === "true";
-const portalUrl = () => String(process.env.ORG_PORTAL_URL || "https://bedrift.lostorfound.app").replace(/\/+$/, "");
+// The portal's address, e.g. https://<api host>/portal while it is hidden.
+const portalUrl = () => String(process.env.ORG_PORTAL_URL || "https://api.lostorfound.app/portal").replace(/\/+$/, "");
 
 // Hidden: without the flag the routes do not exist.
 router.use((req, res, next) => (enabled() ? next() : res.status(404).json({ error: "NOT_FOUND" })));
@@ -28,7 +29,11 @@ const fail = (res, e, fallback) => {
 
 router.get("/me", requireUser, async (req, res) => {
   try {
-    return res.json({ organizations: await orgs.membershipsFor(supaAdmin, req.user.id) });
+    return res.json({
+      organizations: await orgs.membershipsFor(supaAdmin, req.user.id),
+      // Only Lost or Found's own admins create organizations (the portal shows the form to them).
+      platformAdmin: adminAccess(req.user.id, req.authAal) === "ok",
+    });
   } catch (e) {
     return fail(res, e, "ORG_LOAD_FAILED");
   }
@@ -76,7 +81,7 @@ router.post("/:orgId/invites", requireUser, orgs.requireOrgMember({ role: "ADMIN
   try {
     const invite = await orgs.createInvite(supaAdmin, { orgId: req.org.id, email: req.body?.email, role: req.body?.role, createdBy: req.user.id });
     // The token is shown once, in the link; it is never stored in plain text.
-    return res.status(201).json({ invite: { id: invite.id, email: invite.email, role: invite.role, expiresAt: invite.expiresAt, link: `${portalUrl()}/invite#${invite.token}` } });
+    return res.status(201).json({ invite: { id: invite.id, email: invite.email, role: invite.role, expiresAt: invite.expiresAt, link: `${portalUrl()}/#/invite/${invite.token}` } });
   } catch (e) {
     return fail(res, e, "INVITE_CREATE_FAILED");
   }

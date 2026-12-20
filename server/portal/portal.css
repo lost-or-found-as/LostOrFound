@@ -1,0 +1,45 @@
+/* T1.9FG-FH: business portal. Same colours as the app. */
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0F172A;background:#F1F5F9}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+.shell{min-height:100vh;display:flex;flex-wrap:wrap}
+.side{flex:1 1 220px;max-width:240px;background:#0F172A;color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{font-size:18px;font-weight:900;padding:4px 10px 0}
+.orgname{color:#94A3B8;font-size:13px;padding:0 10px 14px}
+.nav{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;color:#CBD5E1}
+.nav:hover{color:#fff;background:#1E293B}
+.nav.on{background:#1D4ED8;color:#fff;font-weight:800}
+.side .foot{margin-top:auto;color:#94A3B8;font-size:13px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.linkbtn{background:none;border:0;color:#CBD5E1;font:inherit;text-align:left;padding:0;cursor:pointer;text-decoration:underline}
+.main{flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:26px;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding:20px 16px}}
+.tile,.card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px}
+.tile .l{font-size:13px;font-weight:700;color:#475569}.tile .v{font-size:26px;font-weight:900;margin-top:4px}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #94A3B8;border-radius:12px;padding:0 12px;min-height:44px}
+.search input{border:0;outline:0;flex:1;font:inherit;font-size:15px;background:transparent}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#334155;cursor:pointer}
+.chip.on{background:#0F172A;border-color:#0F172A;color:#fff}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.st-NEW{background:#E2E8F0;color:#334155}.st-MATCH{background:#DBEAFE;color:#1E3A8A}.st-EXPIRING{background:#FFE4E6;color:#9F1239}.st-HANDED_OVER{background:#DCFCE7;color:#14532D}
+.tablebox{background:#fff;border:1px solid #E2E8F0;border-radius:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+th{text-align:left;color:#475569;font-size:13px;padding:12px}
+td{padding:12px;border-top:1px solid #E2E8F0}
+td.muted{color:#475569}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#1D4ED8;color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:#0F172A;border:1px solid #94A3B8}
+.btn:disabled{opacity:.6;cursor:default}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:#475569}
+input[type=email],input[type=text],select{min-height:44px;border:1px solid #94A3B8;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;color:#0F172A;background:#fff}
+.notice{padding:12px 14px;border-radius:12px;font-size:14px;line-height:20px}
+.notice.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A}
+.notice.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
+.notice.err{background:#FFF1F2;border:1px solid #FECDD3;color:#881337}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:420px;background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.sub{color:#475569;font-size:15px;margin:0}
+.or{text-align:center;color:#475569;font-size:13px}
+.linkout{word-break:break-all;font-size:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px}
