@@ -12,6 +12,8 @@ const DAY_MS = 24 * HOUR_MS;
 // rule (2 per week) in routes/reports.js.
 const LIMITS = Object.freeze({
   foundReports: { account: 5, guest: 2, windowMs: DAY_MS, code: "FOUND_REPORT_DAILY_LIMIT" },
+  // T1.9FI: an organization (hotel, school, centre) registers many found items a day.
+  orgFoundReports: { account: 300, guest: 0, windowMs: DAY_MS, code: "FOUND_REPORT_DAILY_LIMIT" },
   messagesPerMinute: { account: 30, windowMs: 60 * 1000, code: "MESSAGE_RATE_LIMIT" },
   messagesPerDay: { account: 500, windowMs: DAY_MS, code: "MESSAGE_RATE_LIMIT" },
   observations: { account: 20, guest: 20, windowMs: DAY_MS, code: "OBSERVATION_DAILY_LIMIT" },

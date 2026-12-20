@@ -17,6 +17,10 @@ function isAnonymousUser(user) {
 
 function authenticate({ allowGuest }) {
   return async function authMiddleware(req, res, next) {
+    // T1.9FI: a portal member acting for an organization was checked by /org (requireUser and
+    // membership), which then set req.user to the organization's account. Only server code sets
+    // req.orgActing; nothing a client sends can.
+    if (req.orgActing && req.user?.id) return next();
     try {
       const auth = req.header("Authorization") || "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;

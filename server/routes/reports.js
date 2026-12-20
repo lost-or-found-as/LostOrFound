@@ -508,7 +508,7 @@ router.post("/", requireUserOrGuest, async (req, res) => {
     // T1.9L: found reports per day (accounts 5, guests 2).
     if (normalizedType === "FOUND") {
       const found = await checkLimit(supaAdmin, {
-        name: "foundReports",
+        name: req.orgActing ? "orgFoundReports" : "foundReports",
         table: "report_creation_events",
         column: "user_id",
         userId: user.id,
@@ -591,6 +591,8 @@ router.post("/", requireUserOrGuest, async (req, res) => {
       ...Object.fromEntries(Object.entries(petFields).filter(([, v]) => v != null)),
       // T1.9AW: only sent when set, like the pet fields.
       ...(itemSize ? { item_size: itemSize } : {}),
+      // T1.9FI: which portal member registered it for the organization.
+      ...(req.orgActing ? { registered_by: req.orgActing.memberUserId } : {}),
     };
 
     const { data, error } = await supaAdmin

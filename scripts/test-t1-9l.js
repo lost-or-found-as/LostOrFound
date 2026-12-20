@@ -92,7 +92,7 @@ function fakeDb(count) {
 
   // 3. Wiring.
   const reports = read("server/routes/reports.js");
-  ok(/name: "foundReports",[\s\S]{0,200}filters: \{ report_type: "FOUND" \}/.test(reports) && /isGuest: isAnonymousUser\(user\)/.test(reports), "found report limit in create");
+  ok(/name: req\.orgActing \? "orgFoundReports" : "foundReports",[\s\S]{0,200}filters: \{ report_type: "FOUND" \}/.test(reports) && /isGuest: isAnonymousUser\(user\)/.test(reports), "found report limit in create");
   ok(/for \(const name of \["messagesPerMinute", "messagesPerDay"\]\)/.test(read("server/routes/matches.js")), "chat limits");
   ok(/checkLimit\(supaAdmin,\{name:"observations"/.test(read("server/routes/observations.js")), "observation limit");
   ok(/app\.use\(ipRateLimit\(\{ windowMs: 60 \* 1000, max: 300 \}\)\)/.test(read("server/index.js")), "flood guard on all routes");

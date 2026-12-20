@@ -12,6 +12,7 @@ const { requireUserOrGuest } = require("../mw/auth");
 const analysis = require("../lib/imageAnalysis");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const ORG_DAILY_LIMIT = 300;
 
 async function usedToday(userId) {
   const { count, error } = await supaAdmin
@@ -43,7 +44,8 @@ router.post("/", requireUserOrGuest, async (req, res) => {
   try {
     // T1.9AV: test accounts in IMAGE_ANALYSIS_UNLIMITED_USER_IDS skip the daily limit; guests never do.
     if (isGuest || !analysis.unlimitedUser(userId)) {
-      const limit = isGuest ? analysis.DAILY_LIMIT.guest : analysis.DAILY_LIMIT.account;
+      // T1.9FI: an organization registering many items gets the larger organization limit.
+      const limit = isGuest ? analysis.DAILY_LIMIT.guest : req.orgActing ? ORG_DAILY_LIMIT : analysis.DAILY_LIMIT.account;
       const used = await usedToday(userId);
       if (used >= limit) return res.status(429).json({ error: "IMAGE_ANALYSIS_DAILY_LIMIT", limit, used });
     }

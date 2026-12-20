@@ -62,7 +62,7 @@ function shell(active, inner) {
   const nav = (key, href) => `<a class="nav${active === key ? " on" : ""}" href="${href}">${t(`nav.${key}`)}</a>`;
   app.innerHTML = `<div class="shell"><nav class="side" aria-label="${t("app.title")}">
 <div class="brand">Lost or Found</div><div class="orgname">${esc(org?.name || "")}</div>
-${state.orgId ? nav("overview", `#/org/${state.orgId}`) + nav("members", `#/org/${state.orgId}/members`) : ""}
+${state.orgId ? nav("overview", `#/org/${state.orgId}`) + nav("register", `#/org/${state.orgId}/register`) + nav("members", `#/org/${state.orgId}/members`) + (org?.role === "ADMIN" ? nav("settings", `#/org/${state.orgId}/settings`) : "") : ""}
 ${state.me?.platformAdmin ? nav("newOrg", "#/new-org") : ""}
 ${(state.me?.organizations?.length || 0) > 1 ? nav("switch", "#/") : ""}
 <div class="foot"><span>${t("nav.signedInAs", { email: state.session?.user?.email || "" })}</span><button class="linkbtn" id="logout">${t("nav.logout")}</button></div>
@@ -204,6 +204,221 @@ function inviteScreen(token) {
   };
 }
 
+
+// ---------- T1.9FI: settings (where lost property is kept) ----------
+
+function settings(orgId) {
+  state.orgId = orgId;
+  const org = state.me?.organizations?.find((o) => o.organizationId === orgId);
+  shell("settings", `<h1>${t("settings.title")}</h1><div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+<h2 style="margin:0;font-size:18px">${t("settings.place")}</h2><p class="sub">${t("settings.placeBody")}</p>
+<div class="notice info" id="cur">${org?.address ? t("settings.current", { address: org.address }) : t("settings.none")}</div>
+<form class="row" id="ps" style="align-items:end"><label style="flex:1 1 280px">${t("settings.search")}<input type="text" name="q" minlength="3" required></label><button class="btn" type="submit">${t("settings.searchButton")}</button></form>
+<div id="hits" style="display:flex;flex-direction:column;gap:6px"></div></div>`);
+  document.getElementById("ps").onsubmit = async (e) => {
+    e.preventDefault();
+    const q = new FormData(e.target).get("q");
+    const hits = document.getElementById("hits");
+    hits.innerHTML = `<p class="sub">${t("common.loading")}</p>`;
+    try {
+      const { results } = await api(`/org/${orgId}/as/geo/search?q=${encodeURIComponent(q)}&language=${state.lang}&region=no`);
+      const list = (results || []).filter((r) => Number.isFinite(r.latitude) && Number.isFinite(r.longitude));
+      if (!list.length) { hits.innerHTML = `<div class="notice info">${t("settings.noResults")}</div>`; return; }
+      hits.innerHTML = list.map((r, i) => `<button class="btn ghost" style="justify-content:flex-start;text-align:left" data-i="${i}">${esc(r.label)}</button>`).join("");
+      hits.querySelectorAll("[data-i]").forEach((b) => (b.onclick = async () => {
+        const r = list[Number(b.dataset.i)];
+        try {
+          await api(`/org/${orgId}`, { method: "PATCH", body: JSON.stringify({ address: r.label, lat: r.latitude, lng: r.longitude }) });
+          state.me = await api("/org/me");
+          document.getElementById("cur").innerHTML = `${t("settings.saved")} ${t("settings.current", { address: r.label })}`;
+          hits.innerHTML = "";
+        } catch (err) {
+          hits.innerHTML = `<div class="notice err">${errorText(err.code)}</div>`;
+        }
+      }));
+    } catch (err) {
+      hits.innerHTML = `<div class="notice err">${errorText(err.code)}</div>`;
+    }
+  };
+}
+
+// ---------- T1.9FI: register many found items ----------
+
+async function loadCatalog() {
+  if (!state.catalog) state.catalog = await api("/org/catalog");
+  return state.catalog;
+}
+
+const nameIn = (entry) => (entry ? entry[state.lang] || entry.en || "" : "");
+
+/** A JPEG copy of the photo, at most `max` px on the long side. */
+function jpegCopy(file, max, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("IMAGE_INVALID"))), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("IMAGE_INVALID")); };
+    img.src = url;
+  });
+}
+const toBase64 = (blob) => new Promise((resolve) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(",")[1] || "");
+  r.readAsDataURL(blob);
+});
+
+async function register(orgId) {
+  state.orgId = orgId;
+  const org = state.me?.organizations?.find((o) => o.organizationId === orgId);
+  if (!org?.hasPlace) {
+    shell("register", `<h1>${t("register.title")}</h1><div class="notice info">${t("register.needPlace")}</div>${org?.role === "ADMIN" ? `<a class="btn" href="#/org/${orgId}/settings" style="align-self:flex-start">${t("nav.settings")}</a>` : ""}`);
+    return;
+  }
+  shell("register", `<p class="sub">${t("common.loading")}</p>`);
+  try { await loadCatalog(); } catch (e) { shell("register", `<div class="notice err">${errorText(e.code)}</div>`); return; }
+  state.cards = [];
+  state.common = { place: "", date: new Date().toISOString().slice(0, 10) };
+  drawRegister(org);
+}
+
+function cardHtml(c, i) {
+  const cat = state.catalog;
+  const cats = Object.entries(cat.categories).sort((a, b) => nameIn(a[1]).localeCompare(nameIn(b[1])));
+  const items = Object.entries(cat.items).filter(([k]) => (cat.itemCategories[k] || []).includes(c.category)).sort((a, b) => nameIn(a[1]).localeCompare(nameIn(b[1])));
+  const colors = Object.entries(cat.colors);
+  const opt = (v, label, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(label)}</option>`;
+  const badge = c.status === "analysing" ? t("register.analysing") : c.status === "saved" ? t("register.saved") : c.status === "error" ? `${t("register.failed")}: ${errorText(c.error)}` : c.suggested ? t("register.suggested") : t("register.noSuggestion");
+  const tone = c.status === "saved" ? "ok" : c.status === "error" ? "err" : "info";
+  const off = c.status === "saving" || c.status === "saved" ? " disabled" : "";
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px" data-card="${i}">
+<img src="${c.url}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;background:#CBD5E1">
+<label>${t("register.item")}<input type="text" data-k="title" value="${esc(c.title)}" maxlength="80"${off}></label>
+<label>${t("register.category")}<select data-k="category"${off}>${opt("", "–", !c.category)}${cats.map(([k, v]) => opt(k, nameIn(v), k === c.category)).join("")}</select></label>
+<label>${t("register.type")}<select data-k="item"${off}>${opt("", t("register.unknown"), !c.item)}${items.map(([k, v]) => opt(k, nameIn(v), k === c.item)).join("")}</select></label>
+<label>${t("register.color")}<select data-k="color"${off}>${opt("", t("register.unknown"), !c.color)}${colors.map(([k, v]) => opt(k, nameIn(v), k === c.color)).join("")}</select></label>
+<label>${t("register.description")}<input type="text" data-k="description" value="${esc(c.description)}" maxlength="300"${off}></label>
+<div class="notice ${tone}" style="font-size:12px;padding:6px 8px">${badge}</div>
+${c.status === "saved" ? "" : `<button class="btn ghost" type="button" data-rm="${i}"${off}>${t("register.remove")}</button>`}
+</div>`;
+}
+
+function drawRegister(org) {
+  const pending = state.cards.filter((c) => c.status !== "saved");
+  const busy = state.cards.some((c) => c.status === "saving");
+  shell("register", `<h1>${t("register.title")}</h1>
+<label class="card" style="border:2px dashed #94A3B8;cursor:pointer;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap">
+<span style="flex:1 1 280px"><span style="display:block;font-size:17px;font-weight:800;color:#0F172A">${t("register.drop")}</span><span class="sub">${t("register.dropBody")}</span></span>
+<span class="btn ghost">${t("register.choose")}</span><input id="files" type="file" accept="image/*" multiple style="position:absolute;left:-9999px"></label>
+<div class="row" style="align-items:end">
+<label style="flex:1 1 280px">${t("register.place")}<input type="text" id="place" value="${esc(state.common.place)}" placeholder="${t("register.placeHint")}" maxlength="80"></label>
+<label style="flex:0 1 200px">${t("register.date")}<input type="date" id="date" value="${esc(state.common.date)}" style="min-height:44px;border:1px solid #94A3B8;border-radius:12px;padding:0 12px;font:inherit"></label>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">${state.cards.map(cardHtml).join("")}</div>
+<div id="regMsg"></div>
+${pending.length ? `<div class="row" style="justify-content:flex-end"><button class="btn" id="saveAll"${busy ? " disabled" : ""}>${busy ? t("register.saving") : t("register.saveAll", { count: pending.length })}</button></div>` : ""}`);
+  document.getElementById("files").onchange = (e) => addFiles([...e.target.files], org);
+  document.getElementById("place").oninput = (e) => (state.common.place = e.target.value);
+  document.getElementById("date").oninput = (e) => (state.common.date = e.target.value);
+  document.querySelectorAll("[data-card]").forEach((el) => {
+    const c = state.cards[Number(el.dataset.card)];
+    el.querySelectorAll("[data-k]").forEach((input) => {
+      input.onchange = () => {
+        c[input.dataset.k] = input.value;
+        if (input.dataset.k === "category") { c.item = ""; drawRegister(org); }
+        if (input.dataset.k === "item" && input.value) { c.title = nameIn(state.catalog.items[input.value]); drawRegister(org); }
+      };
+      if (input.tagName === "INPUT") input.oninput = () => (c[input.dataset.k] = input.value);
+    });
+  });
+  document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { state.cards.splice(Number(b.dataset.rm), 1); drawRegister(org); }));
+  const save = document.getElementById("saveAll");
+  if (save) save.onclick = () => saveAll(org);
+}
+
+async function addFiles(files, org) {
+  for (const file of files.slice(0, 40)) {
+    const card = { file, url: URL.createObjectURL(file), title: "", category: "", item: "", color: "", description: "", status: "analysing", suggested: false };
+    state.cards.push(card);
+  }
+  drawRegister(org);
+  // One photo at a time, so the server is not flooded.
+  for (const card of state.cards.filter((c) => c.status === "analysing")) {
+    try {
+      card.upload = await jpegCopy(card.file, 1600, 0.82);
+      const small = await jpegCopy(card.file, 768, 0.7);
+      const { suggestion, status } = await api(`/org/${state.orgId}/as/image-analysis`, { method: "POST", body: JSON.stringify({ images: [await toBase64(small)] }) });
+      if (status !== "NO_ITEM" && suggestion?.category) {
+        card.category = suggestion.category;
+        card.item = suggestion.item || "";
+        card.color = (suggestion.colors || [])[0] || "";
+        card.title = suggestion.item ? nameIn(state.catalog.items[suggestion.item]) : nameIn(state.catalog.categories[suggestion.category]);
+        card.suggested = true;
+      }
+    } catch {
+      // No suggestion: the member fills in the fields; the photo is still used.
+      if (!card.upload) card.upload = card.file;
+    }
+    card.status = "ready";
+    drawRegister(org);
+  }
+}
+
+async function saveAll(org) {
+  const todo = state.cards.filter((c) => c.status === "ready" || c.status === "error");
+  if (todo.some((c) => !c.category || c.title.trim().length < 2)) {
+    document.getElementById("regMsg").innerHTML = `<div class="notice err">${t("register.missing")}</div>`;
+    return;
+  }
+  const place = state.common.place.trim();
+  const occurredAt = new Date(`${state.common.date || new Date().toISOString().slice(0, 10)}T12:00:00`).toISOString();
+  for (const c of todo) {
+    c.status = "saving";
+    drawRegister(org);
+    try {
+      c.requestId = c.requestId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      const { report } = await api(`/org/${state.orgId}/as/reports`, {
+        method: "POST",
+        body: JSON.stringify({
+          type: "FOUND",
+          category: c.category,
+          subcategory_key: c.item || null,
+          title: c.title.trim(),
+          description: c.description.trim() || null,
+          color: c.color || null,
+          occurred_at: occurredAt,
+          lat: org.lat,
+          lng: org.lng,
+          location_label: place ? `${org.name}, ${place}` : org.name,
+          custody: "HANDED_IN",
+          custody_place: org.name,
+          client_request_id: c.requestId,
+        }),
+      });
+      if (!c.photoSaved) {
+        const signed = await api(`/org/${state.orgId}/as/storage/signed-upload`, { method: "POST", body: JSON.stringify({ reportId: report.id, ext: "jpg" }) });
+        const put = await fetch(signed.signedUrl, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: c.upload || c.file });
+        if (!put.ok) throw Object.assign(new Error("IMAGE_UPLOAD_FAILED"), { code: "IMAGE_UPLOAD_FAILED" });
+        await api(`/org/${state.orgId}/as/reports/${report.id}/images`, { method: "POST", body: JSON.stringify({ path: signed.path, sort_order: 0 }) });
+        c.photoSaved = true;
+      }
+      c.status = "saved";
+    } catch (e) {
+      c.status = "error";
+      c.error = e.code || "common";
+    }
+    drawRegister(org);
+  }
+  if (state.cards.every((c) => c.status === "saved")) document.getElementById("regMsg").innerHTML = `<div class="notice ok">${t("register.allSaved")}</div>`;
+}
+
 // ---------- Routing ----------
 
 async function route() {
@@ -230,6 +445,8 @@ async function route() {
   let m;
   if (hash === "/new-org" && state.me.platformAdmin) return newOrg();
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/members$/))) return members(m[1]);
+  if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/register$/))) return register(m[1]);
+  if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/settings$/))) return settings(m[1]);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})$/))) return overview(m[1]);
   return orgPicker();
 }

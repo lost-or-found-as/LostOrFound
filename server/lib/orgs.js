@@ -29,7 +29,7 @@ function accountEmail(id, base = process.env.ORG_ACCOUNT_EMAIL_BASE || "admin@lo
 async function membershipsFor(supa, userId) {
   const { data, error } = await supa
     .from("organization_members")
-    .select("organization_id, role, display_name, organizations(id, name, kind, status)")
+    .select("organization_id, role, display_name, organizations(id, name, kind, status, address, lat, lng)")
     .eq("user_id", userId);
   if (error) throw error;
   return (data || [])
@@ -41,6 +41,11 @@ async function membershipsFor(supa, userId) {
       name: m.organizations.name,
       kind: m.organizations.kind,
       status: m.organizations.status,
+      address: m.organizations.address || null,
+      hasPlace: Number.isFinite(m.organizations.lat) && Number.isFinite(m.organizations.lng),
+      // Members need the point to place the items they register (T1.9FI).
+      lat: Number.isFinite(m.organizations.lat) ? m.organizations.lat : null,
+      lng: Number.isFinite(m.organizations.lng) ? m.organizations.lng : null,
     }));
 }
 
@@ -49,7 +54,7 @@ async function loadMembership(supa, orgId, userId, { role } = {}) {
   if (!/^[0-9a-f-]{36}$/i.test(String(orgId || ""))) throw orgError("ORG_NOT_FOUND", 404);
   const { data, error } = await supa
     .from("organization_members")
-    .select("id, role, display_name, organizations(id, name, kind, status, account_user_id)")
+    .select("id, role, display_name, organizations(id, name, kind, status, account_user_id, address, lat, lng)")
     .eq("organization_id", orgId)
     .eq("user_id", userId)
     .maybeSingle();

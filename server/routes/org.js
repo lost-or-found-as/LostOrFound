@@ -6,11 +6,20 @@
 //   POST /org/:orgId/invites           invite a colleague by e-mail (organization admin)
 //   POST /org/invites/accept           accept an invitation (signed-in user with that e-mail)
 //   GET  /org/:orgId/reports           the organization's found cases with portal status
+// T1.9FI:
+//   GET  /org/catalog                  categories, items and colours (names in Norwegian and English)
+//   PATCH /org/:orgId                  where the organization keeps lost property (organization admin)
+//   *    /org/:orgId/as/...            a member registers and edits found items for the organization:
+//                                      the request goes to the app's own routes as the organization's
+//                                      account, so matching, photo and text checks work as in the app
 const express = require("express");
 const { supaAdmin } = require("../supabaseClient");
 const { requireUser } = require("../mw/auth");
 const { requireAdmin, adminAccess } = require("../mw/admin");
 const orgs = require("../lib/orgs");
+const catalog = require("../data/itemCatalog.json");
+// The app's own routes, loaded when first used (they are mounted on their own paths too).
+const lazy = (file) => (req, res, next) => require(file)(req, res, next);
 
 const router = express.Router();
 
@@ -47,6 +56,11 @@ router.post("/", requireUser, requireAdmin, async (req, res) => {
   } catch (e) {
     return fail(res, e, "ORG_CREATE_FAILED");
   }
+});
+
+router.get("/catalog", requireUser, (_req, res) => {
+  const pick = (table) => Object.fromEntries(Object.entries(table).map(([k, v]) => [k, { no: v.no, en: v.en }]));
+  return res.json({ categories: pick(catalog.categories), items: pick(catalog.items), itemCategories: catalog.itemCategories, colors: pick(catalog.colors) });
 });
 
 router.post("/invites/accept", requireUser, async (req, res) => {
@@ -128,5 +142,64 @@ router.get("/:orgId/reports", requireUser, orgs.requireOrgMember(), async (req, 
     return fail(res, e, "ORG_REPORTS_FAILED");
   }
 });
+
+router.patch("/:orgId", requireUser, orgs.requireOrgMember({ role: "ADMIN" }), async (req, res) => {
+  try {
+    const address = String(req.body?.address ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+    const lat = Number(req.body?.lat);
+    const lng = Number(req.body?.lng);
+    if (!address || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      return res.status(400).json({ error: "ORG_PLACE_INVALID" });
+    }
+    const { error } = await supaAdmin
+      .from("organizations")
+      .update({ address, lat, lng, updated_at: new Date().toISOString() })
+      .eq("id", req.org.id);
+    if (error) throw error;
+    return res.json({ ok: true, address });
+  } catch (e) {
+    return fail(res, e, "ORG_UPDATE_FAILED");
+  }
+});
+
+// T1.9FI: what a member may do as the organization. Anything not listed answers 404.
+const UUID = "[0-9a-f-]{36}";
+const ACT_ALLOWED = [
+  ["POST", new RegExp(`^/reports$`)],
+  ["GET", new RegExp(`^/reports/${UUID}$`)],
+  ["PATCH", new RegExp(`^/reports/${UUID}$`)],
+  ["POST", new RegExp(`^/reports/${UUID}/close$`)],
+  ["POST", new RegExp(`^/reports/${UUID}/images$`)],
+  ["POST", new RegExp(`^/reports/${UUID}/images/remove$`)],
+  ["POST", new RegExp(`^/storage/signed-upload$`)],
+  ["GET", new RegExp(`^/storage/signed-download$`)],
+  ["POST", new RegExp(`^/storage/signed-download-batch$`)],
+  ["POST", new RegExp(`^/image-analysis$`)],
+  ["GET", new RegExp(`^/geo/search$`)],
+];
+const actAllowed = (method, p) => ACT_ALLOWED.some(([m, re]) => m === method && re.test(p));
+
+const actRouter = express.Router();
+actRouter.use("/reports", lazy("./reports"));
+actRouter.use("/reports", lazy("./reportImages"));
+actRouter.use("/storage", lazy("./storage"));
+actRouter.use("/image-analysis", lazy("./imageAnalysis"));
+actRouter.use("/geo", lazy("./geo"));
+
+router.use(
+  "/:orgId/as",
+  requireUser,
+  orgs.requireOrgMember(),
+  (req, res, next) => {
+    if (!actAllowed(req.method, req.path)) return res.status(404).json({ error: "NOT_FOUND" });
+    // From here on the app's routes see the organization's account. auth.js lets this request
+    // through because req.orgActing is set; it cannot be set from outside the server.
+    req.orgActing = { orgId: req.org.id, memberUserId: req.user.id, role: req.orgMember.role };
+    req.user = { id: req.org.account_user_id, email: null, is_anonymous: false, app_metadata: { provider: "organization" }, user_metadata: {} };
+    req.isGuest = false;
+    return next();
+  },
+  actRouter,
+);
 
 module.exports = router;
