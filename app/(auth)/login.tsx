@@ -5,6 +5,7 @@
 // - T1.9BV: Sign in with Apple on iPhone, and Google on both platforms (Apple requires Apple
 //   sign-in whenever another sign-in service is offered).
 // - Errors are shown in the screen, never as system alerts.
+import { API_BASE_URL } from "../../src/lib/config";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -92,7 +93,9 @@ export default function LoginScreen() {
   const returnTo = typeof params?.returnTo === "string" && params.returnTo.trim() ? params.returnTo : "";
   const lostIntent = useMemo(() => isLostIntent(params?.intent, params?.upgrade, returnTo), [params?.intent, params?.upgrade, returnTo]);
   const redirectTo = useMemo(() => Linking.createURL("auth-callback"), []);
-  const recoveryRedirect = useMemo(() => Linking.createURL("auth-callback", { queryParams: { next: "new-password" } }), []);
+  // T1.9FL: the reset link goes to a web page on our server that opens the app with a button;
+  // e-mail apps on Android often stay blank when a link redirects straight to lostorfound://.
+  const recoveryRedirect = useMemo(() => `${API_BASE_URL}/auth/reset`, []);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/" as any));
   const goToApp = useCallback(() => router.replace((returnTo || "/") as any), [router, returnTo]);

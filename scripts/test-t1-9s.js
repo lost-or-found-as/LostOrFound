@@ -21,7 +21,8 @@ ok(!/remember\.me|setRemember/.test(login), "no 'remember me' that does nothing"
 // T1.9BV: Apple on iPhone (only where available) and Google on both platforms replaced the Android-only Google button.
 ok(/const SHOW_GOOGLE = true;/.test(login) && /appleReady &&/.test(login) && !/apple\.coming/.test(login), "Google on both platforms, Apple only where it works");
 ok(/resetPasswordForEmail\(forgotEmail\.trim\(\), \{ redirectTo: recoveryRedirect \}\)/.test(login), "forgot password sends a link");
-ok(/createURL\("auth-callback", \{ queryParams: \{ next: "new-password" \} \}\)/.test(login), "the link opens the new-password screen");
+// T1.9FL: through the /auth/reset web page, which opens auth-callback?next=new-password.
+ok(/`\$\{API_BASE_URL\}\/auth\/reset`/.test(login) && /next", "new-password"/.test(fs.readFileSync(path.join(root, "server/legal/reset.no.html"), "utf8")), "the link opens the new-password screen");
 ok(/supabase\.auth\.resend\(\{ type: "signup"/.test(login), "confirmation can be sent again");
 ok(/signin\.guestTitle[\s\S]{0,200}signin\.guestBody/.test(login) && /guestTitle: \{ fontSize: 17/.test(login), "guest option is prominent");
 ok(/if \(lostIntent\) \{\s*setError\(t\("signin\.guestLostBlocked"\)\)/.test(login), "lost reports still need an account");

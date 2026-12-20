@@ -15,6 +15,23 @@ const pages = {
   en: fs.readFileSync(path.join(__dirname, "..", "legal", "confirmed.en.html"), "utf8"),
 };
 
+// T1.9FL: the password reset link lands here (https), and the page opens the app with a button.
+// E-mail apps on Android often stay on a blank page when the link redirects straight to
+// lostorfound://, so the user never reached «new password».
+const resetPages = {
+  no: fs.readFileSync(path.join(__dirname, "..", "legal", "reset.no.html"), "utf8"),
+  en: fs.readFileSync(path.join(__dirname, "..", "legal", "reset.en.html"), "utf8"),
+};
+router.get("/reset", (req, res) => {
+  const lang = pickLanguage(req.query.lang, req.header("Accept-Language"));
+  res.set("Content-Type", "text/html; charset=utf-8");
+  res.set("Cache-Control", "no-store");
+  res.set("Referrer-Policy", "no-referrer");
+  res.set("X-Robots-Tag", "noindex");
+  res.set("Content-Language", lang === "no" ? "nb" : "en");
+  return res.send(resetPages[lang]);
+});
+
 router.get("/confirmed", (req, res) => {
   const lang = pickLanguage(req.query.lang, req.header("Accept-Language"));
   res.set("Content-Type", "text/html; charset=utf-8");
