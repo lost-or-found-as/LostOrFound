@@ -283,6 +283,8 @@ try { const tagRoutes=require("./routes/tags"); app.use("/tags",tagRoutes); cons
 try { const tagPageRoutes=require("./routes/tagPages"); app.use("/t",tagPageRoutes); console.log("[BOOT] Mounted /t routes"); } catch(e){ console.warn("[BOOT] /t NOT mounted:",e?.message||e); }
 // T1.9BT: Live Activities on the lock screen (off unless LIVE_ACTIVITIES_ENABLED=true).
 try { const liveRoutes=require("./routes/liveActivities"); app.use("/live-activities",liveRoutes); console.log("[BOOT] Mounted /live-activities routes"); } catch(e){ console.warn("[BOOT] /live-activities NOT mounted:",e?.message||e); }
+// T1.9FG: business portal (hidden behind ORG_PORTAL_ENABLED).
+try { const orgRoutes=require("./routes/org"); app.use("/org",orgRoutes); console.log("[BOOT] Mounted /org routes"); } catch(e){ console.warn("[BOOT] /org NOT mounted:",e?.message||e); }
 
 // ---- Mount /geo ----
 try {
