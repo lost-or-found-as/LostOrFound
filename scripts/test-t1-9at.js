@@ -14,7 +14,8 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 // 1. The missing-fields list follows the form once it is shown.
 ok(/useEffect\(\(\) => \{\s*setMissing\(\(prev\) => \(prev\.length \? missingFields\(draft, rewardEnabled\) : prev\)\);\s*\}, \[draft, rewardEnabled\]\);/.test(src),
   "missing list is recomputed when the draft changes");
-ok(/const submit = async[\s\S]*?const list = missingFields\(draft, rewardEnabled\);\s*setMissing\(list\);/.test(src), "Send still sets the list");
+// T1.9FJ: for an organization the handed-in place is filled in by the app, so that one is filtered out.
+ok(/const submit = async[\s\S]*?const list = missingFields\(draft, rewardEnabled\)(?:\.filter\([^;]*\))?;\s*setMissing\(list\);/.test(src), "Send still sets the list");
 
 // 2. Brand is not asked for animals and never filled from a photo for them.
 ok(/\{!animal && \(\s*<View style=\{s\.field\}>\s*<Text style=\{s\.label\}>\s*\{t\("register\.details\.brand"\)\}/.test(src), "brand field hidden for animals");

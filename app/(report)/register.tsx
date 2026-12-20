@@ -48,6 +48,7 @@ import { formatDate, formatDateTimeCustom, formatMoney, formatTime } from "../..
 import { API_BASE_URL } from "../../src/lib/config";
 import { supabase } from "../../src/lib/supabase";
 import { captureOneImage, pickOneImage, uploadReportImage } from "../../src/lib/images";
+import { fetchMyOrganizations, loadOrganizationChoice, organizationBase, saveOrganizationChoice, type MyOrganization } from "../../src/lib/orgs";
 import { useMapLoadWatch } from "../../src/lib/mapWatch";
 import { analyzeReportPhotos, type PhotoSuggestion } from "../../src/lib/imageAnalysis";
 import { ensureFoundIdentity, ensureLostAuthenticated, isAnonymousUser } from "../../src/lib/authGate";
@@ -168,7 +169,10 @@ export default function RegisterScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [limitSheet, setLimitSheet] = useState(false);
-  const [imageRetry, setImageRetry] = useState<{ reportId: string; uris: string[] } | null>(null);
+  const [imageRetry, setImageRetry] = useState<{ reportId: string; uris: string[]; base?: string } | null>(null);
+  // T1.9FJ: staff can register a found item for their organization (hotel, school, centre).
+  const [orgs, setOrgs] = useState<MyOrganization[]>([]);
+  const [forOrg, setForOrg] = useState<string | null>(null);
   // T1.9AI: photo analysis of the first photo; fromPhoto marks the fields that came from it.
   const [photoAi, setPhotoAi] = useState<{ state: "idle" | "loading" | "done"; suggestion: PhotoSuggestion | null }>({
     state: "idle",
@@ -200,6 +204,25 @@ export default function RegisterScreen() {
   const autoPlaceRun = useRef(0);
 
   const type: "LOST" | "FOUND" = draft.type === "FOUND" ? "FOUND" : "LOST";
+  // T1.9FJ: the organization this found item is registered for, or null for «myself».
+  const chosenOrg = type === "FOUND" && !isEdit ? orgs.find((o) => o.organizationId === forOrg) ?? null : null;
+  useEffect(() => {
+    if (isEdit || type !== "FOUND") return;
+    let live = true;
+    void (async () => {
+      const [list, choice] = await Promise.all([fetchMyOrganizations(), loadOrganizationChoice()]);
+      if (!live) return;
+      setOrgs(list);
+      setForOrg(list.some((o) => o.organizationId === choice) ? choice : null);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [isEdit, type]);
+  const chooseOrg = (id: string | null) => {
+    setForOrg(id);
+    void saveOrganizationChoice(id);
+  };
   const precision: OccurredPrecision = draft.occurredPrecision || "EXACT";
   const occurred = draft.occurredAtISO ? new Date(draft.occurredAtISO) : null;
 
@@ -499,10 +522,10 @@ export default function RegisterScreen() {
     if (first) scrollRef.current?.scrollTo({ y: Math.max(0, sectionY.current[first] - 12), animated: true });
   };
 
-  const uploadImages = async (reportId: string, uris: string[]) => {
+  const uploadImages = async (reportId: string, uris: string[], base = "") => {
     // T1.9BC: new photos on an edited case come after the stored ones.
     const offset = isEdit ? keptImages.length : 0;
-    const results = await Promise.allSettled(uris.map((uri, i) => uploadReportImage(reportId, uri, offset + i)));
+    const results = await Promise.allSettled(uris.map((uri, i) => uploadReportImage(reportId, uri, offset + i, base)));
     return uris.filter((_, i) => results[i].status === "rejected");
   };
 
@@ -574,11 +597,17 @@ export default function RegisterScreen() {
     }
   };
 
-  const finish = async (reportId: string) => {
+  const finish = async (reportId: string, orgName?: string) => {
     funnelStep("done");
     const title = draft.subcategoryKey ? itemName(draft.subcategoryKey, language, draft.category) : "";
     await reset();
     requestIdRef.current = null;
+    // T1.9FJ: the case belongs to the organization; the receipt offers the next item.
+    if (orgName) {
+      haptic.success();
+      router.replace({ pathname: "/org-receipt", params: { title, org: orgName } });
+      return;
+    }
     const { data } = await supabase.auth.getSession();
     if (isAnonymousUser(data.session?.user as any)) {
       router.replace({ pathname: "/found-receipt", params: { title, images: String(images.length) } });
@@ -592,7 +621,8 @@ export default function RegisterScreen() {
 
   const submit = async (testOverrideWeeklyLimit = false) => {
     funnelStep("submit");
-    const list = missingFields(draft, rewardEnabled);
+    // T1.9FJ: for an organization the item is handed in there; no place to type.
+    const list = missingFields(draft, rewardEnabled).filter((k) => !(chosenOrg && k === "register.missing.handedIn"));
     setMissing(list);
     if (list.length) {
       funnelStep("missing");
@@ -625,13 +655,18 @@ export default function RegisterScreen() {
     setSaving(true);
     try {
       if (!requestIdRef.current) requestIdRef.current = newClientRequestId();
-      const body = reportBody(draft, { language, rewardEnabled, clientRequestId: requestIdRef.current, testOverrideWeeklyLimit });
+      const body: Record<string, unknown> = reportBody(draft, { language, rewardEnabled, clientRequestId: requestIdRef.current, testOverrideWeeklyLimit });
+      const base = chosenOrg ? organizationBase(chosenOrg.organizationId) : "";
+      if (chosenOrg) {
+        body.custody = "HANDED_IN";
+        body.custody_place = chosenOrg.name;
+      }
       const token = (await supabase.auth.getSession()).data.session?.access_token;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 20_000);
       let response: Response;
       try {
-        response = await fetch(`${API_BASE_URL}/reports`, {
+        response = await fetch(`${API_BASE_URL}${base}/reports`, {
           method: "POST",
           headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(body),
@@ -650,12 +685,12 @@ export default function RegisterScreen() {
         throw Object.assign(new Error(code), { code, status: response.status, testOverrideAllowed: data?.test_override_allowed === true });
       }
       const reportId = String(data?.report?.id || "");
-      const failed = images.length ? await uploadImages(reportId, images) : [];
+      const failed = images.length ? await uploadImages(reportId, images, base) : [];
       if (failed.length) {
-        setImageRetry({ reportId, uris: failed });
+        setImageRetry({ reportId, uris: failed, base });
         return;
       }
-      await finish(reportId);
+      await finish(reportId, chosenOrg?.name);
     } catch (e: any) {
       const code = String(e?.code || "").toUpperCase();
       if (code === "LOST_REPORT_WEEKLY_LIMIT" && e?.testOverrideAllowed && !testOverrideWeeklyLimit) {
@@ -684,10 +719,10 @@ export default function RegisterScreen() {
     if (!imageRetry) return;
     setSaving(true);
     try {
-      const failed = await uploadImages(imageRetry.reportId, imageRetry.uris);
+      const failed = await uploadImages(imageRetry.reportId, imageRetry.uris, imageRetry.base || "");
       if (failed.length) setImageRetry({ ...imageRetry, uris: failed });
       else if (isEdit) await finishEdit(imageRetry.reportId);
-      else await finish(imageRetry.reportId);
+      else await finish(imageRetry.reportId, imageRetry.base ? chosenOrg?.name : undefined);
     } finally {
       setSaving(false);
     }
@@ -773,6 +808,31 @@ export default function RegisterScreen() {
               body={t("publicGate.lockedBody")}
               style={s.notice}
             />
+          )}
+          {/* T1.9FJ: register for myself or for the organization (staff only). */}
+          {type === "FOUND" && !isEdit && orgs.length > 0 && (
+            <View style={s.card}>
+              <Text style={s.h2}>{t("register.forOrg.title")}</Text>
+              <View style={s.orgSegment} accessibilityRole="radiogroup">
+                {[{ id: null as string | null, label: t("register.forOrg.myself") }, ...orgs.map((o) => ({ id: o.organizationId as string | null, label: o.name }))].map((opt) => {
+                  const on = forOrg === opt.id;
+                  return (
+                    <Pressable
+                      key={opt.id ?? "me"}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on }}
+                      onPress={() => chooseOrg(opt.id)}
+                      style={[s.orgOption, on && s.orgOptionOn]}
+                    >
+                      <Text style={[s.orgOptionText, on && s.orgOptionTextOn]} numberOfLines={1}>
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {!!chosenOrg && <InlineNotice tone="info" icon="business-outline" title={t("register.forOrg.body", { org: chosenOrg.name })} style={s.notice} />}
+            </View>
           )}
           {/* 1 Hva */}
           <View style={[s.card, isMissing("what") && s.cardMissing]} onLayout={(e) => (sectionY.current.what = e.nativeEvent.layout.y)}>
@@ -1433,7 +1493,7 @@ export default function RegisterScreen() {
             </View>
           )}
 
-          {type === "FOUND" && (
+          {type === "FOUND" && !chosenOrg && (
             <View style={[s.card, isMissing("extra") && s.cardMissing]} onLayout={(e) => (sectionY.current.extra = e.nativeEvent.layout.y)}>
               <View style={s.cardHeader}>
                 {numberBadge(4)}
@@ -1494,7 +1554,7 @@ export default function RegisterScreen() {
           {isEdit ? (
             <Button label={t("report.create.save.changes")} onPress={() => void submitEdit()} busy={saving} disabled={!!editError} />
           ) : (
-            <Button label={offline ? t("offline.sendLater") : t("register.send")} onPress={() => void submit()} busy={saving} disabled={offline} />
+            <Button label={offline ? t("offline.sendLater") : chosenOrg ? t("register.forOrg.send", { org: chosenOrg.name }) : t("register.send")} onPress={() => void submit()} busy={saving} disabled={offline} />
           )}
         </View>
       </KeyboardAvoidingView>
@@ -1550,8 +1610,9 @@ export default function RegisterScreen() {
         busy={saving}
         onCancel={() => {
           const id = imageRetry?.reportId;
+          const orgName = imageRetry?.base ? chosenOrg?.name : undefined;
           setImageRetry(null);
-          if (id) void finish(id);
+          if (id) void finish(id, orgName);
         }}
         onConfirm={() => void retryImages()}
       />
@@ -1701,6 +1762,11 @@ const s = StyleSheet.create({
   chipStrongText: { color: "#FFFFFF", fontWeight: "900" },
   chipTextOn: { color: "#FFFFFF" },
   notice: { marginTop: 0 },
+  orgSegment: { flexDirection: "row", flexWrap: "wrap", gap: 6, padding: 4, borderRadius: 14, backgroundColor: theme.colors.chipBg },
+  orgOption: { flexGrow: 1, flexBasis: 120, minHeight: 44, borderRadius: 11, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  orgOptionOn: { backgroundColor: theme.colors.primary },
+  orgOptionText: { fontSize: 15, fontWeight: "700", color: theme.colors.textSecondary },
+  orgOptionTextOn: { color: "#FFFFFF", fontWeight: "800" },
   divider: { height: 1, backgroundColor: theme.colors.border },
   mapBox: { height: 180, borderRadius: 14, overflow: "hidden", backgroundColor: "#E0E7EF" },
   mapHint: { position: "absolute", left: 10, top: 10, maxWidth: "80%", backgroundColor: theme.colors.card, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },

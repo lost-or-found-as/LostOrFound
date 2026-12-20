@@ -2627,6 +2627,16 @@ export const en = {
   "areaAlert.why.places": "The case has {{count}} search places. The address above is where the owner registered it.",
   "areaAlert.why.legend": "Orange: the search place that reached you. Blue: your area.",
   "areaAlert.why.mapLabel": "Map of the search places",
+  // T1.9FJ: register a found item for an organization (staff).
+  "register.forOrg.title": "Register for",
+  "register.forOrg.myself": "Myself",
+  "register.forOrg.body": "The case belongs to {{org}} and appears in the business portal. It is marked «handed in at {{org}}», and matches and messages go to them.",
+  "register.forOrg.send": "Register for {{org}}",
+  "orgReceipt.title": "Registered for {{org}}",
+  "orgReceipt.body": "«{{title}}» now appears in the business portal and is matched against lost cases in the area.",
+  "orgReceipt.bodyNoTitle": "The item now appears in the business portal and is matched against lost cases in the area.",
+  "orgReceipt.another": "Register another",
+  "orgReceipt.done": "Done",
 } as const;
 
 export type TranslationKey = keyof typeof en;

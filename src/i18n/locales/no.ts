@@ -2623,4 +2623,14 @@ export const no: TranslationDictionary = {
   "areaAlert.why.places": "Saken har {{count}} søkesteder. Adressen over er der eieren registrerte saken.",
   "areaAlert.why.legend": "Oransje: søkestedet som nådde deg. Blått: området ditt.",
   "areaAlert.why.mapLabel": "Kart over søkestedene",
+  // T1.9FJ: register a found item for an organization (staff).
+  "register.forOrg.title": "Registrer for",
+  "register.forOrg.myself": "Meg selv",
+  "register.forOrg.body": "Saken eies av {{org}} og vises i bedriftsportalen. Den merkes «levert inn hos {{org}}», og treff og meldinger går til dem.",
+  "register.forOrg.send": "Registrer for {{org}}",
+  "orgReceipt.title": "Registrert for {{org}}",
+  "orgReceipt.body": "«{{title}}» vises nå i bedriftsportalen og matches mot mistede saker i området.",
+  "orgReceipt.bodyNoTitle": "Gjenstanden vises nå i bedriftsportalen og matches mot mistede saker i området.",
+  "orgReceipt.another": "Registrer en til",
+  "orgReceipt.done": "Ferdig",
 };

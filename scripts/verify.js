@@ -187,6 +187,7 @@ const ACTIVE_CHECKS = [
   "test-t1-9fg.js",
   "test-t1-9fh.js",
   "test-t1-9fi.js",
+  "test-t1-9fj.js",
   "check-t1-9e-hardcoded-text.js",
   "check-t1-8e5j.js",
 ];
