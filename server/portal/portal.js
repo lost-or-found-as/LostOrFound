@@ -295,7 +295,7 @@ function cardHtml(c, i) {
   const items = Object.entries(cat.items).filter(([k]) => (cat.itemCategories[k] || []).includes(c.category)).sort((a, b) => nameIn(a[1]).localeCompare(nameIn(b[1])));
   const colors = Object.entries(cat.colors);
   const opt = (v, label, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(label)}</option>`;
-  const badge = c.status === "analysing" ? t("register.analysing") : c.status === "saved" ? t("register.saved") : c.status === "error" ? `${t("register.failed")}: ${errorText(c.error)}` : c.suggested ? t("register.suggested") : t("register.noSuggestion");
+  const badge = c.status === "analysing" ? t("register.analysing") : c.status === "saved" ? t("register.saved") : c.status === "error" ? `${t("register.failed")}: ${errorText(c.error)}` : c.suggested ? t("register.suggested") : c.analysisError === "IMAGE_ANALYSIS_DISABLED" ? t("register.analysisOff") : c.analysisError === "IMAGE_ANALYSIS_DAILY_LIMIT" ? t("register.analysisLimit") : t("register.noSuggestion");
   const tone = c.status === "saved" ? "ok" : c.status === "error" ? "err" : "info";
   const off = c.status === "saving" || c.status === "saved" ? " disabled" : "";
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px" data-card="${i}">
@@ -362,9 +362,10 @@ async function addFiles(files, org) {
         card.title = suggestion.item ? nameIn(state.catalog.items[suggestion.item]) : nameIn(state.catalog.categories[suggestion.category]);
         card.suggested = true;
       }
-    } catch {
+    } catch (e) {
       // No suggestion: the member fills in the fields; the photo is still used.
       if (!card.upload) card.upload = card.file;
+      card.analysisError = e.code || null;
     }
     card.status = "ready";
     drawRegister(org);

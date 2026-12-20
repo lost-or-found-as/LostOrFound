@@ -112,5 +112,7 @@
  "register.missing": "Choose a category and write what the item is for every photo.",
  "error.ORG_PLACE_INVALID": "Choose an address from the list.",
  "error.FOUND_REPORT_DAILY_LIMIT": "You have reached today's limit for registrations.",
- "error.PUBLIC_TEXT_NOT_ALLOWED": "The text was stopped by the content check. Change the words and try again."
+ "error.PUBLIC_TEXT_NOT_ALLOWED": "The text was stopped by the content check. Change the words and try again.",
+ "register.analysisOff": "Photo suggestions are off on this server – fill in yourself",
+ "register.analysisLimit": "Today's limit for photo suggestions is reached – fill in yourself"
 }

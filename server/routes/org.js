@@ -30,6 +30,30 @@ const portalUrl = () => String(process.env.ORG_PORTAL_URL || "https://api.lostor
 // Hidden: without the flag the routes do not exist.
 router.use((req, res, next) => (enabled() ? next() : res.status(404).json({ error: "NOT_FOUND" })));
 
+// T1.9FI: a readable name for members: their name in the organization, else their profile name
+// (not the default «Bruker»), else their e-mail address. Only shown inside the organization.
+const DEFAULT_PROFILE_NAMES = new Set(["bruker", "user"]);
+async function memberNames(orgId, userIds) {
+  const ids = [...new Set(userIds.filter(Boolean))];
+  const names = new Map();
+  if (!ids.length) return names;
+  const [{ data: members }, { data: profiles }] = await Promise.all([
+    supaAdmin.from("organization_members").select("user_id, display_name").eq("organization_id", orgId).in("user_id", ids),
+    supaAdmin.from("profiles").select("id, display_name").in("id", ids),
+  ]);
+  for (const p of profiles || []) {
+    const name = String(p.display_name || "").trim();
+    if (name && !DEFAULT_PROFILE_NAMES.has(name.toLowerCase())) names.set(p.id, name);
+  }
+  for (const m of members || []) if (m.display_name) names.set(m.user_id, m.display_name);
+  for (const id of ids) {
+    if (names.has(id)) continue;
+    const { data } = await supaAdmin.auth.admin.getUserById(id).catch(() => ({ data: null }));
+    if (data?.user?.email) names.set(id, data.user.email);
+  }
+  return names;
+}
+
 const fail = (res, e, fallback) => {
   if (e?.status && e?.code) return res.status(e.status).json({ error: e.code });
   console.error(`[org] ${fallback}`, e?.code || "", e?.message || e);
@@ -80,11 +104,9 @@ router.get("/:orgId/members", requireUser, orgs.requireOrgMember(), async (req, 
       .eq("organization_id", req.org.id)
       .order("created_at", { ascending: true });
     if (error) throw error;
-    const ids = (data || []).map((m) => m.user_id);
-    const { data: profiles } = ids.length ? await supaAdmin.from("profiles").select("id, display_name").in("id", ids) : { data: [] };
-    const names = new Map((profiles || []).map((p) => [p.id, p.display_name]));
+    const names = await memberNames(req.org.id, (data || []).map((m) => m.user_id));
     return res.json({
-      members: (data || []).map((m) => ({ id: m.id, role: m.role, name: m.display_name || names.get(m.user_id) || null, you: m.user_id === req.user.id })),
+      members: (data || []).map((m) => ({ id: m.id, role: m.role, name: names.get(m.user_id) || null, you: m.user_id === req.user.id })),
     });
   } catch (e) {
     return fail(res, e, "ORG_MEMBERS_FAILED");
@@ -122,13 +144,7 @@ router.get("/:orgId/reports", requireUser, orgs.requireOrgMember(), async (req, 
       : { data: [] };
     const counts = new Map();
     for (const m of matchRows || []) counts.set(m.found_id, (counts.get(m.found_id) || 0) + 1);
-    const byIds = [...new Set(reports.map((r) => r.registered_by).filter(Boolean))];
-    const { data: people } = byIds.length
-      ? await supaAdmin.from("organization_members").select("user_id, display_name").eq("organization_id", req.org.id).in("user_id", byIds)
-      : { data: [] };
-    const { data: profiles } = byIds.length ? await supaAdmin.from("profiles").select("id, display_name").in("id", byIds) : { data: [] };
-    const nameOf = new Map((profiles || []).map((p) => [p.id, p.display_name]));
-    for (const p of people || []) if (p.display_name) nameOf.set(p.user_id, p.display_name);
+    const nameOf = await memberNames(req.org.id, reports.map((r) => r.registered_by));
     const wanted = String(req.query.status || "").toUpperCase();
     const out = reports
       .map((r) => {

@@ -112,5 +112,7 @@
  "register.missing": "Velg kategori og skriv hva gjenstanden er for alle bildene.",
  "error.ORG_PLACE_INVALID": "Velg en adresse fra listen.",
  "error.FOUND_REPORT_DAILY_LIMIT": "Dere har nådd grensen for antall registreringer i dag.",
- "error.PUBLIC_TEXT_NOT_ALLOWED": "Teksten ble stoppet av innholdssjekken. Endre ordene og prøv igjen."
+ "error.PUBLIC_TEXT_NOT_ALLOWED": "Teksten ble stoppet av innholdssjekken. Endre ordene og prøv igjen.",
+ "register.analysisOff": "Bildeforslag er slått av på denne serveren – fyll inn selv",
+ "register.analysisLimit": "Grensen for bildeforslag i dag er nådd – fyll inn selv"
 }
