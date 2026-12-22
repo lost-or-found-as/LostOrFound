@@ -22,6 +22,7 @@ import { fetchHomeSummary, readCachedHomeSummary, writeCachedHomeSummary, type H
 // T1.9BT: the home screen widget and Live Activities (iOS; off until the server switch is on).
 import { updateCasesWidget } from "../../src/lib/casesWidget";
 import { resumeCaseActivities } from "../../src/lib/liveActivity";
+import { UpdateCard } from "../../src/ui/UpdateCard";
 
 const HOW_STEPS = [
   { title: "how.card1.title", body: "how.card1.body" },
@@ -229,6 +230,7 @@ export default function DashboardScreen() {
             </View>
           </InfoButton>
         </View>
+        <UpdateCard />
         {egg && (
           <Animated.View
             style={[

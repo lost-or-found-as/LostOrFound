@@ -2633,4 +2633,10 @@ export const no: TranslationDictionary = {
   "orgReceipt.bodyNoTitle": "Gjenstanden vises nå i bedriftsportalen og matches mot mistede saker i området.",
   "orgReceipt.another": "Registrer en til",
   "orgReceipt.done": "Ferdig",
+  "update.soft.title": "Ny versjon av Lost or Found",
+  "update.soft.body": "Oppdater for å få de siste forbedringene.",
+  "update.forced.title": "Oppdater appen",
+  "update.forced.body": "Denne versjonen av Lost or Found virker ikke lenger som den skal. Oppdater for å fortsette. Sakene dine er trygge.",
+  "update.open": "Oppdater",
+  "update.later": "Senere",
 };

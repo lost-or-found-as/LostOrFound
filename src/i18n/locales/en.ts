@@ -2637,6 +2637,12 @@ export const en = {
   "orgReceipt.bodyNoTitle": "The item now appears in the business portal and is matched against lost cases in the area.",
   "orgReceipt.another": "Register another",
   "orgReceipt.done": "Done",
+  "update.soft.title": "New version of Lost or Found",
+  "update.soft.body": "Update to get the latest improvements.",
+  "update.forced.title": "Update the app",
+  "update.forced.body": "This version of Lost or Found no longer works as it should. Update to continue. Your cases are safe.",
+  "update.open": "Update",
+  "update.later": "Later",
 } as const;
 
 export type TranslationKey = keyof typeof en;

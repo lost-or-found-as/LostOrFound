@@ -228,6 +228,15 @@ try {
   console.warn("[BOOT] /auth NOT mounted:", e?.message || e);
 }
 
+// ---- Mount /app (T1.9FS: newest and oldest working app build) ----
+try {
+  const appVersionRoutes = require("./routes/appVersion");
+  app.use("/app", appVersionRoutes);
+  console.log("[BOOT] Mounted /app routes");
+} catch (e) {
+  console.warn("[BOOT] /app NOT mounted:", e?.message || e);
+}
+
 // ---- Mount /safety (T1.9M: report and block in chat) ----
 try {
   const safetyRoutes = require("./routes/safety");

@@ -98,7 +98,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png",
+          "icon": "./assets/images/android-notification-icon.png",
           "color": "#2563EB"
         }
       ],
@@ -134,7 +134,8 @@
     "userInterfaceStyle": "light",
     "locales": {
       "en": "./src/i18n/native/en.json",
-      "nb": "./src/i18n/native/nb.json"
+      "nb": "./src/i18n/native/nb.json",
+      "sv": "./src/i18n/native/sv.json"
     }
   }
 }

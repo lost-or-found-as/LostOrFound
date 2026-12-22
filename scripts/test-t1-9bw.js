@@ -15,8 +15,9 @@ const ok = (cond, msg) => { assert(cond, msg); n++; };
 const app = JSON.parse(read("app.json")).expo;
 ok(app.android.package === "com.kjfok.lostorfound", "package name");
 const notif = app.plugins.find((p) => Array.isArray(p) && p[0] === "expo-notifications");
-ok(notif && notif[1].icon === "./assets/images/android-icon-monochrome.png", "white notification icon for Android");
-ok(fs.existsSync(path.join(root, "assets/images/android-icon-monochrome.png")), "icon file exists");
+// T1.9FA: the notification keeps the full-size logo; the launcher icon got a smaller one (safe zone).
+ok(notif && notif[1].icon === "./assets/images/android-notification-icon.png", "white notification icon for Android");
+ok(fs.existsSync(path.join(root, "assets/images/android-notification-icon.png")), "icon file exists");
 
 // app.config.js adds google-services.json only when it is available.
 const makeConfig = require(path.join(root, "app.config.js"));

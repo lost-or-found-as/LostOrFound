@@ -15,6 +15,7 @@ import { AppErrorBoundary } from "../src/ui/AppErrorBoundary";
 // T1.9DE: notice when the phone has no connection.
 import { installConnectivityWatch } from "../src/lib/connectivity";
 import { OfflineBanner } from "../src/ui/OfflineBanner";
+import { UpdateRequired } from "../src/ui/UpdateRequired";
 import { useQuickActionItems } from "../src/lib/quickActions";
 
 installConnectivityWatch();
@@ -68,6 +69,7 @@ function RootLayout() {
             />
           </Stack>
           <OfflineBanner />
+          <UpdateRequired />
         </ReportDraftProvider>
       </AuthProvider>
       </AppErrorBoundary>
