@@ -13,7 +13,9 @@ let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 // Server: numbers from the environment, nothing else.
-const { versionInfo } = require("../server/routes/appVersion");
+// Read from the file, not required: the repository check on GitHub runs without express installed.
+const routeSrc = read("server/routes/appVersion.js");
+const versionInfo = new Function(`${routeSrc.slice(routeSrc.indexOf("const build ="), routeSrc.indexOf("router.get("))}; return versionInfo;`)();
 const info = versionInfo({ APP_LATEST_BUILD_IOS: "29", APP_MIN_BUILD_IOS: "20", APP_UPDATE_URL_IOS: "https://testflight.apple.com/join/abc", APP_LATEST_BUILD_ANDROID: "x", APP_UPDATE_URL_ANDROID: "javascript:alert(1)" });
 ok(info.ios.latestBuild === 29 && info.ios.minBuild === 20 && info.ios.updateUrl === "https://testflight.apple.com/join/abc", "iOS numbers and link");
 ok(info.android.latestBuild === null && info.android.updateUrl === null, "bad numbers and links are ignored");
