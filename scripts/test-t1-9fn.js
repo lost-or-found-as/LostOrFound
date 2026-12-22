@@ -35,4 +35,7 @@ for (const k of new Set((js.match(/tR?a?w?\("((?:item|error)\.[A-Za-z.]+)"/g) ||
 
 ok(/function loginErrorText/.test(js) && /login\.noAccount/.test(js) && /login\.rateLimited/.test(js), "sign-in says why it failed");
 
+ok(/loadThumbnailUrls\(supaAdmin, ids\)/.test(org) && /thumbnailUrl: thumbs\.get\(r\.id\)/.test(org), "T1.9FP: photo per item in the list");
+ok(/class="rowthumb"/.test(js) && /overview\.col\.photo/.test(js), "T1.9FP: photo column in the overview");
+
 console.log(`OK: T1.9FN ${n} checks`);

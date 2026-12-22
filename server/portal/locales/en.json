@@ -223,5 +223,6 @@
  "mfa.signedInAs": "Signed in as {{email}}",
  "mfa.sixDigits": "The code has 6 digits.",
  "mfa.wrong": "Wrong code. Check that your phone's clock is right and try again.",
- "mfa.noFactor": "No authenticator app found on the account. Sign out and try again, or set up two-step sign-in in the app."
+ "mfa.noFactor": "No authenticator app found on the account. Sign out and try again, or set up two-step sign-in in the app.",
+ "overview.col.photo": "Photo"
 }

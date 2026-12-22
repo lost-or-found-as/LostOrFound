@@ -120,7 +120,7 @@ function drawOverview() {
   const shown = all.filter((r) => (!state.filter || r.portalStatus === state.filter) && (!q || `${r.title} ${r.location_label || ""} ${r.brand || ""}`.toLowerCase().includes(q)));
   const chip = (s, label) => `<button class="chip${state.filter === s ? " on" : ""}" data-f="${s}">${label}</button>`;
   const rows = shown
-    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(r.title)}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
+    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td class="thumbcell">${r.thumbnailUrl ? `<img class="rowthumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy">` : `<div class="rowthumb"></div>`}</td><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(r.title)}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
     .join("");
   shell("overview", `<h1>${t("overview.title")}</h1>
 <div class="tiles">
@@ -131,7 +131,7 @@ function drawOverview() {
 </div>
 <div class="row"><label class="search" style="flex-direction:row;font-weight:400"><span class="sr" style="position:absolute;left:-9999px">${t("overview.searchLabel")}</span><input id="q" value="${esc(state.q)}" placeholder="${t("overview.search")}"></label>
 ${chip("", t("filter.all"))}${chip("NEW", t("status.NEW"))}${chip("MATCH", t("status.MATCH"))}${chip("EXPIRING", t("status.EXPIRING"))}${chip("HANDED_OVER", t("status.HANDED_OVER"))}</div>
-${shown.length ? `<div class="tablebox"><table><thead><tr><th>${t("overview.col.item")}</th><th>${t("overview.col.found")}</th><th>${t("overview.col.status")}</th><th>${t("overview.col.matches")}</th><th>${t("overview.col.registeredBy")}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="notice info">${t("overview.empty")}</div>`}`);
+${shown.length ? `<div class="tablebox"><table><thead><tr><th>${t("overview.col.photo")}</th><th>${t("overview.col.item")}</th><th>${t("overview.col.found")}</th><th>${t("overview.col.status")}</th><th>${t("overview.col.matches")}</th><th>${t("overview.col.registeredBy")}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="notice info">${t("overview.empty")}</div>`}`);
   const input = document.getElementById("q");
   input.oninput = () => {
     state.q = input.value;

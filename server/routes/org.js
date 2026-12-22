@@ -18,7 +18,7 @@ const { requireUser } = require("../mw/auth");
 const { requireAdmin, adminAccess } = require("../mw/admin");
 const orgs = require("../lib/orgs");
 const inbox = require("../lib/orgInbox");
-const { splitImagePath } = require("../lib/reportThumbnails");
+const { splitImagePath, loadThumbnailUrls } = require("../lib/reportThumbnails");
 const catalog = require("../data/itemCatalog.json");
 // The app's own routes, loaded when first used (they are mounted on their own paths too).
 const lazy = (file) => (req, res, next) => require(file)(req, res, next);
@@ -147,12 +147,14 @@ router.get("/:orgId/reports", requireUser, orgs.requireOrgMember(), async (req, 
     const counts = new Map();
     for (const m of matchRows || []) counts.set(m.found_id, (counts.get(m.found_id) || 0) + 1);
     const nameOf = await memberNames(req.org.id, reports.map((r) => r.registered_by));
+    // T1.9FP: the first photo of each item, as in the approved sketch (the organization's own photos).
+    const thumbs = await loadThumbnailUrls(supaAdmin, ids);
     const wanted = String(req.query.status || "").toUpperCase();
     const out = reports
       .map((r) => {
         const matchCount = counts.get(r.id) || 0;
         const { registered_by, ...rest } = r;
-        return { ...rest, matchCount, portalStatus: orgs.portalStatus(r, matchCount), registeredBy: registered_by ? nameOf.get(registered_by) || null : null };
+        return { ...rest, matchCount, portalStatus: orgs.portalStatus(r, matchCount), registeredBy: registered_by ? nameOf.get(registered_by) || null : null, thumbnailUrl: thumbs.get(r.id) || null };
       })
       .filter((r) => !wanted || r.portalStatus === wanted);
     return res.json({ reports: out });

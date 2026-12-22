@@ -223,5 +223,6 @@
  "mfa.signedInAs": "Innlogget som {{email}}",
  "mfa.sixDigits": "Koden har 6 sifre.",
  "mfa.wrong": "Feil kode. Sjekk at klokken på telefonen stemmer, og prøv igjen.",
- "mfa.noFactor": "Fant ingen autentiseringsapp på kontoen. Logg ut og prøv igjen, eller sett opp tofaktor i appen."
+ "mfa.noFactor": "Fant ingen autentiseringsapp på kontoen. Logg ut og prøv igjen, eller sett opp tofaktor i appen.",
+ "overview.col.photo": "Bilde"
 }
