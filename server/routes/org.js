@@ -17,6 +17,7 @@ const { supaAdmin } = require("../supabaseClient");
 const { requireUser } = require("../mw/auth");
 const { requireAdmin, adminAccess } = require("../mw/admin");
 const orgs = require("../lib/orgs");
+const inbox = require("../lib/orgInbox");
 const catalog = require("../data/itemCatalog.json");
 // The app's own routes, loaded when first used (they are mounted on their own paths too).
 const lazy = (file) => (req, res, next) => require(file)(req, res, next);
@@ -178,6 +179,27 @@ router.patch("/:orgId", requireUser, orgs.requireOrgMember({ role: "ADMIN" }), a
   }
 });
 
+// T1.9FK: the shared inbox. Answers go through /as/matches/:id/messages below, so they follow
+// the app's own rules (blocks, limits, push to the owner).
+router.get("/:orgId/inbox", requireUser, orgs.requireOrgMember(), async (req, res) => {
+  try {
+    return res.json(await inbox.listInbox(req.org));
+  } catch (e) {
+    return fail(res, e, "ORG_INBOX_FAILED");
+  }
+});
+
+router.get("/:orgId/inbox/:matchId", requireUser, orgs.requireOrgMember(), async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.matchId)) return res.status(404).json({ error: "CONVERSATION_NOT_FOUND" });
+    const thread = await inbox.loadThread(req.org, req.params.matchId, req.user.id, (ids) => memberNames(req.org.id, ids));
+    if (!thread) return res.status(404).json({ error: "CONVERSATION_NOT_FOUND" });
+    return res.json({ ...thread, orgName: req.org.name, address: req.org.address || null });
+  } catch (e) {
+    return fail(res, e, "ORG_INBOX_FAILED");
+  }
+});
+
 // T1.9FI: what a member may do as the organization. Anything not listed answers 404.
 const UUID = "[0-9a-f-]{36}";
 const ACT_ALLOWED = [
@@ -192,6 +214,13 @@ const ACT_ALLOWED = [
   ["POST", new RegExp(`^/storage/signed-download-batch$`)],
   ["POST", new RegExp(`^/image-analysis$`)],
   ["GET", new RegExp(`^/geo/search$`)],
+  // T1.9FK: answer the owner, check ownership and hand the item over.
+  ["POST", new RegExp(`^/matches/${UUID}/messages$`)],
+  ["GET", new RegExp(`^/trust/MATCH/${UUID}$`)],
+  ["POST", new RegExp(`^/trust/MATCH/${UUID}/question$`)],
+  ["POST", new RegExp(`^/trust/question/${UUID}/judge$`)],
+  ["POST", new RegExp(`^/trust/MATCH/${UUID}/handover$`)],
+  ["POST", new RegExp(`^/resolutions/propose$`)],
 ];
 const actAllowed = (method, p) => ACT_ALLOWED.some(([m, re]) => m === method && re.test(p));
 
@@ -201,6 +230,9 @@ actRouter.use("/reports", lazy("./reportImages"));
 actRouter.use("/storage", lazy("./storage"));
 actRouter.use("/image-analysis", lazy("./imageAnalysis"));
 actRouter.use("/geo", lazy("./geo"));
+actRouter.use("/matches", lazy("./matches"));
+actRouter.use("/trust", lazy("./trust"));
+actRouter.use("/resolutions", lazy("./resolutions"));
 
 router.use(
   "/:orgId/as",
@@ -213,6 +245,15 @@ router.use(
     req.orgActing = { orgId: req.org.id, memberUserId: req.user.id, role: req.orgMember.role };
     req.user = { id: req.org.account_user_id, email: null, is_anonymous: false, app_metadata: { provider: "organization" }, user_metadata: {} };
     req.isGuest = false;
+    // T1.9FK: remember which member wrote an answer the organization sent.
+    if (req.method === "POST" && /^\/matches\/[0-9a-f-]{36}\/messages$/.test(req.path)) {
+      const json = res.json.bind(res);
+      const { orgId, memberUserId } = req.orgActing;
+      res.json = (body) => {
+        if (res.statusCode < 300 && body?.message?.id) void inbox.recordAuthor(orgId, body.message.id, memberUserId);
+        return json(body);
+      };
+    }
     return next();
   },
   actRouter,

@@ -5,13 +5,19 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const app = document.getElementById("app");
-const state = { t: {}, lang: "no", supa: null, session: null, me: null, orgId: null, reports: [], filter: "", q: "" };
+const state = { t: {}, lang: "no", supa: null, session: null, me: null, orgId: null, reports: [], filter: "", q: "", unread: 0, inbox: [], thread: null, trust: null, poll: null };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const t = (key, params) => {
   let s = state.t[key] ?? key;
   for (const [k, v] of Object.entries(params || {})) s = s.replaceAll(`{{${k}}}`, String(v));
   return esc(s);
+};
+// Text for an input's value (not HTML), so nothing is escaped.
+const tRaw = (key, params) => {
+  let s = state.t[key] ?? key;
+  for (const [k, v] of Object.entries(params || {})) s = s.replaceAll(`{{${k}}}`, String(v));
+  return s;
 };
 const errorText = (code) => (state.t[`error.${code}`] ? t(`error.${code}`) : t("common.error"));
 const fmtDate = (iso) => {
@@ -59,10 +65,10 @@ ${message ? `<div class="notice ${message.tone}">${message.html}</div>` : ""}
 
 function shell(active, inner) {
   const org = state.me?.organizations?.find((o) => o.organizationId === state.orgId);
-  const nav = (key, href) => `<a class="nav${active === key ? " on" : ""}" href="${href}">${t(`nav.${key}`)}</a>`;
+  const nav = (key, href, badge) => `<a class="nav${active === key ? " on" : ""}" href="${href}">${t(`nav.${key}`)}${badge ? `<span class="badge" aria-label="${t("inbox.unreadLabel", { n: badge })}">${badge}</span>` : ""}</a>`;
   app.innerHTML = `<div class="shell"><nav class="side" aria-label="${t("app.title")}">
 <div class="brand">Lost or Found</div><div class="orgname">${esc(org?.name || "")}</div>
-${state.orgId ? nav("overview", `#/org/${state.orgId}`) + nav("register", `#/org/${state.orgId}/register`) + nav("members", `#/org/${state.orgId}/members`) + (org?.role === "ADMIN" ? nav("settings", `#/org/${state.orgId}/settings`) : "") : ""}
+${state.orgId ? nav("overview", `#/org/${state.orgId}`) + nav("register", `#/org/${state.orgId}/register`) + nav("inbox", `#/org/${state.orgId}/inbox`, state.unread) + nav("members", `#/org/${state.orgId}/members`) + (org?.role === "ADMIN" ? nav("settings", `#/org/${state.orgId}/settings`) : "") : ""}
 ${state.me?.platformAdmin ? nav("newOrg", "#/new-org") : ""}
 ${(state.me?.organizations?.length || 0) > 1 ? nav("switch", "#/") : ""}
 <div class="foot"><span>${t("nav.signedInAs", { email: state.session?.user?.email || "" })}</span><button class="linkbtn" id="logout">${t("nav.logout")}</button></div>
@@ -420,6 +426,212 @@ async function saveAll(org) {
   if (state.cards.every((c) => c.status === "saved")) document.getElementById("regMsg").innerHTML = `<div class="notice ok">${t("register.allSaved")}</div>`;
 }
 
+// ---------- Inbox (T1.9FK) ----------
+// The app's own chats on the organization's found items. Members answer as the organization;
+// the owner sees the organization's name, the portal also shows which member wrote.
+
+const fmtTime = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const loc = state.lang === "no" ? "nb-NO" : "en-GB";
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(loc, { day: "numeric", month: "short" });
+};
+
+async function refreshUnread(orgId) {
+  try {
+    const r = await api(`/org/${orgId}/inbox`);
+    state.inbox = r.items || [];
+    state.unread = r.unread || 0;
+  } catch {
+    // The badge is a nicety; the portal works without it.
+  }
+}
+
+function stopPoll() {
+  if (state.poll) clearInterval(state.poll);
+  state.poll = null;
+}
+
+async function inboxScreen(orgId, matchId) {
+  state.orgId = orgId;
+  stopPoll();
+  shell("inbox", `<p class="sub">${t("common.loading")}</p>`);
+  try {
+    await loadInbox(orgId, matchId);
+  } catch (e) {
+    shell("inbox", `<h1>${t("inbox.title")}</h1><div class="notice err">${errorText(e.code)}</div>`);
+    return;
+  }
+  drawInbox(orgId, matchId);
+  // New messages show up without a reload; a half-written answer is kept.
+  state.poll = setInterval(async () => {
+    if (!location.hash.includes(`/org/${orgId}/inbox`)) return stopPoll();
+    // Not while someone is typing a code or a question; the answer box itself is kept.
+    const el = document.activeElement;
+    if (el && el.id !== "reply" && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.value) return;
+    try {
+      await loadInbox(orgId, matchId);
+      drawInbox(orgId, matchId);
+    } catch {}
+  }, 20000);
+}
+
+async function loadInbox(orgId, matchId) {
+  const list = await api(`/org/${orgId}/inbox`);
+  state.inbox = list.items || [];
+  state.thread = null;
+  state.trust = null;
+  if (matchId) {
+    const [thread, trust] = await Promise.all([
+      api(`/org/${orgId}/inbox/${matchId}`),
+      api(`/org/${orgId}/as/trust/MATCH/${matchId}`).catch(() => null),
+    ]);
+    state.thread = thread;
+    state.trust = trust;
+    const item = state.inbox.find((i) => i.matchId === matchId);
+    if (item) item.unread = false;
+  }
+  state.unread = state.inbox.filter((i) => i.unread).length;
+}
+
+function drawInbox(orgId, matchId) {
+  const draft = document.getElementById("reply")?.value || "";
+  const focused = document.activeElement?.id;
+  const items = state.inbox
+    .map((i) => `<a class="conv${i.matchId === matchId ? " on" : ""}${i.unread ? " unread" : ""}" href="#/org/${orgId}/inbox/${i.matchId}">
+<div class="convtop"><span class="convtitle">${esc(i.title)}</span><span class="convtime">${i.last ? fmtTime(i.last.at) : ""}</span></div>
+<div class="convsub">${i.handedOver ? `<span class="st st-HANDED_OVER">${t("status.HANDED_OVER")}</span> ` : ""}${t("inbox.fromOwner")}</div>
+<div class="convlast">${i.last ? `${i.last.fromOrg ? `${t("inbox.you")}: ` : ""}${esc(i.last.body)}` : t("inbox.noMessages")}</div></a>`)
+    .join("");
+  const list = `<div class="convs">${items || `<div class="notice info">${t("inbox.empty")}</div>`}</div>`;
+  shell("inbox", `<h1>${t("inbox.title")}</h1><div class="inbox">${list}${matchId ? threadHtml() : `<section class="thread empty"><p class="sub">${state.inbox.length ? t("inbox.pick") : t("inbox.emptyHelp")}</p></section>`}</div>`);
+  if (!matchId || !state.thread) return;
+  wireThread(orgId, matchId);
+  const reply = document.getElementById("reply");
+  if (reply && draft) reply.value = draft;
+  if (focused === "reply") reply?.focus();
+  const msgs = document.getElementById("msgs");
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function threadHtml() {
+  const th = state.thread;
+  const r = th.report;
+  const org = esc(th.orgName || "");
+  const bubbles = th.messages
+    .map((m) => `<div class="msg ${m.fromOrg ? "out" : "in"}">${esc(m.body)}<div class="meta">${m.fromOrg ? (m.author ? `${org} (${esc(m.author)})` : org) : t("inbox.owner")} · ${fmtTime(m.at)}</div></div>`)
+    .join("");
+  const head = `<div class="threadhead">${r.thumbnailUrl ? `<img class="thumb" src="${esc(r.thumbnailUrl)}" alt="">` : `<div class="thumb"></div>`}
+<div style="flex:1 1 200px"><div class="threadtitle">${esc(r.title)}</div><div class="sub">${esc(r.locationLabel || "")}${r.occurredAt ? `, ${fmtDate(r.occurredAt)}` : ""}</div></div>
+${r.handedOver ? `<span class="st st-HANDED_OVER">${t("status.HANDED_OVER")}</span>` : `<button class="btn ghost" id="pickup" type="button">${t("inbox.pickup")}</button><button class="btn green" id="handover" type="button" aria-expanded="false" aria-controls="handoverBox">${t("inbox.markHandedOver")}</button>`}</div>`;
+  return `<section class="thread" aria-label="${t("inbox.conversation")}">${head}
+${r.handedOver ? "" : handoverHtml()}
+<div class="msgs" id="msgs">${bubbles || `<p class="sub" style="text-align:center">${t("inbox.noMessages")}</p>`}</div>
+<form class="replybar" id="replyForm"><label class="grow"><span class="sr">${t("inbox.replyLabel")}</span><textarea id="reply" rows="2" maxlength="1000" placeholder="${t("inbox.replyPlaceholder")}"></textarea></label><button class="btn" type="submit">${t("inbox.send")}</button></form>
+<div id="threadMsg" role="status"></div></section>`;
+}
+
+function handoverHtml() {
+  const tr = state.trust;
+  const q = tr?.question;
+  let question = "";
+  if (q) {
+    const judge = q.status === "ANSWERED"
+      ? `<div class="row"><button class="btn green" type="button" data-judge="yes" data-q="${esc(q.id)}">${t("inbox.answerMatches")}</button><button class="btn ghost" type="button" data-judge="no" data-q="${esc(q.id)}">${t("inbox.answerWrong")}</button></div>`
+      : "";
+    question = `<div class="qbox"><div><b>${t("inbox.question")}:</b> ${esc(q.question)}</div>
+<div>${q.answer ? `<b>${t("inbox.answer")}:</b> ${esc(q.answer)}` : `<span class="sub">${t("inbox.waitingAnswer")}</span>`}</div>
+<div class="sub">${t(`inbox.qstatus.${q.status}`)}</div>${judge}</div>`;
+  }
+  const ask = tr?.canAsk
+    ? `<form class="row" id="askForm"><label class="grow"><span class="sr">${t("inbox.askLabel")}</span><input type="text" id="askText" maxlength="200" placeholder="${t("inbox.askPlaceholder")}"></label><button class="btn ghost" type="submit">${t("inbox.ask")}</button></form>`
+    : "";
+  const locked = tr?.handover?.locked ? `<div class="notice err">${t("error.CODE_LOCKED")}</div>` : "";
+  return `<div class="handover" id="handoverBox" hidden>
+<p class="sub">${t("inbox.handoverHelp")}</p>${locked}
+<form class="row" id="codeForm"><label class="grow"><span class="sr">${t("inbox.codeLabel")}</span><input type="text" id="code" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="${t("inbox.codePlaceholder")}"></label><button class="btn green" type="submit">${t("inbox.confirmHandover")}</button></form>
+<div class="sub">${t("inbox.noCode")} <button class="linkbtn dark" type="button" id="propose">${t("inbox.askOwnerConfirm")}</button></div>
+<div class="sep"></div><div style="font-weight:800">${t("inbox.checkTitle")}</div><p class="sub">${t("inbox.checkHelp")}</p>${question}${ask}</div>`;
+}
+
+function wireThread(orgId, matchId) {
+  const say = (tone, html) => (document.getElementById("threadMsg").innerHTML = `<div class="notice ${tone}">${html}</div>`);
+  const as = (path, body) => api(`/org/${orgId}/as${path}`, { method: "POST", body: JSON.stringify(body || {}) });
+  const reload = async (msg) => {
+    await loadInbox(orgId, matchId);
+    drawInbox(orgId, matchId);
+    if (msg) say(msg[0], msg[1]);
+  };
+  const busy = async (btn, fn) => {
+    if (btn) btn.disabled = true;
+    try { await fn(); } catch (e) { say("err", errorText(e.code)); } finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
+  };
+  document.getElementById("replyForm").onsubmit = (e) => {
+    e.preventDefault();
+    const box = document.getElementById("reply");
+    const body = box.value.trim();
+    if (!body) return;
+    busy(e.submitter, async () => {
+      await as(`/matches/${matchId}/messages`, { body });
+      box.value = "";
+      await reload();
+    });
+  };
+  const pickup = document.getElementById("pickup");
+  if (pickup) pickup.onclick = () => {
+    const box = document.getElementById("reply");
+    box.value = state.thread.address ? tRaw("inbox.pickupTemplate", { address: state.thread.address }) : tRaw("inbox.pickupTemplateNoAddress");
+    box.focus();
+  };
+  const toggle = document.getElementById("handover");
+  if (toggle) toggle.onclick = () => {
+    const box = document.getElementById("handoverBox");
+    box.hidden = !box.hidden;
+    toggle.setAttribute("aria-expanded", String(!box.hidden));
+    if (!box.hidden) document.getElementById("code")?.focus();
+  };
+  const codeForm = document.getElementById("codeForm");
+  if (codeForm) codeForm.onsubmit = (e) => {
+    e.preventDefault();
+    const code = document.getElementById("code").value.replace(/\s+/g, "");
+    if (!code) return;
+    busy(e.submitter, async () => {
+      await as(`/trust/MATCH/${matchId}/handover`, { code });
+      await reload(["ok", t("inbox.handedOverDone")]);
+    });
+  };
+  const propose = document.getElementById("propose");
+  if (propose) propose.onclick = () => busy(propose, async () => {
+    await as("/resolutions/propose", { contextType: "MATCH", contextId: matchId });
+    say("ok", t("inbox.ownerAsked"));
+  });
+  const askForm = document.getElementById("askForm");
+  if (askForm) askForm.onsubmit = (e) => {
+    e.preventDefault();
+    const question = document.getElementById("askText").value.trim();
+    if (!question) return;
+    busy(e.submitter, async () => {
+      await as(`/trust/MATCH/${matchId}/question`, { question });
+      await reload(["ok", t("inbox.questionSent")]);
+      openHandover();
+    });
+  };
+  document.querySelectorAll("[data-judge]").forEach((b) => (b.onclick = () => busy(b, async () => {
+    await as(`/trust/question/${b.dataset.q}/judge`, { matches: b.dataset.judge === "yes" });
+    await reload();
+    openHandover();
+  })));
+}
+
+function openHandover() {
+  const box = document.getElementById("handoverBox");
+  if (!box) return;
+  box.hidden = false;
+  document.getElementById("handover")?.setAttribute("aria-expanded", "true");
+}
+
 // ---------- Routing ----------
 
 async function route() {
@@ -444,7 +656,12 @@ async function route() {
     }
   }
   let m;
+  stopPoll();
+  const inOrg = hash.match(/^\/org\/([0-9a-f-]{36})/);
+  if (inOrg && inOrg[1] !== state.orgId) state.unread = 0;
+  if (inOrg && !/\/inbox/.test(hash)) void refreshUnread(inOrg[1]).then(() => { const b = document.querySelector('a.nav[href$="/inbox"]'); if (b && state.unread && !b.querySelector(".badge")) b.insertAdjacentHTML("beforeend", `<span class="badge" aria-label="${t("inbox.unreadLabel", { n: state.unread })}">${state.unread}</span>`); });
   if (hash === "/new-org" && state.me.platformAdmin) return newOrg();
+  if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/inbox(?:\/([0-9a-f-]{36}))?$/))) return inboxScreen(m[1], m[2] || null);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/members$/))) return members(m[1]);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/register$/))) return register(m[1]);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/settings$/))) return settings(m[1]);
