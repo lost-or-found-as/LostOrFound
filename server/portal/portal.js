@@ -105,7 +105,7 @@ async function overview(orgId) {
   state.orgId = orgId;
   shell("overview", `<p class="sub">${t("common.loading")}</p>`);
   try {
-    const { reports } = await api(`/org/${orgId}/reports`);
+    const [{ reports }] = await Promise.all([api(`/org/${orgId}/reports`), loadCatalog().catch(() => null)]);
     state.reports = reports || [];
     drawOverview();
   } catch (e) {
@@ -117,10 +117,10 @@ function drawOverview() {
   const all = state.reports;
   const count = (s) => all.filter((r) => r.portalStatus === s).length;
   const q = state.q.toLowerCase();
-  const shown = all.filter((r) => (!state.filter || r.portalStatus === state.filter) && (!q || `${r.title} ${r.location_label || ""} ${r.brand || ""}`.toLowerCase().includes(q)));
+  const shown = all.filter((r) => (!state.filter || r.portalStatus === state.filter) && (!q || `${r.title} ${itemName(r)} ${r.location_label || ""} ${r.brand || ""}`.toLowerCase().includes(q)));
   const chip = (s, label) => `<button class="chip${state.filter === s ? " on" : ""}" data-f="${s}">${label}</button>`;
   const rows = shown
-    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td class="thumbcell">${r.thumbnailUrl ? `<img class="rowthumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy">` : `<div class="rowthumb"></div>`}</td><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(r.title)}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
+    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td class="thumbcell">${r.thumbnailUrl ? `<img class="rowthumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy">` : `<div class="rowthumb"></div>`}</td><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(itemName(r))}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
     .join("");
   shell("overview", `<h1>${t("overview.title")}</h1>
 <div class="tiles">
@@ -269,6 +269,18 @@ async function loadCatalog() {
 }
 
 const nameIn = (entry) => (entry ? entry[state.lang] || entry.en || "" : "");
+
+// T1.9FQ: a short name for lists. The app writes titles like «Funnet • Sport og friluft • Ball •
+// Wilson • Gul»; the portal shows «Ball, Wilson, gul». A title a member typed is shown as typed.
+function itemName(r) {
+  const title = String(r?.title || "").trim();
+  if (!title.includes(" • ")) return title;
+  const cat = state.catalog;
+  const kind = (r.subcategory_key && nameIn(cat?.items?.[r.subcategory_key])) || (r.category && nameIn(cat?.categories?.[r.category])) || "";
+  const color = r.color ? nameIn(cat?.colors?.[r.color]) : "";
+  const parts = [kind, r.brand, kind && color ? color.toLowerCase() : color].filter(Boolean);
+  return parts.length ? parts.join(", ") : title.split(" • ").slice(1).join(", ") || title;
+}
 
 /** A JPEG copy of the photo, at most `max` px on the long side. */
 function jpegCopy(file, max, quality) {
@@ -465,7 +477,7 @@ function drawItem(orgId, notice) {
   const closed = it.portalStatus === "HANDED_OVER";
   const shown = it.images.filter((i) => i.url);
   const main = shown[state.itemPhoto] || shown[0];
-  const photos = `<div class="photos">${main ? `<img class="mainphoto" src="${esc(main.url)}" alt="${t("item.photoAlt", { title: r.title })}">` : `<div class="mainphoto nophoto">${t("item.noPhoto")}</div>`}
+  const photos = `<div class="photos">${main ? `<img class="mainphoto" src="${esc(main.url)}" alt="${t("item.photoAlt", { title: itemName(r) })}">` : `<div class="mainphoto nophoto">${t("item.noPhoto")}</div>`}
 ${shown.length > 1 ? `<div class="row">${shown.map((p, i) => `<button class="thumbbtn${i === state.itemPhoto ? " on" : ""}" type="button" data-photo="${i}" aria-label="${t("item.photoN", { n: i + 1 })}"><img src="${esc(p.url)}" alt=""></button>`).join("")}</div>` : ""}</div>`;
   const row = (label, value) => (value ? `<div class="k">${label}</div><div>${value}</div>` : "");
   const category = [catalogName("categories", r.category), catalogName("items", r.subcategory_key)].filter(Boolean).map(esc).join(" · ");
@@ -483,7 +495,7 @@ ${closed ? row(t("item.closed"), r.closed_at ? fmtDate(r.closed_at) : "") : row(
     .join("");
   const actions = closed ? "" : `<div class="row"><button class="btn ghost" type="button" id="edit">${t("item.edit")}</button><button class="btn ghost" type="button" id="outside">${t("item.handedOutside")}</button></div>`;
   shell("overview", `<a class="back" href="#/org/${orgId}">‹ ${t("item.back")}</a>
-<div class="row"><h1 style="flex:1 1 300px">${esc(r.title)}</h1><span class="st st-${it.portalStatus}">${t(`status.${it.portalStatus}`)}</span></div>
+<div class="row"><h1 style="flex:1 1 300px">${esc(itemName(r))}</h1><span class="st st-${it.portalStatus}">${t(`status.${it.portalStatus}`)}</span></div>
 <div id="itemMsg" role="status">${notice ? `<div class="notice ${notice[0]}">${notice[1]}</div>` : ""}</div>
 ${state.itemEdit ? editHtml() : `<div class="itemtop">${photos}${facts}</div>
 <section class="card" aria-label="${t("item.matches")}" style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">${t("item.matchesN", { n: it.matches.length })}</h2>${matches || `<p class="sub">${t("item.noMatches")}</p>`}</section>
@@ -648,7 +660,7 @@ async function inboxScreen(orgId, matchId) {
 }
 
 async function loadInbox(orgId, matchId) {
-  const list = await api(`/org/${orgId}/inbox`);
+  const [list] = await Promise.all([api(`/org/${orgId}/inbox`), loadCatalog().catch(() => null)]);
   state.inbox = list.items || [];
   state.thread = null;
   state.trust = null;
@@ -670,7 +682,7 @@ function drawInbox(orgId, matchId) {
   const focused = document.activeElement?.id;
   const items = state.inbox
     .map((i) => `<a class="conv${i.matchId === matchId ? " on" : ""}${i.unread ? " unread" : ""}" href="#/org/${orgId}/inbox/${i.matchId}">
-<div class="convtop"><span class="convtitle">${esc(i.title)}</span><span class="convtime">${i.last ? fmtTime(i.last.at) : ""}</span></div>
+<div class="convtop"><span class="convtitle">${esc(itemName(i))}</span><span class="convtime">${i.last ? fmtTime(i.last.at) : ""}</span></div>
 <div class="convsub">${i.handedOver ? `<span class="st st-HANDED_OVER">${t("status.HANDED_OVER")}</span> ` : ""}${t("inbox.fromOwner")}</div>
 <div class="convlast">${i.last ? `${i.last.fromOrg ? `${t("inbox.you")}: ` : ""}${esc(i.last.body)}` : t("inbox.noMessages")}</div></a>`)
     .join("");
@@ -693,7 +705,7 @@ function threadHtml() {
     .map((m) => `<div class="msg ${m.fromOrg ? "out" : "in"}">${esc(m.body)}<div class="meta">${m.fromOrg ? (m.author ? `${org} (${esc(m.author)})` : org) : t("inbox.owner")} · ${fmtTime(m.at)}</div></div>`)
     .join("");
   const head = `<div class="threadhead">${r.thumbnailUrl ? `<img class="thumb" src="${esc(r.thumbnailUrl)}" alt="">` : `<div class="thumb"></div>`}
-<div style="flex:1 1 200px"><div class="threadtitle">${esc(r.title)}</div><div class="sub">${esc(r.locationLabel || "")}${r.occurredAt ? `, ${fmtDate(r.occurredAt)}` : ""}</div></div>
+<div style="flex:1 1 200px"><div class="threadtitle">${esc(itemName(r))}</div><div class="sub">${esc(r.locationLabel || "")}${r.occurredAt ? `, ${fmtDate(r.occurredAt)}` : ""}</div></div>
 ${r.handedOver ? `<span class="st st-HANDED_OVER">${t("status.HANDED_OVER")}</span>` : `<button class="btn ghost" id="pickup" type="button">${t("inbox.pickup")}</button><button class="btn green" id="handover" type="button" aria-expanded="false" aria-controls="handoverBox">${t("inbox.markHandedOver")}</button>`}</div>`;
   return `<section class="thread" aria-label="${t("inbox.conversation")}">${head}
 ${r.handedOver ? "" : handoverHtml()}

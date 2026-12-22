@@ -38,4 +38,15 @@ ok(/function loginErrorText/.test(js) && /login\.noAccount/.test(js) && /login\.
 ok(/loadThumbnailUrls\(supaAdmin, ids\)/.test(org) && /thumbnailUrl: thumbs\.get\(r\.id\)/.test(org), "T1.9FP: photo per item in the list");
 ok(/class="rowthumb"/.test(js) && /overview\.col\.photo/.test(js), "T1.9FP: photo column in the overview");
 
+{
+  // T1.9FQ: short names for the app's long titles; typed titles unchanged.
+  const state = { lang: "no", catalog: { items: { ball: { no: "Ball" } }, categories: { sport: { no: "Sport og friluft" } }, colors: { yellow: { no: "Gul" } } } };
+  const nameIn = (e) => (e ? e[state.lang] || e.en || "" : "");
+  const src = js.slice(js.indexOf("function itemName"), js.indexOf("\n}\n", js.indexOf("function itemName")) + 2);
+  const itemName = new Function("state", "nameIn", `${src}; return itemName;`)(state, nameIn);
+  ok(itemName({ title: "Funnet • Sport og friluft • Ball • Wilson • Gul", subcategory_key: "ball", category: "sport", color: "yellow", brand: "Wilson" }) === "Ball, Wilson, gul", "T1.9FQ: app title shortened");
+  ok(itemName({ title: "Lue" }) === "Lue", "T1.9FQ: typed title kept");
+  ok((js.match(/esc\(itemName\(/g) || []).length >= 4, "T1.9FQ: used in overview, item, inbox");
+}
+
 console.log(`OK: T1.9FN ${n} checks`);
