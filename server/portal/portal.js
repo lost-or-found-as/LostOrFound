@@ -5,7 +5,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const app = document.getElementById("app");
-const state = { t: {}, lang: "no", supa: null, session: null, me: null, orgId: null, reports: [], filter: "", q: "", unread: 0, inbox: [], thread: null, trust: null, poll: null };
+const state = { t: {}, lang: "no", supa: null, session: null, me: null, orgId: null, reports: [], filter: "", q: "", unread: 0, inbox: [], thread: null, trust: null, poll: null, item: null, itemEdit: null, itemPhoto: 0 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const t = (key, params) => {
@@ -109,7 +109,7 @@ function drawOverview() {
   const shown = all.filter((r) => (!state.filter || r.portalStatus === state.filter) && (!q || `${r.title} ${r.location_label || ""} ${r.brand || ""}`.toLowerCase().includes(q)));
   const chip = (s, label) => `<button class="chip${state.filter === s ? " on" : ""}" data-f="${s}">${label}</button>`;
   const rows = shown
-    .map((r) => `<tr><td style="font-weight:700">${esc(r.title)}</td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
+    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(r.title)}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
     .join("");
   shell("overview", `<h1>${t("overview.title")}</h1>
 <div class="tiles">
@@ -131,6 +131,8 @@ ${shown.length ? `<div class="tablebox"><table><thead><tr><th>${t("overview.col.
     again.setSelectionRange(pos, pos);
   };
   document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { state.filter = b.dataset.f; drawOverview(); }));
+  // T1.9FN: the whole row opens the item; the title is the link for keyboard and screen readers.
+  document.querySelectorAll("tr[data-open]").forEach((row) => (row.onclick = (e) => { if (!e.target.closest("a")) location.hash = `#/org/${state.orgId}/item/${row.dataset.open}`; }));
 }
 
 async function members(orgId) {
@@ -426,6 +428,162 @@ async function saveAll(org) {
   if (state.cards.every((c) => c.status === "saved")) document.getElementById("regMsg").innerHTML = `<div class="notice ok">${t("register.allSaved")}</div>`;
 }
 
+// ---------- One item (T1.9FN) ----------
+
+async function itemScreen(orgId, reportId) {
+  state.orgId = orgId;
+  shell("overview", `<p class="sub">${t("common.loading")}</p>`);
+  try {
+    const [item] = await Promise.all([api(`/org/${orgId}/reports/${reportId}`), loadCatalog()]);
+    state.item = item;
+    state.itemEdit = null;
+    state.itemPhoto = 0;
+    drawItem(orgId);
+  } catch (e) {
+    shell("overview", `<a class="back" href="#/org/${orgId}">‹ ${t("item.back")}</a><div class="notice err">${errorText(e.code)}</div>`);
+  }
+}
+
+function catalogName(kind, key) {
+  return key ? nameIn(state.catalog?.[kind]?.[key]) || key : "";
+}
+
+function drawItem(orgId, notice) {
+  const it = state.item;
+  const r = it.report;
+  const closed = it.portalStatus === "HANDED_OVER";
+  const shown = it.images.filter((i) => i.url);
+  const main = shown[state.itemPhoto] || shown[0];
+  const photos = `<div class="photos">${main ? `<img class="mainphoto" src="${esc(main.url)}" alt="${t("item.photoAlt", { title: r.title })}">` : `<div class="mainphoto nophoto">${t("item.noPhoto")}</div>`}
+${shown.length > 1 ? `<div class="row">${shown.map((p, i) => `<button class="thumbbtn${i === state.itemPhoto ? " on" : ""}" type="button" data-photo="${i}" aria-label="${t("item.photoN", { n: i + 1 })}"><img src="${esc(p.url)}" alt=""></button>`).join("")}</div>` : ""}</div>`;
+  const row = (label, value) => (value ? `<div class="k">${label}</div><div>${value}</div>` : "");
+  const category = [catalogName("categories", r.category), catalogName("items", r.subcategory_key)].filter(Boolean).map(esc).join(" · ");
+  const colorBrand = [catalogName("colors", r.color), r.brand].filter(Boolean).map(esc).join(" · ");
+  const found = [r.location_label, r.occurred_at ? fmtDate(r.occurred_at) : ""].filter(Boolean).map(esc).join(", ");
+  const facts = `<section class="facts" aria-label="${t("item.details")}">
+${row(t("item.category"), category)}${row(t("item.colorBrand"), colorBrand)}${row(t("item.description"), esc(r.description || ""))}
+${row(t("item.found"), found)}${row(t("item.kept"), r.custody_place ? t("item.keptAt", { place: r.custody_place }) : "")}
+${row(t("item.registeredBy"), it.registeredBy ? `${esc(it.registeredBy)}, ${fmtDate(r.created_at)}` : fmtDate(r.created_at))}
+${closed ? row(t("item.closed"), r.closed_at ? fmtDate(r.closed_at) : "") : row(t("item.visibleUntil"), r.visible_until ? fmtDate(r.visible_until) : "")}</section>`;
+  const matches = it.matches
+    .map((m) => m.chat
+      ? `<div class="match on"><div style="flex:1 1 240px"><div style="font-weight:800">${t("item.matchConfirmed")}</div><div class="sub">${t("item.messages", { n: m.messages })}</div></div><a class="btn" href="#/org/${orgId}/inbox/${esc(m.id)}">${t("item.openChat")}</a></div>`
+      : `<div class="match"><div style="flex:1 1 240px"><div style="font-weight:800">${t("item.matchPossible")}</div><div class="sub">${t("item.matchPossibleHelp")}</div></div></div>`)
+    .join("");
+  const actions = closed ? "" : `<div class="row"><button class="btn ghost" type="button" id="edit">${t("item.edit")}</button><button class="btn ghost" type="button" id="outside">${t("item.handedOutside")}</button></div>`;
+  shell("overview", `<a class="back" href="#/org/${orgId}">‹ ${t("item.back")}</a>
+<div class="row"><h1 style="flex:1 1 300px">${esc(r.title)}</h1><span class="st st-${it.portalStatus}">${t(`status.${it.portalStatus}`)}</span></div>
+<div id="itemMsg" role="status">${notice ? `<div class="notice ${notice[0]}">${notice[1]}</div>` : ""}</div>
+${state.itemEdit ? editHtml() : `<div class="itemtop">${photos}${facts}</div>
+<section class="card" aria-label="${t("item.matches")}" style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">${t("item.matchesN", { n: it.matches.length })}</h2>${matches || `<p class="sub">${t("item.noMatches")}</p>`}</section>
+${actions}`}`);
+  if (state.itemEdit) return wireEdit(orgId);
+  document.querySelectorAll("[data-photo]").forEach((b) => (b.onclick = () => { state.itemPhoto = Number(b.dataset.photo); drawItem(orgId); }));
+  const edit = document.getElementById("edit");
+  if (edit) edit.onclick = () => {
+    state.itemEdit = { title: r.title || "", category: r.category || "", item: r.subcategory_key || "", color: r.color || "", brand: r.brand || "", description: r.description || "" };
+    drawItem(orgId);
+  };
+  const outside = document.getElementById("outside");
+  if (outside) outside.onclick = async () => {
+    if (!window.confirm(tRaw("item.handedOutsideConfirm"))) return;
+    outside.disabled = true;
+    try {
+      await api(`/org/${orgId}/as/reports/${r.id}/close`, { method: "POST", body: "{}" });
+      state.item = await api(`/org/${orgId}/reports/${r.id}`);
+      drawItem(orgId, ["ok", t("item.handedOutsideDone")]);
+    } catch (e) {
+      outside.disabled = false;
+      document.getElementById("itemMsg").innerHTML = `<div class="notice err">${errorText(e.code)}</div>`;
+    }
+  };
+}
+
+function editHtml() {
+  const e = state.itemEdit;
+  const cat = state.catalog;
+  const opt = (v, label, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(label)}</option>`;
+  const cats = Object.entries(cat.categories).sort((a, b) => nameIn(a[1]).localeCompare(nameIn(b[1])));
+  const items = Object.entries(cat.items).filter(([k]) => (cat.itemCategories[k] || []).includes(e.category)).sort((a, b) => nameIn(a[1]).localeCompare(nameIn(b[1])));
+  const photos = state.item.images
+    .map((p, i) => `<div class="editphoto">${p.url ? `<img src="${esc(p.url)}" alt="${t("item.photoN", { n: i + 1 })}">` : `<div class="nophoto">${t("item.noPhoto")}</div>`}<button class="btn ghost" type="button" data-rmphoto="${i}">${t("item.removePhoto")}</button></div>`)
+    .join("");
+  return `<form class="card editform" id="editForm">
+<label>${t("register.item")}<input type="text" data-k="title" value="${esc(e.title)}" maxlength="80" required></label>
+<div class="row"><label style="flex:1 1 220px">${t("register.category")}<select data-k="category">${cats.map(([k, v]) => opt(k, nameIn(v), k === e.category)).join("")}</select></label>
+<label style="flex:1 1 220px">${t("register.type")}<select data-k="item">${opt("", t("register.unknown"), !e.item)}${items.map(([k, v]) => opt(k, nameIn(v), k === e.item)).join("")}</select></label></div>
+<div class="row"><label style="flex:1 1 220px">${t("register.color")}<select data-k="color">${opt("", t("register.unknown"), !e.color)}${Object.entries(cat.colors).map(([k, v]) => opt(k, nameIn(v), k === e.color)).join("")}</select></label>
+<label style="flex:1 1 220px">${t("item.brand")}<input type="text" data-k="brand" value="${esc(e.brand)}" maxlength="60"></label></div>
+<label>${t("register.description")}<textarea data-k="description" rows="3" maxlength="300">${esc(e.description)}</textarea></label>
+<div style="font-weight:800">${t("item.photos")}</div>
+<div class="editphotos">${photos}<label class="addphoto">${t("item.addPhoto")}<input type="file" id="addPhoto" accept="image/*" style="position:absolute;left:-9999px"></label></div>
+<div class="row"><button class="btn" type="submit">${t("item.save")}</button><button class="btn ghost" type="button" id="cancel">${t("item.cancel")}</button></div></form>`;
+}
+
+function wireEdit(orgId) {
+  const e = state.itemEdit;
+  const r = state.item.report;
+  const say = (tone, html) => (document.getElementById("itemMsg").innerHTML = `<div class="notice ${tone}">${html}</div>`);
+  const reloadItem = async (notice) => {
+    state.item = await api(`/org/${orgId}/reports/${r.id}`);
+    drawItem(orgId, notice);
+  };
+  document.querySelectorAll("#editForm [data-k]").forEach((input) => {
+    const set = () => (e[input.dataset.k] = input.value);
+    input.oninput = set;
+    input.onchange = () => {
+      set();
+      if (input.dataset.k === "category") { e.item = ""; drawItem(orgId); }
+    };
+  });
+  document.getElementById("cancel").onclick = () => { state.itemEdit = null; drawItem(orgId); };
+  document.getElementById("editForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    if (e.title.trim().length < 2 || !e.category) return say("err", t("register.missing"));
+    ev.submitter.disabled = true;
+    try {
+      await api(`/org/${orgId}/as/reports/${r.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title: e.title.trim(), category: e.category, subcategory_key: e.item || null, color: e.color || null, brand: e.brand.trim() || null, description: e.description.trim() || null }),
+      });
+      state.itemEdit = null;
+      await reloadItem(["ok", t("item.saved")]);
+    } catch (err) {
+      ev.submitter.disabled = false;
+      say("err", errorText(err.code));
+    }
+  };
+  document.querySelectorAll("[data-rmphoto]").forEach((b) => (b.onclick = async () => {
+    const photo = state.item.images[Number(b.dataset.rmphoto)];
+    if (!photo || !window.confirm(tRaw("item.removePhotoConfirm"))) return;
+    b.disabled = true;
+    try {
+      await api(`/org/${orgId}/as/reports/${r.id}/images/remove`, { method: "POST", body: JSON.stringify({ path: photo.path }) });
+      state.item = await api(`/org/${orgId}/reports/${r.id}`);
+      drawItem(orgId, ["ok", t("item.photoRemoved")]);
+    } catch (err) {
+      b.disabled = false;
+      say("err", errorText(err.code));
+    }
+  }));
+  document.getElementById("addPhoto").onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    say("info", t("item.uploading"));
+    try {
+      const upload = await jpegCopy(file, 1600, 0.82);
+      const signed = await api(`/org/${orgId}/as/storage/signed-upload`, { method: "POST", body: JSON.stringify({ reportId: r.id, ext: "jpg" }) });
+      const put = await fetch(signed.signedUrl, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: upload });
+      if (!put.ok) throw Object.assign(new Error("IMAGE_UPLOAD_FAILED"), { code: "IMAGE_UPLOAD_FAILED" });
+      await api(`/org/${orgId}/as/reports/${r.id}/images`, { method: "POST", body: JSON.stringify({ path: signed.path, sort_order: state.item.images.length }) });
+      state.item = await api(`/org/${orgId}/reports/${r.id}`);
+      drawItem(orgId, ["ok", t("item.photoAdded")]);
+    } catch (err) {
+      say("err", errorText(err.code));
+    }
+  };
+}
+
 // ---------- Inbox (T1.9FK) ----------
 // The app's own chats on the organization's found items. Members answer as the organization;
 // the owner sees the organization's name, the portal also shows which member wrote.
@@ -661,6 +819,7 @@ async function route() {
   if (inOrg && inOrg[1] !== state.orgId) state.unread = 0;
   if (inOrg && !/\/inbox/.test(hash)) void refreshUnread(inOrg[1]).then(() => { const b = document.querySelector('a.nav[href$="/inbox"]'); if (b && state.unread && !b.querySelector(".badge")) b.insertAdjacentHTML("beforeend", `<span class="badge" aria-label="${t("inbox.unreadLabel", { n: state.unread })}">${state.unread}</span>`); });
   if (hash === "/new-org" && state.me.platformAdmin) return newOrg();
+  if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/item\/([0-9a-f-]{36})$/))) return itemScreen(m[1], m[2]);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/inbox(?:\/([0-9a-f-]{36}))?$/))) return inboxScreen(m[1], m[2] || null);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/members$/))) return members(m[1]);
   if ((m = hash.match(/^\/org\/([0-9a-f-]{36})\/register$/))) return register(m[1]);

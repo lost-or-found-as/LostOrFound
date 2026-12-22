@@ -18,6 +18,7 @@ const { requireUser } = require("../mw/auth");
 const { requireAdmin, adminAccess } = require("../mw/admin");
 const orgs = require("../lib/orgs");
 const inbox = require("../lib/orgInbox");
+const { splitImagePath } = require("../lib/reportThumbnails");
 const catalog = require("../data/itemCatalog.json");
 // The app's own routes, loaded when first used (they are mounted on their own paths too).
 const lazy = (file) => (req, res, next) => require(file)(req, res, next);
@@ -157,6 +158,57 @@ router.get("/:orgId/reports", requireUser, orgs.requireOrgMember(), async (req, 
     return res.json({ reports: out });
   } catch (e) {
     return fail(res, e, "ORG_REPORTS_FAILED");
+  }
+});
+
+// T1.9FN: one found item in the portal: photos, details, who registered it and its matches.
+// The lost case behind a match is not shown; members see whether the owner has confirmed it.
+const DETAIL_FIELDS = "id, title, category, subcategory_key, color, brand, description, location_label, occurred_at, created_at, status, visible_until, closed_at, custody, custody_place, registered_by";
+router.get("/:orgId/reports/:reportId", requireUser, orgs.requireOrgMember(), async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.reportId)) return res.status(404).json({ error: "REPORT_NOT_FOUND" });
+    const r = await supaAdmin
+      .from("reports")
+      .select(DETAIL_FIELDS)
+      .eq("id", req.params.reportId)
+      .eq("user_id", req.org.account_user_id)
+      .eq("type", "FOUND")
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (r.error) throw r.error;
+    if (!r.data) return res.status(404).json({ error: "REPORT_NOT_FOUND" });
+    const [imgs, ms] = await Promise.all([
+      supaAdmin.from("report_images").select("path, sort_order, moderation_status").eq("report_id", r.data.id).order("sort_order", { ascending: true }),
+      supaAdmin.from("matches").select("id, status, created_at").eq("found_id", r.data.id).neq("status", "DISMISSED").order("created_at", { ascending: false }),
+    ]);
+    if (imgs.error) throw imgs.error;
+    if (ms.error) throw ms.error;
+    const images = [];
+    for (const row of imgs.data || []) {
+      const split = splitImagePath(row.path);
+      if (!split) continue;
+      const { data } = await supaAdmin.storage.from(split.bucket).createSignedUrl(split.objectPath, 3600);
+      images.push({ path: row.path, url: data?.signedUrl || null, held: String(row.moderation_status || "").toUpperCase() === "HELD" });
+    }
+    const matches = ms.data || [];
+    const chatIds = matches.filter((m) => inbox.CHAT_MATCH_STATUSES.includes(m.status)).map((m) => m.id);
+    const counts = new Map();
+    if (chatIds.length) {
+      const c = await supaAdmin.from("messages").select("conversation_id").in("conversation_id", chatIds).limit(5000);
+      if (c.error) throw c.error;
+      for (const x of c.data || []) counts.set(x.conversation_id, (counts.get(x.conversation_id) || 0) + 1);
+    }
+    const { registered_by, ...report } = r.data;
+    const nameOf = await memberNames(req.org.id, [registered_by]);
+    return res.json({
+      report,
+      registeredBy: registered_by ? nameOf.get(registered_by) || null : null,
+      portalStatus: orgs.portalStatus(report, matches.length),
+      images,
+      matches: matches.map((m) => ({ id: m.id, at: m.created_at, chat: inbox.CHAT_MATCH_STATUSES.includes(m.status), messages: counts.get(m.id) || 0 })),
+    });
+  } catch (e) {
+    return fail(res, e, "ORG_REPORT_FAILED");
   }
 });
 
