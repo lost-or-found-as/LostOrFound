@@ -225,5 +225,8 @@
   "bonus.awarded.bodyHeld.SIGHTING_USEFUL": "Eieren syntes observasjonen din var nyttig. Den kan brukes om {{days}} dag(er).",
   "bonus.awarded.bodyHeld.MATCH_CONFIRMED": "For et bekreftet treff. Den kan brukes om {{days}} dag(er).",
   "bonus.awarded.bodyHeld.SIGHTING_RESOLVED": "Observasjonen din hjalp eieren med å løse saken. Den kan brukes om {{days}} dag(er).",
-  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For en bekreftet levering. Tusen takk for hjelpen! Den kan brukes om {{days}} dag(er)."
+  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For en bekreftet levering. Tusen takk for hjelpen! Den kan brukes om {{days}} dag(er).",
+  "email.orgInbox.subject": "{{org}}: ny melding om {{item}}",
+  "email.orgInbox.body": "Eieren har skrevet en melding om {{item}} i innboksen til {{org}}.\n\nLes og svar i bedriftsportalen:\n{{link}}\n\nDere får én e-post per samtale til noen har lest den.",
+  "email.orgInbox.item": "en gjenstand"
 }

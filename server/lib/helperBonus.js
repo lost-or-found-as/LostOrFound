@@ -200,6 +200,10 @@ async function award(input, { supa, now = Date.now(), env = process.env, log = c
   const { data: au, error: auErr } = await supa.auth.admin.getUserById(userId);
   if (auErr) throw auErr;
   if (!au?.user || au.user.is_anonymous) return done(false, 0, "NO_ACCOUNT");
+  // T1.9FM: an organization's account (hotel, school …) never collects helper bonus.
+  const { data: orgRow, error: orgErr } = await supa.from("organizations").select("id").eq("account_user_id", userId).limit(1);
+  if (orgErr && !/organizations/.test(String(orgErr.message || ""))) throw orgErr;
+  if ((orgRow || []).length) return done(false, 0, "ORGANIZATION");
   if (await isSuspended(supa, userId)) return done(false, 0, "SUSPENDED");
   const testPair = bonusTestPair(userId, counterpartUserId, env);
   if (counterpartUserId && !testPair && (await sharedDevice(supa, userId, counterpartUserId))) return done(false, 0, "SHARED_DEVICE");

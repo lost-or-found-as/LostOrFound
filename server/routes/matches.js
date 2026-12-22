@@ -532,6 +532,8 @@ router.post("/:id/messages", requireUser, async (req, res) => {
         titles: localizedPair("push.newMessage.title"),
         bodies: localizedPair("push.newMessage.body"),
       });
+    // T1.9FM: an organization has no phone; its members get an e-mail instead.
+    if (other && !req.orgActing) void require("../lib/orgNotify").notifyOrgOfMessage({ recipientUserId: other, matchId: m.id });
     return res.json({ ok: true, message: ins.data });
   } catch (e) {
     return res.status(500).json({ error: e?.message || "MESSAGE_SEND_FAILED" });

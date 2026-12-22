@@ -225,5 +225,8 @@
   "bonus.awarded.bodyHeld.SIGHTING_USEFUL": "The owner found your sighting useful. You can use it in {{days}} day(s).",
   "bonus.awarded.bodyHeld.MATCH_CONFIRMED": "For a confirmed match. You can use it in {{days}} day(s).",
   "bonus.awarded.bodyHeld.SIGHTING_RESOLVED": "Your sighting helped the owner solve the case. You can use it in {{days}} day(s).",
-  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For a confirmed return. Thank you so much for helping! You can use it in {{days}} day(s)."
+  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For a confirmed return. Thank you so much for helping! You can use it in {{days}} day(s).",
+  "email.orgInbox.subject": "{{org}}: new message about {{item}}",
+  "email.orgInbox.body": "The owner has written about {{item}} in the inbox of {{org}}.\n\nRead and reply in the business portal:\n{{link}}\n\nYou get one e-mail per conversation until someone has read it.",
+  "email.orgInbox.item": "an item"
 }
