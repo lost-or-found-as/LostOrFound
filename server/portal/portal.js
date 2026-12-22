@@ -270,7 +270,7 @@ async function loadCatalog() {
 
 const nameIn = (entry) => (entry ? entry[state.lang] || entry.en || "" : "");
 
-// T1.9FR: a place without country and postcode: «Storåsveien 8, 1169 Oslo, Norge» → «Storåsveien 8, Oslo».
+// T1.9FR: a place without country and postcode: «Main Street 8, 1169 Oslo, Norge» → «Main Street 8, Oslo».
 const COUNTRIES = new Set(["norge", "norway", "sverige", "sweden", "danmark", "denmark"]);
 function shortPlace(label) {
   const parts = String(label || "").split(",").map((p) => p.trim()).filter(Boolean);
