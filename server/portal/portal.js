@@ -120,7 +120,7 @@ function drawOverview() {
   const shown = all.filter((r) => (!state.filter || r.portalStatus === state.filter) && (!q || `${r.title} ${itemName(r)} ${r.location_label || ""} ${r.brand || ""}`.toLowerCase().includes(q)));
   const chip = (s, label) => `<button class="chip${state.filter === s ? " on" : ""}" data-f="${s}">${label}</button>`;
   const rows = shown
-    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td class="thumbcell">${r.thumbnailUrl ? `<img class="rowthumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy">` : `<div class="rowthumb"></div>`}</td><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(itemName(r))}</a></td><td class="muted">${esc(r.location_label || "")}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
+    .map((r) => `<tr class="clickrow" data-open="${esc(r.id)}"><td class="thumbcell">${r.thumbnailUrl ? `<img class="rowthumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy">` : `<div class="rowthumb"></div>`}</td><td style="font-weight:700"><a class="rowlink" href="#/org/${state.orgId}/item/${esc(r.id)}">${esc(itemName(r))}</a></td><td class="muted">${esc(shortPlace(r.location_label))}${r.occurred_at || r.created_at ? `, ${fmtDate(r.occurred_at || r.created_at)}` : ""}</td><td><span class="st st-${r.portalStatus}">${t(`status.${r.portalStatus}`)}</span></td><td class="muted">${r.matchCount || 0}</td><td class="muted">${esc(r.registeredBy || "")}</td></tr>`)
     .join("");
   shell("overview", `<h1>${t("overview.title")}</h1>
 <div class="tiles">
@@ -269,6 +269,14 @@ async function loadCatalog() {
 }
 
 const nameIn = (entry) => (entry ? entry[state.lang] || entry.en || "" : "");
+
+// T1.9FR: a place without country and postcode: «Storåsveien 8, 1169 Oslo, Norge» → «Storåsveien 8, Oslo».
+const COUNTRIES = new Set(["norge", "norway", "sverige", "sweden", "danmark", "denmark"]);
+function shortPlace(label) {
+  const parts = String(label || "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1 && COUNTRIES.has(parts[parts.length - 1].toLowerCase())) parts.pop();
+  return parts.map((p) => p.replace(/^\d{4,5}\s+(?=\S)/, "")).join(", ");
+}
 
 // T1.9FQ: a short name for lists. The app writes titles like «Funnet • Sport og friluft • Ball •
 // Wilson • Gul»; the portal shows «Ball, Wilson, gul». A title a member typed is shown as typed.
@@ -482,7 +490,7 @@ ${shown.length > 1 ? `<div class="row">${shown.map((p, i) => `<button class="thu
   const row = (label, value) => (value ? `<div class="k">${label}</div><div>${value}</div>` : "");
   const category = [catalogName("categories", r.category), catalogName("items", r.subcategory_key)].filter(Boolean).map(esc).join(" · ");
   const colorBrand = [catalogName("colors", r.color), r.brand].filter(Boolean).map(esc).join(" · ");
-  const found = [r.location_label, r.occurred_at ? fmtDate(r.occurred_at) : ""].filter(Boolean).map(esc).join(", ");
+  const found = [shortPlace(r.location_label), r.occurred_at ? fmtDate(r.occurred_at) : ""].filter(Boolean).map(esc).join(", ");
   const facts = `<section class="facts" aria-label="${t("item.details")}">
 ${row(t("item.category"), category)}${row(t("item.colorBrand"), colorBrand)}${row(t("item.description"), esc(r.description || ""))}
 ${row(t("item.found"), found)}${row(t("item.kept"), r.custody_place ? t("item.keptAt", { place: r.custody_place }) : "")}
@@ -705,7 +713,7 @@ function threadHtml() {
     .map((m) => `<div class="msg ${m.fromOrg ? "out" : "in"}">${esc(m.body)}<div class="meta">${m.fromOrg ? (m.author ? `${org} (${esc(m.author)})` : org) : t("inbox.owner")} · ${fmtTime(m.at)}</div></div>`)
     .join("");
   const head = `<div class="threadhead">${r.thumbnailUrl ? `<img class="thumb" src="${esc(r.thumbnailUrl)}" alt="">` : `<div class="thumb"></div>`}
-<div style="flex:1 1 200px"><div class="threadtitle">${esc(itemName(r))}</div><div class="sub">${esc(r.locationLabel || "")}${r.occurredAt ? `, ${fmtDate(r.occurredAt)}` : ""}</div></div>
+<div style="flex:1 1 200px"><div class="threadtitle">${esc(itemName(r))}</div><div class="sub">${esc(shortPlace(r.locationLabel))}${r.occurredAt ? `, ${fmtDate(r.occurredAt)}` : ""}</div></div>
 ${r.handedOver ? `<span class="st st-HANDED_OVER">${t("status.HANDED_OVER")}</span>` : `<button class="btn ghost" id="pickup" type="button">${t("inbox.pickup")}</button><button class="btn green" id="handover" type="button" aria-expanded="false" aria-controls="handoverBox">${t("inbox.markHandedOver")}</button>`}</div>`;
   return `<section class="thread" aria-label="${t("inbox.conversation")}">${head}
 ${r.handedOver ? "" : handoverHtml()}

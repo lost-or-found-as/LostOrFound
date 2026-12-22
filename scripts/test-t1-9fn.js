@@ -49,4 +49,12 @@ ok(/class="rowthumb"/.test(js) && /overview\.col\.photo/.test(js), "T1.9FP: phot
   ok((js.match(/esc\(itemName\(/g) || []).length >= 4, "T1.9FQ: used in overview, item, inbox");
 }
 
+{
+  const src = js.slice(js.indexOf("const COUNTRIES"), js.indexOf("\n}\n", js.indexOf("function shortPlace")) + 2);
+  const shortPlace = new Function(`${src}; return shortPlace;`)();
+  ok(shortPlace("Storåsveien 8, 1169 Oslo, Norge") === "Storåsveien 8, Oslo", "T1.9FR: country and postcode left out");
+  ok(shortPlace("Testhotell, lobbyen") === "Testhotell, lobbyen", "T1.9FR: typed place unchanged");
+  ok((js.match(/shortPlace\(r\.location(_l|L)abel\)/g) || []).length >= 3, "T1.9FR: used in overview, item and inbox");
+}
+
 console.log(`OK: T1.9FN ${n} checks`);
