@@ -801,6 +801,63 @@ function openHandover() {
   document.getElementById("handover")?.setAttribute("aria-expanded", "true");
 }
 
+// ---------- Two-step sign-in (T1.9FO) ----------
+// Accounts with an authenticator app (today: admins) confirm with its code before the portal
+// opens, as in the app. Without it the server does not treat an admin as an admin.
+
+async function needsSecondStep() {
+  try {
+    const { data } = await state.supa.auth.mfa.getAuthenticatorAssuranceLevel();
+    return data?.nextLevel === "aal2" && data?.currentLevel !== "aal2";
+  } catch {
+    return false;
+  }
+}
+
+function mfaScreen(message) {
+  const email = state.session?.user?.email || "";
+  app.innerHTML = `<div class="center"><form class="box" id="mfa">
+<div><div style="font-weight:900;font-size:20px">${t("app.title")}</div><p class="sub">${t("app.subtitle")}</p></div>
+<h1>${t("mfa.title")}</h1><p class="sub">${t("mfa.body")}</p>
+<label>${t("mfa.code")}<input type="text" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" class="codeinput"></label>
+${message ? `<div class="notice ${message.tone}" role="alert">${message.html}</div>` : ""}
+<button class="btn" type="submit">${t("mfa.confirm")}</button>
+<p class="sub" style="font-size:14px">${t("mfa.signedInAs", { email })} · <button class="linkbtn dark" type="button" id="mfaOut">${t("nav.logout")}</button></p>
+</form></div>`;
+  const input = document.getElementById("mfaCode");
+  input.focus();
+  document.getElementById("mfaOut").onclick = async () => {
+    await state.supa.auth.signOut();
+    location.hash = "#/";
+    location.reload();
+  };
+  document.getElementById("mfa").onsubmit = async (e) => {
+    e.preventDefault();
+    const code = input.value.replace(/\D/g, "");
+    if (code.length !== 6) return mfaScreen({ tone: "err", html: t("mfa.sixDigits") });
+    e.submitter.disabled = true;
+    try {
+      const { data: factors, error: listError } = await state.supa.auth.mfa.listFactors();
+      if (listError) throw listError;
+      const factor = (factors?.totp || []).find((f) => f.status === "verified");
+      if (!factor) return mfaScreen({ tone: "err", html: t("mfa.noFactor") });
+      const { error } = await state.supa.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+      if (error) {
+        console.warn("[portal] second step failed", error.status, error.code);
+        const wrong = error.code === "mfa_verification_failed" || /invalid|expired/i.test(String(error.message || ""));
+        return mfaScreen({ tone: "err", html: wrong ? t("mfa.wrong") : t("common.error") });
+      }
+      const { data } = await state.supa.auth.getSession();
+      state.session = data.session;
+      state.me = null;
+      route();
+    } catch (err) {
+      console.warn("[portal] second step failed", err?.message || err);
+      mfaScreen({ tone: "err", html: t("common.error") });
+    }
+  };
+}
+
 // ---------- Routing ----------
 
 async function route() {
@@ -811,6 +868,7 @@ async function route() {
     if (invite) try { localStorage.setItem("lof.portal.invite", invite[1]); } catch {}
     return loginScreen(invite ? { tone: "info", html: t("invite.body") } : null);
   }
+  if (await needsSecondStep()) return mfaScreen();
   let pending = null;
   try { pending = localStorage.getItem("lof.portal.invite"); localStorage.removeItem("lof.portal.invite"); } catch {}
   if (invite) return inviteScreen(invite[1]);

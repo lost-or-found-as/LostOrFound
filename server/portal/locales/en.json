@@ -215,5 +215,13 @@
  "error.IMAGE_NOT_FOUND": "Photo not found.",
  "login.noAccount": "No account uses this e-mail. Use the e-mail you sign in with in the app, or continue with Google if you use that in the app.",
  "login.rateLimited": "Too many links have been sent. Wait a few minutes and try again.",
- "login.badConfig": "The portal is not set up correctly on the server (key). Please tell Lost or Found."
+ "login.badConfig": "The portal is not set up correctly on the server (key). Please tell Lost or Found.",
+ "mfa.title": "Confirm it's you",
+ "mfa.body": "Your account uses two-step sign-in. Enter the 6-digit code from your authenticator app.",
+ "mfa.code": "Code",
+ "mfa.confirm": "Confirm",
+ "mfa.signedInAs": "Signed in as {{email}}",
+ "mfa.sixDigits": "The code has 6 digits.",
+ "mfa.wrong": "Wrong code. Check that your phone's clock is right and try again.",
+ "mfa.noFactor": "No authenticator app found on the account. Sign out and try again, or set up two-step sign-in in the app."
 }

@@ -95,3 +95,4 @@ textarea{border:1px solid #94A3B8;border-radius:12px;padding:10px 12px;font:inhe
 .editphoto img{width:160px;height:120px;object-fit:cover;border-radius:12px}
 .addphoto{width:160px;height:120px;border:2px dashed #94A3B8;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0F172A;font-size:14px;font-weight:800;text-align:center;padding:8px}
 @media (max-width:520px){.facts{grid-template-columns:1fr}}
+.codeinput{min-height:52px;border:1px solid #94A3B8;border-radius:12px;padding:0 12px;font:inherit;font-size:24px;letter-spacing:6px;color:#0F172A}
