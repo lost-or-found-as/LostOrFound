@@ -212,5 +212,8 @@
  "error.ORG_REPORT_FAILED": "Could not load the item. Try again.",
  "error.CASE_LOCKED": "Title and category cannot change while an area alert for the case is active.",
  "error.IMAGE_UPLOAD_FAILED": "The photo could not be uploaded. Try again.",
- "error.IMAGE_NOT_FOUND": "Photo not found."
+ "error.IMAGE_NOT_FOUND": "Photo not found.",
+ "login.noAccount": "No account uses this e-mail. Use the e-mail you sign in with in the app, or continue with Google if you use that in the app.",
+ "login.rateLimited": "Too many links have been sent. Wait a few minutes and try again.",
+ "login.badConfig": "The portal is not set up correctly on the server (key). Please tell Lost or Found."
 }

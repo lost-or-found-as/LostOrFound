@@ -212,5 +212,8 @@
  "error.ORG_REPORT_FAILED": "Kunne ikke hente gjenstanden. Prøv igjen.",
  "error.CASE_LOCKED": "Tittel og kategori kan ikke endres mens et områdevarsel for saken er aktivt.",
  "error.IMAGE_UPLOAD_FAILED": "Bildet kunne ikke lastes opp. Prøv igjen.",
- "error.IMAGE_NOT_FOUND": "Fant ikke bildet."
+ "error.IMAGE_NOT_FOUND": "Fant ikke bildet.",
+ "login.noAccount": "Fant ingen konto med denne e-posten. Bruk samme e-post som du logger inn med i appen, eller fortsett med Google hvis du bruker det i appen.",
+ "login.rateLimited": "Det er sendt for mange lenker. Vent noen minutter og prøv igjen.",
+ "login.badConfig": "Portalen er ikke riktig satt opp på serveren (nøkkel). Si fra til Lost or Found."
 }

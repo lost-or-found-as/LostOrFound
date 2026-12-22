@@ -33,4 +33,6 @@ const en = JSON.parse(read("server/portal/locales/en.json"));
 ok(Object.keys(no).sort().join() === Object.keys(en).sort().join(), "portal locale parity");
 for (const k of new Set((js.match(/tR?a?w?\("((?:item|error)\.[A-Za-z.]+)"/g) || []).map((x) => x.replace(/^tR?a?w?\("/, "").slice(0, -1)))) ok(k in no, `locale key ${k}`);
 
+ok(/function loginErrorText/.test(js) && /login\.noAccount/.test(js) && /login\.rateLimited/.test(js), "sign-in says why it failed");
+
 console.log(`OK: T1.9FN ${n} checks`);

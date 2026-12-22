@@ -42,6 +42,15 @@ function loading() {
   app.innerHTML = `<div class="center"><p class="sub">${t("common.loading")}</p></div>`;
 }
 
+function loginErrorText(error) {
+  const code = String(error?.code || "");
+  const msg = String(error?.message || "");
+  if (code === "otp_disabled" || /signups not allowed/i.test(msg)) return t("login.noAccount");
+  if (code === "over_email_send_rate_limit" || error?.status === 429) return t("login.rateLimited");
+  if (error?.status === 401 || /api key/i.test(msg)) return t("login.badConfig");
+  return t("common.error");
+}
+
 function loginScreen(message) {
   app.innerHTML = `<div class="center"><form class="box" id="login">
 <div><div style="font-weight:900;font-size:20px">${t("app.title")}</div><p class="sub">${t("app.subtitle")}</p></div>
@@ -58,7 +67,9 @@ ${message ? `<div class="notice ${message.tone}">${message.html}</div>` : ""}
     e.preventDefault();
     const email = new FormData(e.target).get("email");
     const { error } = await state.supa.auth.signInWithOtp({ email: String(email), options: { emailRedirectTo: back, shouldCreateUser: false } });
-    loginScreen(error ? { tone: "err", html: t("common.error") } : { tone: "ok", html: t("login.linkSent") });
+    // T1.9FN: say why, so a wrong address or a rate limit is not just «something went wrong».
+    if (error) console.warn("[portal] sign-in link failed", error.status, error.code, error.message);
+    loginScreen(error ? { tone: "err", html: loginErrorText(error) } : { tone: "ok", html: t("login.linkSent") });
   };
   document.getElementById("google").onclick = () => state.supa.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
 }
