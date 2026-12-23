@@ -73,6 +73,7 @@ export const no: TranslationDictionary = {
   "lang.name.no": "Norsk (bokmål)",
   "lang.name.en": "Engelsk",
   "lang.name.de": "Tysk",
+  "lang.name.sv": "Svensk",
   "lang.tipTitle": "Tips",
   "lang.tipBody":
     "Språket lagres på enheten og brukes neste gang du åpner appen.",

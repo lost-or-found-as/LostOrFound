@@ -3,1089 +3,1306 @@
   "BAGS_LUGGAGE": {
    "no": "Vesker og bagasje",
    "en": "Bags and luggage",
-   "de": "Taschen und Gepäck"
+   "de": "Taschen und Gepäck",
+   "sv": "Väskor och bagage"
   },
   "CHILDREN_FAMILY": {
    "no": "Barn og familie",
    "en": "Children and family",
-   "de": "Kinder und Familie"
+   "de": "Kinder und Familie",
+   "sv": "Barn och familj"
   },
   "CLOTHING_ACCESSORIES": {
    "no": "Klær og tilbehør",
    "en": "Clothing and accessories",
-   "de": "Kleidung und Accessoires"
+   "de": "Kleidung und Accessoires",
+   "sv": "Kläder och accessoarer"
   },
   "CULTURE_HOBBY": {
    "no": "Skole, kultur og hobby",
    "en": "School, culture and hobbies",
-   "de": "Schule, Kultur und Hobby"
+   "de": "Schule, Kultur und Hobby",
+   "sv": "Skola, kultur och hobby"
   },
   "ELECTRONICS": {
    "no": "Elektronikk",
    "en": "Electronics",
-   "de": "Elektronik"
+   "de": "Elektronik",
+   "sv": "Elektronik"
   },
   "JEWELRY": {
    "no": "Smykker og klokker",
    "en": "Jewelry and watches",
-   "de": "Schmuck und Uhren"
+   "de": "Schmuck und Uhren",
+   "sv": "Smycken och klockor"
   },
   "PERSONAL": {
    "no": "Personlige eiendeler",
    "en": "Personal belongings",
-   "de": "Persönliche Gegenstände"
+   "de": "Persönliche Gegenstände",
+   "sv": "Personliga tillhörigheter"
   },
   "PETS": {
    "no": "Husdyr",
    "en": "Pets",
-   "de": "Haustiere"
+   "de": "Haustiere",
+   "sv": "Husdjur"
   },
   "SPORT_OUTDOOR": {
    "no": "Sport og friluft",
    "en": "Sports and outdoors",
-   "de": "Sport und Outdoor"
+   "de": "Sport und Outdoor",
+   "sv": "Sport och friluftsliv"
   },
   "TOOLS_HOUSE": {
    "no": "Verktøy",
    "en": "Tools",
-   "de": "Werkzeug"
+   "de": "Werkzeug",
+   "sv": "Verktyg"
   },
   "VEHICLE_TRANSPORT": {
    "no": "Sykkel og kjøretøy",
    "en": "Bikes and vehicles",
-   "de": "Fahrräder und Fahrzeuge"
+   "de": "Fahrräder und Fahrzeuge",
+   "sv": "Cykel och fordon"
   }
  },
  "items": {
   "ACCESS_CARD": {
    "no": "Adgangskort",
    "en": "Access card",
-   "de": "Zugangskarte"
+   "de": "Zugangskarte",
+   "sv": "Passerkort"
   },
   "ACCESS_TAG": {
    "no": "Adgangsbrikke",
    "en": "Access tag",
-   "de": "Zugangschip"
+   "de": "Zugangschip",
+   "sv": "Passerbricka"
   },
   "ACTION_CAMERA": {
    "no": "Actionkamera",
    "en": "Action camera",
-   "de": "Actionkamera"
+   "de": "Actionkamera",
+   "sv": "Actionkamera"
   },
   "ART_SUPPLIES": {
    "no": "Kunstutstyr",
    "en": "Art supplies",
-   "de": "Künstlerbedarf"
+   "de": "Künstlerbedarf",
+   "sv": "Konstnärsmaterial"
   },
   "BABY_BLANKET": {
    "no": "Koseklut / babyteppe",
    "en": "Comfort blanket / baby blanket",
-   "de": "Kuscheldecke / Babydecke"
+   "de": "Kuscheldecke / Babydecke",
+   "sv": "Snuttefilt / babyfilt"
   },
   "BABY_BOTTLE": {
    "no": "Tåteflaske",
    "en": "Baby bottle",
-   "de": "Babyflasche"
+   "de": "Babyflasche",
+   "sv": "Nappflaska"
   },
   "BABY_CARRIER": {
    "no": "Bæresele",
    "en": "Baby carrier",
-   "de": "Babytrage"
+   "de": "Babytrage",
+   "sv": "Bärsele"
   },
   "BACKPACK": {
    "no": "Ryggsekk",
    "en": "Backpack",
-   "de": "Rucksack"
+   "de": "Rucksack",
+   "sv": "Ryggsäck"
   },
   "BADMINTON_RACKET": {
    "no": "Badmintonracket",
    "en": "Badminton racket",
-   "de": "Badmintonschläger"
+   "de": "Badmintonschläger",
+   "sv": "Badmintonracket"
   },
   "BALL": {
    "no": "Ball",
    "en": "Ball",
-   "de": "Ball"
+   "de": "Ball",
+   "sv": "Boll"
   },
   "BANK_CARD": {
    "no": "Bankkort",
    "en": "Bank card",
-   "de": "Bankkarte"
+   "de": "Bankkarte",
+   "sv": "Bankkort"
   },
   "BELT": {
    "no": "Belte",
    "en": "Belt",
-   "de": "Gürtel"
+   "de": "Gürtel",
+   "sv": "Bälte"
   },
   "BICYCLE": {
    "no": "Sykkel",
    "en": "Bicycle",
-   "de": "Fahrrad"
+   "de": "Fahrrad",
+   "sv": "Cykel"
   },
   "BIKE_COMPUTER": {
    "no": "Sykkelcomputer",
    "en": "Bike computer",
-   "de": "Fahrradcomputer"
+   "de": "Fahrradcomputer",
+   "sv": "Cykeldator"
   },
   "BIKE_HELMET": {
    "no": "Sykkelhjelm",
    "en": "Bike helmet",
-   "de": "Fahrradhelm"
+   "de": "Fahrradhelm",
+   "sv": "Cykelhjälm"
   },
   "BIKE_LIGHT": {
    "no": "Sykkellykt",
    "en": "Bike light",
-   "de": "Fahrradlicht"
+   "de": "Fahrradlicht",
+   "sv": "Cykellampa"
   },
   "BIKE_LOCK": {
    "no": "Sykkellås",
    "en": "Bike lock",
-   "de": "Fahrradschloss"
+   "de": "Fahrradschloss",
+   "sv": "Cykellås"
   },
   "BIKE_TRAILER": {
    "no": "Sykkelvogn / sykkelhenger",
    "en": "Bike trailer",
-   "de": "Fahrradanhänger"
+   "de": "Fahrradanhänger",
+   "sv": "Cykelvagn / cykelkärra"
   },
   "BINOCULARS": {
    "no": "Kikkert",
    "en": "Binoculars",
-   "de": "Fernglas"
+   "de": "Fernglas",
+   "sv": "Kikare"
   },
   "BIRD": {
    "no": "Fugl",
    "en": "Bird",
-   "de": "Vogel"
+   "de": "Vogel",
+   "sv": "Fågel"
   },
   "BLAZER": {
    "no": "Blazer / dressjakke",
    "en": "Blazer / suit jacket",
-   "de": "Blazer / Sakko"
+   "de": "Blazer / Sakko",
+   "sv": "Kavaj / blazer"
   },
   "BOOK": {
    "no": "Bok",
    "en": "Book",
-   "de": "Buch"
+   "de": "Buch",
+   "sv": "Bok"
   },
   "BOOTS": {
    "no": "Støvler",
    "en": "Boots",
-   "de": "Stiefel"
+   "de": "Stiefel",
+   "sv": "Stövlar / kängor"
   },
   "BRACELET": {
    "no": "Armbånd",
    "en": "Bracelet",
-   "de": "Armband"
+   "de": "Armband",
+   "sv": "Armband"
   },
   "BRIMMED_HAT": {
    "no": "Hatt",
    "en": "Hat",
-   "de": "Hut"
+   "de": "Hut",
+   "sv": "Hatt"
   },
   "BROOCH": {
    "no": "Brosje / bunadssølv",
    "en": "Brooch / costume silver",
-   "de": "Brosche / Trachtenschmuck"
+   "de": "Brosche / Trachtenschmuck",
+   "sv": "Brosch / dräktsilver"
   },
   "BUNAD": {
    "no": "Bunad",
    "en": "Bunad / folk costume",
-   "de": "Tracht"
+   "de": "Tracht",
+   "sv": "Folkdräkt (bunad)"
   },
   "CALCULATOR": {
    "no": "Kalkulator",
    "en": "Calculator",
-   "de": "Taschenrechner"
+   "de": "Taschenrechner",
+   "sv": "Miniräknare"
   },
   "CAMERA": {
    "no": "Kamera",
    "en": "Camera",
-   "de": "Kamera"
+   "de": "Kamera",
+   "sv": "Kamera"
   },
   "CAMERA_BAG": {
    "no": "Kameraveske",
    "en": "Camera bag",
-   "de": "Kameratasche"
+   "de": "Kameratasche",
+   "sv": "Kameraväska"
   },
   "CAMERA_LENS": {
    "no": "Kameralinse",
    "en": "Camera lens",
-   "de": "Kameraobjektiv"
+   "de": "Kameraobjektiv",
+   "sv": "Kameraobjektiv"
   },
   "CAMPING_GEAR": {
    "no": "Campingutstyr",
    "en": "Camping gear",
-   "de": "Campingausrüstung"
+   "de": "Campingausrüstung",
+   "sv": "Campingutrustning"
   },
   "CAP": {
    "no": "Caps",
    "en": "Cap",
-   "de": "Kappe"
+   "de": "Kappe",
+   "sv": "Keps"
   },
   "CARDIGAN": {
    "no": "Cardigan",
    "en": "Cardigan",
-   "de": "Strickjacke"
+   "de": "Strickjacke",
+   "sv": "Kofta"
   },
   "CARD_HOLDER": {
    "no": "Kortholder",
    "en": "Card holder",
-   "de": "Kartenetui"
+   "de": "Kartenetui",
+   "sv": "Korthållare"
   },
   "CAR_KEYS": {
    "no": "Bilnøkler",
    "en": "Car keys",
-   "de": "Autoschlüssel"
+   "de": "Autoschlüssel",
+   "sv": "Bilnycklar"
   },
   "CASH": {
    "no": "Kontanter",
    "en": "Cash",
-   "de": "Bargeld"
+   "de": "Bargeld",
+   "sv": "Kontanter"
   },
   "CAT": {
    "no": "Katt",
    "en": "Cat",
-   "de": "Katze"
+   "de": "Katze",
+   "sv": "Katt"
   },
   "CHARGER": {
    "no": "Lader / ladekabel",
    "en": "Charger / cable",
-   "de": "Ladegerät / Kabel"
+   "de": "Ladegerät / Kabel",
+   "sv": "Laddare / laddkabel"
   },
   "CHARGING_CASE": {
    "no": "Ladeetui",
    "en": "Charging case",
-   "de": "Ladeetui"
+   "de": "Ladeetui",
+   "sv": "Laddfodral"
   },
   "CHARGING_TAG": {
    "no": "Ladebrikke",
    "en": "Charging tag",
-   "de": "Ladechip"
+   "de": "Ladechip",
+   "sv": "Laddbricka"
   },
   "CHILD_SEAT": {
    "no": "Barnesete / sykkelsete",
    "en": "Child seat / bike seat",
-   "de": "Kindersitz / Fahrradsitz"
+   "de": "Kindersitz / Fahrradsitz",
+   "sv": "Barnstol / cykelsits"
   },
   "CRAFT_ITEM": {
    "no": "Håndarbeid",
    "en": "Craft item",
-   "de": "Bastelsache"
+   "de": "Bastelsache",
+   "sv": "Handarbete"
   },
   "CUSTOM": {
    "no": "Egendefinert (skriv selv)",
    "en": "Custom (type your own)",
-   "de": "Eigene Angabe (selbst eingeben)"
+   "de": "Eigene Angabe (selbst eingeben)",
+   "sv": "Eget val (skriv själv)"
   },
   "DISC_GOLF_BAG": {
    "no": "Discgolfbag",
    "en": "Disc golf bag",
-   "de": "Discgolf-Tasche"
+   "de": "Discgolf-Tasche",
+   "sv": "Discgolfbag"
   },
   "DISC_GOLF_DISC": {
    "no": "Discgolfdisk",
    "en": "Disc golf disc",
-   "de": "Discgolf-Scheibe"
+   "de": "Discgolf-Scheibe",
+   "sv": "Discgolfdisc"
   },
   "DOCUMENTS": {
    "no": "Dokumenter / papirer",
    "en": "Documents / papers",
-   "de": "Dokumente / Papiere"
+   "de": "Dokumente / Papiere",
+   "sv": "Dokument / papper"
   },
   "DOCUMENT_BRIEFCASE": {
    "no": "Dokumentmappe",
    "en": "Document case",
-   "de": "Dokumentenmappe"
+   "de": "Dokumentenmappe",
+   "sv": "Portfölj"
   },
   "DOG": {
    "no": "Hund",
    "en": "Dog",
-   "de": "Hund"
+   "de": "Hund",
+   "sv": "Hund"
   },
   "DOLL": {
    "no": "Dukke",
    "en": "Doll",
-   "de": "Puppe"
+   "de": "Puppe",
+   "sv": "Docka"
   },
   "DOWN_JACKET": {
    "no": "Dunjakke",
    "en": "Down jacket",
-   "de": "Daunenjacke"
+   "de": "Daunenjacke",
+   "sv": "Dunjacka"
   },
   "DRESS": {
    "no": "Kjole",
    "en": "Dress",
-   "de": "Kleid"
+   "de": "Kleid",
+   "sv": "Klänning"
   },
   "DRIVER_LICENSE": {
    "no": "Førerkort",
    "en": "Driver's license",
-   "de": "Führerschein"
+   "de": "Führerschein",
+   "sv": "Körkort"
   },
   "DRONE": {
    "no": "Drone",
    "en": "Drone",
-   "de": "Drohne"
+   "de": "Drohne",
+   "sv": "Drönare"
   },
   "DRONE_ACCESSORY": {
    "no": "Droneutstyr (kontroller, batteri)",
    "en": "Drone accessory (controller, battery)",
-   "de": "Drohnenzubehör (Fernbedienung, Akku)"
+   "de": "Drohnenzubehör (Fernbedienung, Akku)",
+   "sv": "Drönartillbehör (kontroll, batteri)"
   },
   "EARBUDS": {
    "no": "Trådløse ørepropper",
    "en": "Wireless earbuds",
-   "de": "Kabellose Ohrhörer"
+   "de": "Kabellose Ohrhörer",
+   "sv": "Trådlösa hörlurar (in-ear)"
   },
   "EARRINGS": {
    "no": "Ørering / øredobber",
    "en": "Earring(s)",
-   "de": "Ohrring(e)"
+   "de": "Ohrring(e)",
+   "sv": "Örhänge / örhängen"
   },
   "ENGAGEMENT_RING": {
    "no": "Forlovelsesring",
    "en": "Engagement ring",
-   "de": "Verlobungsring"
+   "de": "Verlobungsring",
+   "sv": "Förlovningsring"
   },
   "EXTERNAL_DRIVE": {
    "no": "Ekstern harddisk",
    "en": "External drive",
-   "de": "Externe Festplatte"
+   "de": "Externe Festplatte",
+   "sv": "Extern hårddisk"
   },
   "E_BIKE": {
    "no": "Elsykkel",
    "en": "E-bike",
-   "de": "E-Bike"
+   "de": "E-Bike",
+   "sv": "Elcykel"
   },
   "E_READER": {
    "no": "E-bokleser",
    "en": "E-reader",
-   "de": "E-Reader"
+   "de": "E-Reader",
+   "sv": "E-boksläsare"
   },
   "E_SCOOTER": {
    "no": "Elsparkesykkel",
    "en": "E-scooter",
-   "de": "E-Scooter"
+   "de": "E-Scooter",
+   "sv": "Elsparkcykel"
   },
   "FISHING_REEL": {
    "no": "Fiskesnelle",
    "en": "Fishing reel",
-   "de": "Angelrolle"
+   "de": "Angelrolle",
+   "sv": "Fiskerulle"
   },
   "FISHING_ROD": {
    "no": "Fiskestang",
    "en": "Fishing rod",
-   "de": "Angelrute"
+   "de": "Angelrute",
+   "sv": "Fiskespö"
   },
   "FITNESS_TRACKER": {
    "no": "Aktivitetsarmbånd",
    "en": "Fitness tracker",
-   "de": "Fitnesstracker"
+   "de": "Fitnesstracker",
+   "sv": "Aktivitetsarmband"
   },
   "FLASHLIGHT": {
    "no": "Lommelykt",
    "en": "Flashlight",
-   "de": "Taschenlampe"
+   "de": "Taschenlampe",
+   "sv": "Ficklampa"
   },
   "FLEECE_JACKET": {
    "no": "Fleece",
    "en": "Fleece",
-   "de": "Fleecejacke"
+   "de": "Fleecejacke",
+   "sv": "Fleece"
   },
   "GAME_CONSOLE": {
    "no": "Håndholdt spillkonsoll",
    "en": "Handheld game console",
-   "de": "Handheld-Spielkonsole"
+   "de": "Handheld-Spielkonsole",
+   "sv": "Handhållen spelkonsol"
   },
   "GAME_CONTROLLER": {
    "no": "Spillkontroller",
    "en": "Game controller",
-   "de": "Gamecontroller"
+   "de": "Gamecontroller",
+   "sv": "Spelkontroll"
   },
   "GARAGE_REMOTE": {
    "no": "Garasjeåpner",
    "en": "Garage remote",
-   "de": "Garagentoröffner"
+   "de": "Garagentoröffner",
+   "sv": "Garageöppnare"
   },
   "GLASSES": {
    "no": "Briller",
    "en": "Glasses",
-   "de": "Brille"
+   "de": "Brille",
+   "sv": "Glasögon"
   },
   "GLASSES_CASE": {
    "no": "Brilleetui",
    "en": "Glasses case",
-   "de": "Brillenetui"
+   "de": "Brillenetui",
+   "sv": "Glasögonfodral"
   },
   "GLOVES": {
    "no": "Hansker / votter",
    "en": "Gloves / mittens",
-   "de": "Handschuhe / Fäustlinge"
+   "de": "Handschuhe / Fäustlinge",
+   "sv": "Handskar / vantar"
   },
   "GOGGLES": {
    "no": "Skibriller",
    "en": "Ski goggles",
-   "de": "Skibrille"
+   "de": "Skibrille",
+   "sv": "Skidglasögon"
   },
   "GOLF_BAG": {
    "no": "Golfbag",
    "en": "Golf bag",
-   "de": "Golftasche"
+   "de": "Golftasche",
+   "sv": "Golfbag"
   },
   "GOLF_CLUB": {
    "no": "Golfkølle",
    "en": "Golf club",
-   "de": "Golfschläger"
+   "de": "Golfschläger",
+   "sv": "Golfklubba"
   },
   "GOLF_RANGEFINDER": {
    "no": "Golfavstandsmåler",
    "en": "Golf rangefinder",
-   "de": "Golf-Entfernungsmesser"
+   "de": "Golf-Entfernungsmesser",
+   "sv": "Golfavståndsmätare"
   },
   "GUITAR": {
    "no": "Gitar",
    "en": "Guitar",
-   "de": "Gitarre"
+   "de": "Gitarre",
+   "sv": "Gitarr"
   },
   "GYM_BAG": {
    "no": "Treningsbag / sportsbag",
    "en": "Gym bag / sports bag",
-   "de": "Sporttasche"
+   "de": "Sporttasche",
+   "sv": "Träningsväska / sportbag"
   },
   "HANDBAG": {
    "no": "Håndveske",
    "en": "Handbag",
-   "de": "Handtasche"
+   "de": "Handtasche",
+   "sv": "Handväska"
   },
   "HAT": {
    "no": "Lue",
    "en": "Beanie",
-   "de": "Mütze"
+   "de": "Mütze",
+   "sv": "Mössa"
   },
   "HEADBAND": {
    "no": "Pannebånd",
    "en": "Headband",
-   "de": "Stirnband"
+   "de": "Stirnband",
+   "sv": "Pannband"
   },
   "HEADLAMP": {
    "no": "Hodelykt",
    "en": "Headlamp",
-   "de": "Stirnlampe"
+   "de": "Stirnlampe",
+   "sv": "Pannlampa"
   },
   "HEADPHONES": {
    "no": "Hodetelefoner (over øret)",
    "en": "Headphones (over-ear)",
-   "de": "Kopfhörer (Over-Ear)"
+   "de": "Kopfhörer (Over-Ear)",
+   "sv": "Hörlurar (över örat)"
   },
   "HEARING_AID": {
    "no": "Høreapparat",
    "en": "Hearing aid",
-   "de": "Hörgerät"
+   "de": "Hörgerät",
+   "sv": "Hörapparat"
   },
   "HEARING_PROTECTION": {
    "no": "Hørselvern",
    "en": "Hearing protection",
-   "de": "Gehörschutz"
+   "de": "Gehörschutz",
+   "sv": "Hörselskydd"
   },
   "HEART_RATE_MONITOR": {
    "no": "Pulsmåler",
    "en": "Heart rate monitor",
-   "de": "Pulsmesser"
+   "de": "Pulsmesser",
+   "sv": "Pulsmätare"
   },
   "HELMET": {
    "no": "Ski-/klatrehjelm",
    "en": "Ski / climbing helmet",
-   "de": "Ski- / Kletterhelm"
+   "de": "Ski- / Kletterhelm",
+   "sv": "Skid-/klätterhjälm"
   },
   "HIKING_BACKPACK": {
    "no": "Tursekk",
    "en": "Hiking backpack",
-   "de": "Wanderrucksack"
+   "de": "Wanderrucksack",
+   "sv": "Vandringsryggsäck"
   },
   "HOCKEY_STICK": {
    "no": "Hockeykølle / innebandykølle",
    "en": "Hockey / floorball stick",
-   "de": "Hockey- / Unihockeyschläger"
+   "de": "Hockey- / Unihockeyschläger",
+   "sv": "Hockeyklubba / innebandyklubba"
   },
   "HOODIE": {
    "no": "Hettegenser",
    "en": "Hoodie",
-   "de": "Kapuzenpullover"
+   "de": "Kapuzenpullover",
+   "sv": "Huvtröja"
   },
   "HORSE": {
    "no": "Hest",
    "en": "Horse",
-   "de": "Pferd"
+   "de": "Pferd",
+   "sv": "Häst"
   },
   "ICE_SKATES": {
    "no": "Skøyter",
    "en": "Ice skates",
-   "de": "Schlittschuhe"
+   "de": "Schlittschuhe",
+   "sv": "Skridskor"
   },
   "ID_CARD": {
    "no": "ID-kort",
    "en": "ID card",
-   "de": "Ausweis"
+   "de": "Ausweis",
+   "sv": "ID-kort"
   },
   "INSTRUMENT_CASE": {
    "no": "Instrumentkasse",
    "en": "Instrument case",
-   "de": "Instrumentenkoffer"
+   "de": "Instrumentenkoffer",
+   "sv": "Instrumentlåda"
   },
   "JACKET": {
    "no": "Jakke",
    "en": "Jacket",
-   "de": "Jacke"
+   "de": "Jacke",
+   "sv": "Jacka"
   },
   "KAYAK_CANOE": {
    "no": "Kajakk / kano / SUP-brett",
    "en": "Kayak / canoe / SUP board",
-   "de": "Kajak / Kanu / SUP-Board"
+   "de": "Kajak / Kanu / SUP-Board",
+   "sv": "Kajak / kanot / SUP-bräda"
   },
   "KAYAK_PADDLE": {
    "no": "Kajakkåre",
    "en": "Kayak paddle",
-   "de": "Kajakpaddel"
+   "de": "Kajakpaddel",
+   "sv": "Kajakpaddel"
   },
   "KEEPSAKE": {
    "no": "Minnegjenstand / fotoalbum",
    "en": "Keepsake / photo album",
-   "de": "Andenken / Fotoalbum"
+   "de": "Andenken / Fotoalbum",
+   "sv": "Minnessak / fotoalbum"
   },
   "KEYS": {
    "no": "Nøkler",
    "en": "Keys",
-   "de": "Schlüssel"
+   "de": "Schlüssel",
+   "sv": "Nycklar"
   },
   "KIDS_RAINWEAR": {
    "no": "Regntøy / dress (barn)",
    "en": "Rain gear / snowsuit (kids)",
-   "de": "Regenkleidung / Schneeanzug (Kinder)"
+   "de": "Regenkleidung / Schneeanzug (Kinder)",
+   "sv": "Regnkläder / overall (barn)"
   },
   "LAPTOP": {
    "no": "Bærbar PC",
    "en": "Laptop",
-   "de": "Laptop"
+   "de": "Laptop",
+   "sv": "Bärbar dator"
   },
   "LAPTOP_BAG": {
    "no": "PC-veske",
    "en": "Laptop bag",
-   "de": "Laptoptasche"
+   "de": "Laptoptasche",
+   "sv": "Datorväska"
   },
   "LICENSE_PLATE": {
    "no": "Bilskilt",
    "en": "License plate",
-   "de": "Kennzeichen"
+   "de": "Kennzeichen",
+   "sv": "Registreringsskylt"
   },
   "LIFE_JACKET": {
    "no": "Redningsvest",
    "en": "Life jacket",
-   "de": "Schwimmweste"
+   "de": "Schwimmweste",
+   "sv": "Flytväst"
   },
   "LUNCH_BOX": {
    "no": "Matboks",
    "en": "Lunch box",
-   "de": "Brotdose"
+   "de": "Brotdose",
+   "sv": "Matlåda"
   },
   "MEASURING_TOOL": {
    "no": "Måleinstrument",
    "en": "Measuring tool",
-   "de": "Messwerkzeug"
+   "de": "Messwerkzeug",
+   "sv": "Mätinstrument"
   },
   "MEDICATION": {
    "no": "Medisiner / medisinboks",
    "en": "Medication / pill box",
-   "de": "Medikamente / Pillendose"
+   "de": "Medikamente / Pillendose",
+   "sv": "Medicin / medicinask"
   },
   "MEMORY_CARD": {
    "no": "Minnekort / USB-minne",
    "en": "Memory card / USB drive",
-   "de": "Speicherkarte / USB-Stick"
+   "de": "Speicherkarte / USB-Stick",
+   "sv": "Minneskort / USB-minne"
   },
   "MOBILE_PHONE": {
    "no": "Mobiltelefon",
    "en": "Mobile phone",
-   "de": "Handy"
+   "de": "Handy",
+   "sv": "Mobiltelefon"
   },
   "MOTORCYCLE_HELMET": {
    "no": "Motorsykkelhjelm",
    "en": "Motorcycle helmet",
-   "de": "Motorradhelm"
+   "de": "Motorradhelm",
+   "sv": "Motorcykelhjälm"
   },
   "MUSICAL_INSTRUMENT": {
    "no": "Instrument",
    "en": "Musical instrument",
-   "de": "Musikinstrument"
+   "de": "Musikinstrument",
+   "sv": "Instrument"
   },
   "NECKLACE": {
    "no": "Halskjede",
    "en": "Necklace",
-   "de": "Halskette"
+   "de": "Halskette",
+   "sv": "Halsband"
   },
   "NECK_GAITER": {
    "no": "Hals / buff",
    "en": "Neck gaiter",
-   "de": "Halstuch / Schlauchschal"
+   "de": "Halstuch / Schlauchschal",
+   "sv": "Halskrage / buff"
   },
   "NOTEBOOK": {
    "no": "Notatbok / dagbok",
    "en": "Notebook / diary",
-   "de": "Notizbuch / Tagebuch"
+   "de": "Notizbuch / Tagebuch",
+   "sv": "Anteckningsbok / dagbok"
   },
   "OTHER_BAGS": {
    "no": "Annet (veske/bagasje)",
    "en": "Other bag/luggage",
-   "de": "Andere Tasche / anderes Gepäck"
+   "de": "Andere Tasche / anderes Gepäck",
+   "sv": "Annat (väska/bagage)"
   },
   "OTHER_CHILDREN": {
    "no": "Annet (barn/familie)",
    "en": "Other child/family item",
-   "de": "Anderer Kinder-/Familienartikel"
+   "de": "Anderer Kinder-/Familienartikel",
+   "sv": "Annat (barn/familj)"
   },
   "OTHER_CLOTHING": {
    "no": "Annet (klær/tilbehør)",
    "en": "Other clothing/accessory",
-   "de": "Andere Kleidung / anderes Accessoire"
+   "de": "Andere Kleidung / anderes Accessoire",
+   "sv": "Annat (kläder/accessoarer)"
   },
   "OTHER_ELECTRONICS": {
    "no": "Annet (elektronikk)",
    "en": "Other electronics",
-   "de": "Andere Elektronik"
+   "de": "Andere Elektronik",
+   "sv": "Annat (elektronik)"
   },
   "OTHER_HOBBY": {
    "no": "Annet (skole/kultur/hobby)",
    "en": "Other school/culture/hobby item",
-   "de": "Anderer Schul-/Kultur-/Hobbyartikel"
+   "de": "Anderer Schul-/Kultur-/Hobbyartikel",
+   "sv": "Annat (skola/kultur/hobby)"
   },
   "OTHER_JEWELRY": {
    "no": "Annet (smykker)",
    "en": "Other jewelry",
-   "de": "Anderer Schmuck"
+   "de": "Anderer Schmuck",
+   "sv": "Annat (smycken)"
   },
   "OTHER_PERSONAL": {
    "no": "Annet (personlige)",
    "en": "Other personal item",
-   "de": "Anderer persönlicher Gegenstand"
+   "de": "Anderer persönlicher Gegenstand",
+   "sv": "Annat (personligt)"
   },
   "OTHER_PET": {
    "no": "Annet (husdyr)",
    "en": "Other pet",
-   "de": "Anderes Haustier"
+   "de": "Anderes Haustier",
+   "sv": "Annat (husdjur)"
   },
   "OTHER_SPORT": {
    "no": "Annet (sport/friluft)",
    "en": "Other sport/outdoor item",
-   "de": "Anderer Sport-/Outdoorartikel"
+   "de": "Anderer Sport-/Outdoorartikel",
+   "sv": "Annat (sport/friluftsliv)"
   },
   "OTHER_TOOLS": {
    "no": "Annet (verktøy)",
    "en": "Other tools",
-   "de": "Anderes Werkzeug"
+   "de": "Anderes Werkzeug",
+   "sv": "Annat (verktyg)"
   },
   "OTHER_VEHICLE": {
    "no": "Annet (sykkel/kjøretøy)",
    "en": "Other bike/vehicle item",
-   "de": "Anderer Fahrrad-/Fahrzeugartikel"
+   "de": "Anderer Fahrrad-/Fahrzeugartikel",
+   "sv": "Annat (cykel/fordon)"
   },
   "PACIFIER": {
    "no": "Smokk",
    "en": "Pacifier",
-   "de": "Schnuller"
+   "de": "Schnuller",
+   "sv": "Napp"
   },
   "PADEL_RACKET": {
    "no": "Padelracket",
    "en": "Padel racket",
-   "de": "Padelschläger"
+   "de": "Padelschläger",
+   "sv": "Padelracket"
   },
   "PASSPORT": {
    "no": "Pass",
    "en": "Passport",
-   "de": "Reisepass"
+   "de": "Reisepass",
+   "sv": "Pass"
   },
   "PENCIL_CASE": {
    "no": "Pennal",
    "en": "Pencil case",
-   "de": "Federmäppchen"
+   "de": "Federmäppchen",
+   "sv": "Pennfodral"
   },
   "PENDANT": {
    "no": "Anheng",
    "en": "Pendant",
-   "de": "Anhänger"
+   "de": "Anhänger",
+   "sv": "Hänge"
   },
   "PET_GEAR": {
    "no": "Halsbånd / kobbel / sele",
    "en": "Collar / leash / harness",
-   "de": "Halsband / Leine / Geschirr"
+   "de": "Halsband / Leine / Geschirr",
+   "sv": "Halsband / koppel / sele"
   },
   "POCKET_KNIFE": {
    "no": "Lommekniv / multiverktøy",
    "en": "Pocket knife / multitool",
-   "de": "Taschenmesser / Multitool"
+   "de": "Taschenmesser / Multitool",
+   "sv": "Fickkniv / multiverktyg"
   },
   "POWERBANK": {
    "no": "Powerbank",
    "en": "Power bank",
-   "de": "Powerbank"
+   "de": "Powerbank",
+   "sv": "Powerbank"
   },
   "POWER_TOOL": {
    "no": "Drill / batteriverktøy",
    "en": "Drill / power tool",
-   "de": "Bohrmaschine / Elektrowerkzeug"
+   "de": "Bohrmaschine / Elektrowerkzeug",
+   "sv": "Borrmaskin / batteriverktyg"
   },
   "RABBIT": {
    "no": "Kanin",
    "en": "Rabbit",
-   "de": "Kaninchen"
+   "de": "Kaninchen",
+   "sv": "Kanin"
   },
   "RAIN_JACKET": {
    "no": "Regnjakke",
    "en": "Rain jacket",
-   "de": "Regenjacke"
+   "de": "Regenjacke",
+   "sv": "Regnjacka"
   },
   "RC_VEHICLE": {
    "no": "Fjernstyrt bil / leke",
    "en": "Remote-controlled toy",
-   "de": "Ferngesteuertes Spielzeug"
+   "de": "Ferngesteuertes Spielzeug",
+   "sv": "Radiostyrd bil / leksak"
   },
   "REFLECTIVE_VEST": {
    "no": "Refleks / refleksvest",
    "en": "Reflector / reflective vest",
-   "de": "Reflektor / Warnweste"
+   "de": "Reflektor / Warnweste",
+   "sv": "Reflex / reflexväst"
   },
   "REPTILE": {
    "no": "Reptil / skilpadde",
    "en": "Reptile / turtle",
-   "de": "Reptil / Schildkröte"
+   "de": "Reptil / Schildkröte",
+   "sv": "Reptil / sköldpadda"
   },
   "RETAINER": {
    "no": "Tannregulering / bittskinne",
    "en": "Retainer / mouthguard",
-   "de": "Zahnspange / Mundschutz"
+   "de": "Zahnspange / Mundschutz",
+   "sv": "Tandställning / bettskena"
   },
   "RING": {
    "no": "Ring",
    "en": "Ring",
-   "de": "Ring"
+   "de": "Ring",
+   "sv": "Ring"
   },
   "SANDALS": {
    "no": "Sandaler",
    "en": "Sandals",
-   "de": "Sandalen"
+   "de": "Sandalen",
+   "sv": "Sandaler"
   },
   "SCARF": {
    "no": "Skjerf",
    "en": "Scarf",
-   "de": "Schal"
+   "de": "Schal",
+   "sv": "Halsduk"
   },
   "SCHOOL_BAG": {
    "no": "Skolesekk / barnesekk",
    "en": "School bag / kids' backpack",
-   "de": "Schultasche / Kinderrucksack"
+   "de": "Schultasche / Kinderrucksack",
+   "sv": "Skolväska / barnryggsäck"
   },
   "SCOOTER": {
    "no": "Sparkesykkel",
    "en": "Scooter",
-   "de": "Tretroller"
+   "de": "Tretroller",
+   "sv": "Sparkcykel"
   },
   "SHIRT": {
    "no": "Skjorte",
    "en": "Shirt",
-   "de": "Hemd"
+   "de": "Hemd",
+   "sv": "Skjorta"
   },
   "SHOES": {
    "no": "Sko",
    "en": "Shoes",
-   "de": "Schuhe"
+   "de": "Schuhe",
+   "sv": "Skor"
   },
   "SHOPPING_BAG": {
    "no": "Handlepose / tøyveske",
    "en": "Shopping bag / tote bag",
-   "de": "Einkaufstasche / Stoffbeutel"
+   "de": "Einkaufstasche / Stoffbeutel",
+   "sv": "Kasse / tygväska"
   },
   "SHORTS": {
    "no": "Shorts",
    "en": "Shorts",
-   "de": "Shorts"
+   "de": "Shorts",
+   "sv": "Shorts"
   },
   "SHOULDER_BAG": {
    "no": "Skulderveske",
    "en": "Shoulder bag",
-   "de": "Umhängetasche"
+   "de": "Umhängetasche",
+   "sv": "Axelväska"
   },
   "SINGLE_EARBUD": {
    "no": "Enkelt ørepropp",
    "en": "Single earbud",
-   "de": "Einzelner Ohrhörer"
+   "de": "Einzelner Ohrhörer",
+   "sv": "Enstaka hörlur (in-ear)"
   },
   "SKATEBOARD": {
    "no": "Skateboard / longboard",
    "en": "Skateboard / longboard",
-   "de": "Skateboard / Longboard"
+   "de": "Skateboard / Longboard",
+   "sv": "Skateboard / longboard"
   },
   "SKIRT": {
    "no": "Skjørt",
    "en": "Skirt",
-   "de": "Rock"
+   "de": "Rock",
+   "sv": "Kjol"
   },
   "SKIS": {
    "no": "Ski",
    "en": "Skis",
-   "de": "Ski"
+   "de": "Ski",
+   "sv": "Skidor"
   },
   "SKI_POLE": {
    "no": "Skistav",
    "en": "Ski pole",
-   "de": "Skistock"
+   "de": "Skistock",
+   "sv": "Skidstav"
   },
   "SLED": {
    "no": "Akebrett / pulk",
    "en": "Sled / pulk",
-   "de": "Schlitten / Pulka"
+   "de": "Schlitten / Pulka",
+   "sv": "Pulka / kälke"
   },
   "SLEEPING_BAG": {
    "no": "Sovepose",
    "en": "Sleeping bag",
-   "de": "Schlafsack"
+   "de": "Schlafsack",
+   "sv": "Sovsäck"
   },
   "SLEEPING_PAD": {
    "no": "Liggeunderlag",
    "en": "Sleeping pad",
-   "de": "Isomatte"
+   "de": "Isomatte",
+   "sv": "Liggunderlag"
   },
   "SMALL_PET": {
    "no": "Smådyr (marsvin, hamster o.l.)",
    "en": "Small pet (guinea pig, hamster etc.)",
-   "de": "Kleintier (Meerschweinchen, Hamster usw.)"
+   "de": "Kleintier (Meerschweinchen, Hamster usw.)",
+   "sv": "Smådjur (marsvin, hamster m.m.)"
   },
   "SMARTWATCH": {
    "no": "Smartklokke / sportsklokke",
    "en": "Smartwatch / sports watch",
-   "de": "Smartwatch / Sportuhr"
+   "de": "Smartwatch / Sportuhr",
+   "sv": "Smartklocka / sportklocka"
   },
   "SMART_RING": {
    "no": "Smartring",
    "en": "Smart ring",
-   "de": "Smart Ring"
+   "de": "Smart Ring",
+   "sv": "Smart ring"
   },
   "SNEAKERS": {
    "no": "Joggesko",
    "en": "Sneakers",
-   "de": "Turnschuhe"
+   "de": "Turnschuhe",
+   "sv": "Sneakers / joggingskor"
   },
   "SNOWBOARD": {
    "no": "Snowboard",
    "en": "Snowboard",
-   "de": "Snowboard"
+   "de": "Snowboard",
+   "sv": "Snowboard"
   },
   "SPEAKER": {
    "no": "Høyttaler",
    "en": "Speaker",
-   "de": "Lautsprecher"
+   "de": "Lautsprecher",
+   "sv": "Högtalare"
   },
   "STROLLER": {
    "no": "Barnevogn",
    "en": "Stroller",
-   "de": "Kinderwagen"
+   "de": "Kinderwagen",
+   "sv": "Barnvagn"
   },
   "STROLLER_FOOTMUFF": {
    "no": "Kjørepose / vognpose",
    "en": "Stroller footmuff",
-   "de": "Fußsack für Kinderwagen"
+   "de": "Fußsack für Kinderwagen",
+   "sv": "Åkpåse / vagnspåse"
   },
   "STUDENT_CARD": {
    "no": "Studentkort",
    "en": "Student card",
-   "de": "Schüler- / Studentenausweis"
+   "de": "Schüler- / Studentenausweis",
+   "sv": "Studentkort"
   },
   "STUFFED_TOY": {
    "no": "Kosedyr",
    "en": "Stuffed toy",
-   "de": "Kuscheltier"
+   "de": "Kuscheltier",
+   "sv": "Gosedjur"
   },
   "STYLUS": {
    "no": "Elektronisk penn",
    "en": "Stylus",
-   "de": "Eingabestift"
+   "de": "Eingabestift",
+   "sv": "Digital penna"
   },
   "SUITCASE": {
    "no": "Koffert",
    "en": "Suitcase",
-   "de": "Koffer"
+   "de": "Koffer",
+   "sv": "Resväska"
   },
   "SUNGLASSES": {
    "no": "Solbriller",
    "en": "Sunglasses",
-   "de": "Sonnenbrille"
+   "de": "Sonnenbrille",
+   "sv": "Solglasögon"
   },
   "SWEATER": {
    "no": "Genser",
    "en": "Sweater",
-   "de": "Pullover"
+   "de": "Pullover",
+   "sv": "Tröja"
   },
   "SWIMWEAR": {
    "no": "Badetøy",
    "en": "Swimwear",
-   "de": "Badebekleidung"
+   "de": "Badebekleidung",
+   "sv": "Badkläder"
   },
   "SWIM_GOGGLES": {
    "no": "Svømmebriller",
    "en": "Swimming goggles",
-   "de": "Schwimmbrille"
+   "de": "Schwimmbrille",
+   "sv": "Simglasögon"
   },
   "TABLET": {
    "no": "Nettbrett",
    "en": "Tablet",
-   "de": "Tablet"
+   "de": "Tablet",
+   "sv": "Surfplatta"
   },
   "TENNIS_RACKET": {
    "no": "Tennisracket",
    "en": "Tennis racket",
-   "de": "Tennisschläger"
+   "de": "Tennisschläger",
+   "sv": "Tennisracket"
   },
   "TENT": {
    "no": "Telt",
    "en": "Tent",
-   "de": "Zelt"
+   "de": "Zelt",
+   "sv": "Tält"
   },
   "THERMOS": {
    "no": "Termos",
    "en": "Thermos",
-   "de": "Thermosflasche"
+   "de": "Thermosflasche",
+   "sv": "Termos"
   },
   "TOILETRY_BAG": {
    "no": "Toalettmappe",
    "en": "Toiletry bag",
-   "de": "Kulturbeutel"
+   "de": "Kulturbeutel",
+   "sv": "Necessär"
   },
   "TOOLBOX": {
    "no": "Verktøykasse",
    "en": "Toolbox",
-   "de": "Werkzeugkasten"
+   "de": "Werkzeugkasten",
+   "sv": "Verktygslåda"
   },
   "TOOLS": {
    "no": "Verktøy (generelt)",
    "en": "Tools",
-   "de": "Werkzeug"
+   "de": "Werkzeug",
+   "sv": "Verktyg (allmänt)"
   },
   "TOOL_BAG": {
    "no": "Verktøybag",
    "en": "Tool bag",
-   "de": "Werkzeugtasche"
+   "de": "Werkzeugtasche",
+   "sv": "Verktygsväska"
   },
   "TOOL_BATTERY": {
    "no": "Verktøybatteri",
    "en": "Tool battery",
-   "de": "Werkzeugakku"
+   "de": "Werkzeugakku",
+   "sv": "Verktygsbatteri"
   },
   "TOY": {
    "no": "Leketøy",
    "en": "Toy",
-   "de": "Spielzeug"
+   "de": "Spielzeug",
+   "sv": "Leksak"
   },
   "TRACKER_TAG": {
    "no": "Sporingsbrikke",
    "en": "Tracker tag",
-   "de": "Tracker"
+   "de": "Tracker",
+   "sv": "Spårningsbricka"
   },
   "TRAVEL_BAG": {
    "no": "Reisebag",
    "en": "Travel bag",
-   "de": "Reisetasche"
+   "de": "Reisetasche",
+   "sv": "Bag"
   },
   "TRAVEL_CARD": {
    "no": "Reisekort",
    "en": "Travel card",
-   "de": "Fahrkarte / Verkehrskarte"
+   "de": "Fahrkarte / Verkehrskarte",
+   "sv": "Resekort"
   },
   "TREKKING_POLE": {
    "no": "Turstav",
    "en": "Trekking pole",
-   "de": "Wanderstock"
+   "de": "Wanderstock",
+   "sv": "Vandringsstav"
   },
   "TROUSERS": {
    "no": "Bukse",
    "en": "Trousers",
-   "de": "Hose"
+   "de": "Hose",
+   "sv": "Byxor"
   },
   "T_SHIRT": {
    "no": "T-skjorte / topp",
    "en": "T-shirt / top",
-   "de": "T-Shirt / Top"
+   "de": "T-Shirt / Top",
+   "sv": "T-shirt / topp"
   },
   "UMBRELLA": {
    "no": "Paraply",
    "en": "Umbrella",
-   "de": "Regenschirm"
+   "de": "Regenschirm",
+   "sv": "Paraply"
   },
   "VAPE": {
    "no": "E-sigarett / vape",
    "en": "E-cigarette / vape",
-   "de": "E-Zigarette / Vape"
+   "de": "E-Zigarette / Vape",
+   "sv": "E-cigarett / vape"
   },
   "VEHICLE_ACCESSORY": {
    "no": "Bildel / tilbehør",
    "en": "Vehicle accessory",
-   "de": "Fahrzeugzubehör"
+   "de": "Fahrzeugzubehör",
+   "sv": "Bildel / tillbehör"
   },
   "VEST": {
    "no": "Vest",
    "en": "Vest",
-   "de": "Weste"
+   "de": "Weste",
+   "sv": "Väst"
   },
   "VIOLIN": {
    "no": "Fiolin",
    "en": "Violin",
-   "de": "Geige"
+   "de": "Geige",
+   "sv": "Fiol"
   },
   "WAIST_BAG": {
    "no": "Belteveske",
    "en": "Waist bag",
-   "de": "Bauchtasche"
+   "de": "Bauchtasche",
+   "sv": "Midjeväska"
   },
   "WALKIE_TALKIE": {
    "no": "Walkie-talkie",
    "en": "Walkie-talkie",
-   "de": "Funkgerät"
+   "de": "Funkgerät",
+   "sv": "Walkie-talkie"
   },
   "WALKING_AID": {
    "no": "Ganghjelpemiddel (stokk, krykke, rullator)",
    "en": "Walking aid (cane, crutch, walker)",
-   "de": "Gehhilfe (Stock, Krücke, Rollator)"
+   "de": "Gehhilfe (Stock, Krücke, Rollator)",
+   "sv": "Gånghjälpmedel (käpp, krycka, rollator)"
   },
   "WALLET": {
    "no": "Lommebok",
    "en": "Wallet",
-   "de": "Geldbörse"
+   "de": "Geldbörse",
+   "sv": "Plånbok"
   },
   "WATCH": {
    "no": "Armbåndsur",
    "en": "Wristwatch",
-   "de": "Armbanduhr"
+   "de": "Armbanduhr",
+   "sv": "Armbandsur"
   },
   "WATER_BOTTLE": {
    "no": "Drikkeflaske",
    "en": "Water bottle",
-   "de": "Trinkflasche"
+   "de": "Trinkflasche",
+   "sv": "Vattenflaska"
   },
   "WEDDING_RING": {
    "no": "Giftering",
    "en": "Wedding ring",
-   "de": "Ehering"
+   "de": "Ehering",
+   "sv": "Vigselring"
   },
   "WHEELCHAIR": {
    "no": "Rullestol",
    "en": "Wheelchair",
-   "de": "Rollstuhl"
+   "de": "Rollstuhl",
+   "sv": "Rullstol"
   },
   "WHEEL_RIM": {
    "no": "Hjul / felg",
    "en": "Wheel / rim",
-   "de": "Rad / Felge"
+   "de": "Rad / Felge",
+   "sv": "Hjul / fälg"
   },
   "YOGA_MAT": {
    "no": "Yogamatte / treningsmatte",
    "en": "Yoga / exercise mat",
-   "de": "Yoga- / Trainingsmatte"
+   "de": "Yoga- / Trainingsmatte",
+   "sv": "Yogamatta / träningsmatta"
   }
  },
  "itemCategories": {
@@ -1722,127 +1939,152 @@
   "beige": {
    "no": "Beige",
    "en": "Beige",
-   "de": "Beige"
+   "de": "Beige",
+   "sv": "Beige"
   },
   "black": {
    "no": "Svart",
    "en": "Black",
-   "de": "Schwarz"
+   "de": "Schwarz",
+   "sv": "Svart"
   },
   "blue": {
    "no": "Blå",
    "en": "Blue",
-   "de": "Blau"
+   "de": "Blau",
+   "sv": "Blå"
   },
   "bronze": {
    "no": "Bronse",
    "en": "Bronze",
-   "de": "Bronze"
+   "de": "Bronze",
+   "sv": "Brons"
   },
   "brown": {
    "no": "Brun",
    "en": "Brown",
-   "de": "Braun"
+   "de": "Braun",
+   "sv": "Brun"
   },
   "burgundy": {
    "no": "Burgunder",
    "en": "Burgundy",
-   "de": "Weinrot"
+   "de": "Weinrot",
+   "sv": "Vinröd"
   },
   "camo": {
    "no": "Kamuflasje",
    "en": "Camouflage",
-   "de": "Tarnmuster"
+   "de": "Tarnmuster",
+   "sv": "Kamouflage"
   },
   "gold": {
    "no": "Gull",
    "en": "Gold",
-   "de": "Gold"
+   "de": "Gold",
+   "sv": "Guld"
   },
   "gray": {
    "no": "Grå",
    "en": "Gray",
-   "de": "Grau"
+   "de": "Grau",
+   "sv": "Grå"
   },
   "green": {
    "no": "Grønn",
    "en": "Green",
-   "de": "Grün"
+   "de": "Grün",
+   "sv": "Grön"
   },
   "light-blue": {
    "no": "Lyseblå",
    "en": "Light blue",
-   "de": "Hellblau"
+   "de": "Hellblau",
+   "sv": "Ljusblå"
   },
   "multicolor": {
    "no": "Flerfarget",
    "en": "Multicolor",
-   "de": "Mehrfarbig"
+   "de": "Mehrfarbig",
+   "sv": "Flerfärgad"
   },
   "navy": {
    "no": "Mørkeblå",
    "en": "Navy",
-   "de": "Marineblau"
+   "de": "Marineblau",
+   "sv": "Marinblå"
   },
   "olive": {
    "no": "Oliven",
    "en": "Olive",
-   "de": "Oliv"
+   "de": "Oliv",
+   "sv": "Olivgrön"
   },
   "orange": {
    "no": "Oransje",
    "en": "Orange",
-   "de": "Orange"
+   "de": "Orange",
+   "sv": "Orange"
   },
   "other": {
    "no": "Annet",
    "en": "Other",
-   "de": "Andere"
+   "de": "Andere",
+   "sv": "Annat"
   },
   "patterned": {
    "no": "Mønstret",
    "en": "Patterned",
-   "de": "Gemustert"
+   "de": "Gemustert",
+   "sv": "Mönstrad"
   },
   "pink": {
    "no": "Rosa",
    "en": "Pink",
-   "de": "Rosa"
+   "de": "Rosa",
+   "sv": "Rosa"
   },
   "purple": {
    "no": "Lilla",
    "en": "Purple",
-   "de": "Lila"
+   "de": "Lila",
+   "sv": "Lila"
   },
   "red": {
    "no": "Rød",
    "en": "Red",
-   "de": "Rot"
+   "de": "Rot",
+   "sv": "Röd"
   },
   "silver": {
    "no": "Sølv",
    "en": "Silver",
-   "de": "Silber"
+   "de": "Silber",
+   "sv": "Silver"
   },
   "turquoise": {
    "no": "Turkis",
    "en": "Turquoise",
-   "de": "Türkis"
+   "de": "Türkis",
+   "sv": "Turkos"
   },
   "unknown": {
    "no": "Usikker",
    "en": "Not sure",
-   "de": "Unsicher"
+   "de": "Unsicher",
+   "sv": "Osäker"
   },
   "white": {
    "no": "Hvit",
    "en": "White",
-   "de": "Weiß"
+   "de": "Weiß",
+   "sv": "Vit"
   },
   "yellow": {
    "no": "Gul",
    "en": "Yellow",
-   "de": "Gelb"
+   "de": "Gelb",
+   "sv": "Gul"
   }
  }
 }

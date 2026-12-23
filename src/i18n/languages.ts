@@ -12,6 +12,7 @@ export const LANGUAGES = [
   { code: "no", nativeName: "Norsk", locale: "nb-NO", ready: true },
   { code: "en", nativeName: "English", locale: "en-GB", ready: true },
   { code: "de", nativeName: "Deutsch", locale: "de-DE", ready: false },
+  { code: "sv", nativeName: "Svenska", locale: "sv-SE", ready: true },
 ] as const;
 
 export type Lang = (typeof LANGUAGES)[number]["code"];

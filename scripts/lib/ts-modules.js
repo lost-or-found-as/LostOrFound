@@ -82,6 +82,7 @@ const I18N_MODULES = [
   "src/i18n/locales/en.ts",
   "src/i18n/locales/no.ts",
   "src/i18n/locales/de.ts",
+  "src/i18n/locales/sv.ts",
   "src/i18n/languages.ts",
 ];
 

@@ -9,6 +9,7 @@ export const de: Partial<Record<TranslationKey, string>> = {
   "lang.name.no": "Norwegisch (Bokmål)",
   "lang.name.en": "Englisch",
   "lang.name.de": "Deutsch",
+  "lang.name.sv": "Schwedisch",
   "lang.tipTitle": "Tipp",
   "lang.tipBody": "Deine Auswahl wird auf dem Gerät gespeichert und beim nächsten Öffnen der App verwendet.",
   "profile.language": "Sprache",

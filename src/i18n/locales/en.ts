@@ -71,6 +71,7 @@ export const en = {
   "lang.name.no": "Norwegian (Bokmål)",
   "lang.name.en": "English",
   "lang.name.de": "German",
+  "lang.name.sv": "Swedish",
   "lang.tipTitle": "Tip",
   "lang.tipBody":
     "Your choice is saved on the device and will be used next time you open the app.",

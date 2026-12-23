@@ -5,6 +5,7 @@
 import { en, type TranslationKey } from "./locales/en";
 import { no } from "./locales/no";
 import { de } from "./locales/de";
+import { sv } from "./locales/sv";
 import { ALL_LANGUAGES, languageInfo, type Lang } from "./languages";
 
 export type { Lang } from "./languages";
@@ -13,7 +14,7 @@ export type TranslateParams = Record<string, string | number | null | undefined>
 export const SUPPORTED_LANGUAGES: readonly Lang[] = ALL_LANGUAGES;
 export const isLang = (v: unknown): v is Lang => SUPPORTED_LANGUAGES.includes(v as Lang);
 
-const dictionaries: Record<Lang, Partial<Record<TranslationKey, string>>> = { en, no, de };
+const dictionaries: Record<Lang, Partial<Record<TranslationKey, string>>> = { en, no, de, sv };
 
 export function formatTemplate(template: string, params?: TranslateParams) {
   if (!params) return template;

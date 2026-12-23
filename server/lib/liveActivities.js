@@ -40,7 +40,7 @@ function isFollowable(report, now = Date.now()) {
 /** T1.9CT: "Sist sett 19:32" (today) or "Sist sett 8. des. 19:32", in the phone's time zone. */
 function lastSeenText(lang, atMs, timeZone, now = Date.now()) {
   if (!Number.isFinite(atMs)) return null;
-  const locale = lang === "no" ? "nb-NO" : lang === "de" ? "de-DE" : "en-GB";
+  const locale = lang === "no" ? "nb-NO" : lang === "de" ? "de-DE" : lang === "sv" ? "sv-SE" : "en-GB";
   let tz = timeZone || "Europe/Oslo";
   try {
     new Intl.DateTimeFormat("en", { timeZone: tz });

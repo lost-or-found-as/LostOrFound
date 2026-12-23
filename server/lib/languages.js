@@ -2,7 +2,7 @@
 // T1.9AH: languages the server can write texts in (push, in-app notifications, item names).
 // Keep in step with src/i18n/languages.ts. A language may be a draft: missing texts fall back to
 // English, then Norwegian (server/lib/messages.js).
-const SUPPORTED_LANGUAGES = ["no", "en", "de"];
+const SUPPORTED_LANGUAGES = ["no", "en", "de", "sv"];
 
 const isSupportedLanguage = (value) => SUPPORTED_LANGUAGES.includes(String(value || ""));
 
