@@ -1489,6 +1489,7 @@ export const en = {
   "caseStats.share": "Share the case",
   "caseStats.foundViews": "Shown to {{count}} people who lost something similar, last 7 days.",
   "quickActions.found": "I found something",
+  "quickActions.foundCamera": "Photo of a found item",
   "quickActions.lost": "I lost something",
   "quickActions.mine": "My cases",
   "whereElse.title": "Where else should you look?",

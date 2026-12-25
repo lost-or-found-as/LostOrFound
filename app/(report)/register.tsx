@@ -138,7 +138,7 @@ const SECTION_OF: Partial<Record<TranslationKey, Section>> = {
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ type?: string; longAgo?: string; editReportId?: string }>();
+  const params = useLocalSearchParams<{ type?: string; longAgo?: string; editReportId?: string; camera?: string }>();
   // T1.9BC: editing an existing case.
   const editId = typeof params.editReportId === "string" && params.editReportId ? params.editReportId : null;
   const isEdit = !!editId;
@@ -763,6 +763,17 @@ export default function RegisterScreen() {
     </View>
   );
   const isMissing = (section: Section) => missing.some((k) => SECTION_OF[k] === section);
+
+  // T1.9GA: the app icon's «Ta bilde av funn» opens the camera at once, once per visit. Cancelling
+  // the camera leaves the usual photo start screen.
+  const cameraOpenedRef = useRef(false);
+  useEffect(() => {
+    if (cameraOpenedRef.current || params.camera !== "1" || draftLoading || isEdit || !photoStart) return;
+    if ((params.type ?? type) !== "FOUND") return;
+    cameraOpenedRef.current = true;
+    void startWithPhoto(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.camera, draftLoading, isEdit, photoStart, params.type]);
 
   if (draftLoading || editLoading)
     return (

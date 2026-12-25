@@ -1324,6 +1324,7 @@ export const sv: TranslationDictionary = {
   "caseStats.share": "Dela ärendet",
   "caseStats.foundViews": "Visat för {{count}} som har tappat något liknande, senaste 7 dagarna.",
   "quickActions.found": "Jag har hittat något",
+  "quickActions.foundCamera": "Fota ett fynd",
   "quickActions.lost": "Jag har tappat något",
   "quickActions.mine": "Mina ärenden",
   "whereElse.title": "Var mer bör du leta?",

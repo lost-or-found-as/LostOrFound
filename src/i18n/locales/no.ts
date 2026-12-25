@@ -1485,6 +1485,7 @@ export const no: TranslationDictionary = {
   "caseStats.share": "Del saken",
   "caseStats.foundViews": "Vist til {{count}} som har mistet noe lignende, siste 7 dager.",
   "quickActions.found": "Jeg har funnet noe",
+  "quickActions.foundCamera": "Ta bilde av funn",
   "quickActions.lost": "Jeg har mistet noe",
   "quickActions.mine": "Mine saker",
   "whereElse.title": "Hvor ellers bør du lete?",

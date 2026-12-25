@@ -13,6 +13,8 @@ type Translate = (key: any) => string;
 
 export const QUICK_ACTIONS = [
   { id: "found", title: "quickActions.found", href: "/(report)/register?type=FOUND", ios: "symbol:hand.raised" },
+  // T1.9GA: straight to the camera for a found item (iOS shows up to four items).
+  { id: "foundCamera", title: "quickActions.foundCamera", href: "/(report)/register?type=FOUND&camera=1", ios: "symbol:camera" },
   { id: "lost", title: "quickActions.lost", href: "/(report)/register?type=LOST", ios: "symbol:magnifyingglass" },
   { id: "mine", title: "quickActions.mine", href: "/my-reports", ios: "symbol:list.bullet" },
 ] as const;
