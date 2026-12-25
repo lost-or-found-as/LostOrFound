@@ -6,27 +6,32 @@ import type { TranslationKey } from "../i18n/locales/en";
 
 export type PetKind = "DOG" | "CAT" | "OTHER";
 export const DYREID_URL = "https://www.dyreid.no";
+// T1.9FU: Sweden's register is Jordbruksverket's (one for dogs, one for cats).
+export const SE_DOG_REGISTER_URL = "https://jordbruksverket.se/hundregistret";
+export const SE_CAT_REGISTER_URL = "https://jordbruksverket.se/kattregistret";
 
 export function petKind(subcategoryKey: string | null | undefined): PetKind {
   const k = String(subcategoryKey || "").toUpperCase();
   return k === "DOG" ? "DOG" : k === "CAT" ? "CAT" : "OTHER";
 }
 
-export type TipItem = { id: string; label: TranslationKey; link?: string };
+export type TipItem = { id: string; label: TranslationKey; link?: string; linkLabel?: TranslationKey };
 
 /**
  * T1.9BR: DyreID is the Norwegian chip registry, so the link is for phones set to Norway (the
  * phone's region, not the app language). Elsewhere the tip points to the local registry in words.
  */
-export function chipTip(regionCode: string | null | undefined): TipItem {
-  return String(regionCode || "").toUpperCase() === "NO"
-    ? { id: "chip", label: "petTips.item.chip", link: DYREID_URL }
-    : { id: "chip", label: "petTips.item.chipGeneric" };
+export function chipTip(regionCode: string | null | undefined, kind: PetKind = "DOG"): TipItem {
+  const region = String(regionCode || "").toUpperCase();
+  if (region === "NO") return { id: "chip", label: "petTips.item.chip", link: DYREID_URL };
+  if (region === "SE")
+    return { id: "chip", label: "petTips.item.chipSe", link: kind === "CAT" ? SE_CAT_REGISTER_URL : SE_DOG_REGISTER_URL, linkLabel: "petTips.openLinkSe" };
+  return { id: "chip", label: "petTips.item.chipGeneric" };
 }
 
 /** The checklist for this phone's region. */
 export function tipItems(kind: PetKind, regionCode: string | null | undefined): TipItem[] {
-  return PET_TIPS[kind].items.map((i) => (i.id === "chip" ? chipTip(regionCode) : i));
+  return PET_TIPS[kind].items.map((i) => (i.id === "chip" ? chipTip(regionCode, kind) : i));
 }
 
 const CHIP: TipItem = { id: "chip", label: "petTips.item.chip", link: DYREID_URL };

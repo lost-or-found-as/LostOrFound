@@ -64,7 +64,7 @@ export function PetSearchTips({ reportId, petName, subcategoryKey, onPoster }: P
               {t(item.label)}
             </Text>
             {item.link ? (
-              <Pressable accessibilityRole="link" accessibilityLabel={t("petTips.openLink")} hitSlop={8} onPress={() => void Linking.openURL(item.link!).catch(() => {})}>
+              <Pressable accessibilityRole="link" accessibilityLabel={t(item.linkLabel ?? "petTips.openLink")} hitSlop={8} onPress={() => void Linking.openURL(item.link!).catch(() => {})}>
                 <Ionicons name="open-outline" size={18} color={theme.colors.textSecondary} />
               </Pressable>
             ) : item.id === "poster" && onPoster ? (
