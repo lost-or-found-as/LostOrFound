@@ -235,6 +235,35 @@ export default function RegisterScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftLoading, params.type, params.longAgo]);
 
+  // T1.9FX: the app icon's quick actions open this form even when nobody is signed in (tester
+  // 25.12). A lost report needs an account, so the sign-in screen comes first, with its own
+  // explanation. A found report may be sent as a guest, so a guest session starts now; without a
+  // session the place name could not be looked up, and the form said the place was missing.
+  const [identityTick, setIdentityTick] = useState(0);
+  useEffect(() => {
+    if (draftLoading || isEdit) return;
+    let live = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!live || data.session) return;
+      const wanted = params.type === "FOUND" || params.type === "LOST" ? params.type : type;
+      if (wanted === "LOST") {
+        router.replace({ pathname: "/(auth)/login", params: { returnTo: "/(report)/register?type=LOST", intent: "lost" } });
+        return;
+      }
+      try {
+        await ensureFoundIdentity();
+        if (live) setIdentityTick((n) => n + 1);
+      } catch {
+        // The submit step tries again and shows its own message.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftLoading, isEdit, params.type]);
+
   // T1.9CL: a restored draft that already has an item goes straight to the form.
   useEffect(() => {
     if (!draftLoading && (draft.subcategoryKey || (draft.images ?? []).length)) setPhotoStart(false);
@@ -347,7 +376,7 @@ export default function RegisterScreen() {
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lat, lng, confirmed]);
+  }, [lat, lng, confirmed, identityTick]);
 
   // T1.9N: before a place is chosen, the map shows where the phone is (only when location access
   // was already given; the map screen asks for it).
