@@ -4,6 +4,7 @@
 // button, bottom panel with kit buttons and in-panel notices instead of system alerts.
 import { phoneRegion, useAddressSuggestions } from "../../src/lib/addressSearch";
 import React, { useMemo, useRef, useState } from "react";
+import { parseStart } from "../../src/lib/mapStart";
 import { fallbackCenter } from "../../src/lib/fallbackCenter";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,7 +44,9 @@ const uid = () => `area_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
 
 export default function MapPickerScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ reportType?: ReportType; purpose?: string }>();
+  const params = useLocalSearchParams<{ reportType?: ReportType; purpose?: string; startLat?: string; startLng?: string }>();
+  // T1.9FW: the phone's position from the registration screen, used when no place is chosen yet.
+  const phoneStart = parseStart(params.startLat, params.startLng);
   // T1.9BG: the same picker chooses the places of an area alert; the case is not changed.
   const isAlert = params.purpose === "alert";
   const alertStart = isAlert ? getAlertPlaces() || [] : [];
@@ -63,8 +66,8 @@ export default function MapPickerScreen() {
   const [workingPoints, setWorkingPoints] = useState<Point[]>([]);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
   const [foundPin, setFoundPin] = useState<Point>({
-    latitude: draft.location?.latitude ?? fallbackCenter().latitude,
-    longitude: draft.location?.longitude ?? fallbackCenter().longitude,
+    latitude: draft.location?.latitude ?? phoneStart?.latitude ?? fallbackCenter().latitude,
+    longitude: draft.location?.longitude ?? phoneStart?.longitude ?? fallbackCenter().longitude,
   });
   const [locating, setLocating] = useState(false);
   // T1.9BT fix: the map fits a place inside the free space between the header and the panel, and
@@ -75,7 +78,7 @@ export default function MapPickerScreen() {
   const onTopLayout = (e: LayoutChangeEvent) => setTopHeight(Math.round(e.nativeEvent.layout.height));
   const onPanelLayout = (e: LayoutChangeEvent) => setPanelHeight(Math.round(e.nativeEvent.layout.height));
   // T1.9AU: the blue dot appears once the user has asked for their location.
-  const [showUser, setShowUser] = useState(false);
+  const [showUser, setShowUser] = useState(!!phoneStart);
   const [addressQuery, setAddressQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [addressResults, setAddressResults] = useState<any[]>([]);
@@ -91,8 +94,8 @@ export default function MapPickerScreen() {
   const distance = (meters: number | null | undefined) => formatDistance(meters, language, t);
 
   const initialRegion = useMemo<Region>(() => ({
-    latitude: isFound ? foundPin.latitude : (isAlert ? areas[0]?.points[0]?.latitude : draft.location?.latitude) ?? areas[0]?.points[0]?.latitude ?? fallbackCenter().latitude,
-    longitude: isFound ? foundPin.longitude : (isAlert ? areas[0]?.points[0]?.longitude : draft.location?.longitude) ?? areas[0]?.points[0]?.longitude ?? fallbackCenter().longitude,
+    latitude: isFound ? foundPin.latitude : (isAlert ? areas[0]?.points[0]?.latitude : draft.location?.latitude) ?? areas[0]?.points[0]?.latitude ?? phoneStart?.latitude ?? fallbackCenter().latitude,
+    longitude: isFound ? foundPin.longitude : (isAlert ? areas[0]?.points[0]?.longitude : draft.location?.longitude) ?? areas[0]?.points[0]?.longitude ?? phoneStart?.longitude ?? fallbackCenter().longitude,
     latitudeDelta: 0.08,
     longitudeDelta: 0.08,
   }), []);

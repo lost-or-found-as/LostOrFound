@@ -1361,7 +1361,10 @@ export default function RegisterScreen() {
               onPress={() => {
                 // T1.9CL: a place chosen on the map wins over a position still on its way.
                 autoPlaceRun.current++;
-                router.push({ pathname: "/(report)/map", params: { reportType: type } });
+                // T1.9FW: with no place chosen yet, the picker opens where the phone is (as the preview shows),
+                // not at the country's default centre.
+                const start = !confirmed && here ? { startLat: String(here.latitude), startLng: String(here.longitude) } : {};
+                router.push({ pathname: "/(report)/map", params: { reportType: type, ...start } });
               }}
               style={s.mapBox}
             >

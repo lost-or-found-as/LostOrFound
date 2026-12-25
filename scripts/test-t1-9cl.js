@@ -28,7 +28,7 @@ ok(/const addImage = \(uri: string\)/.test(form) && /addImage\(uri\);\n\s*setPho
 ok(/runPhotoAnalysis\(next/.test(form), "analysis reused");
 ok(/camera && type === "FOUND" && !confirmed\) void placeFromHere\(\)/.test(form), "place from the phone only for a found item photographed now");
 ok(/radiusMeters: 10, confirmed: true/.test(form), "found place like the map screen");
-ok(/autoPlaceRun\.current\+\+;\n\s*router\.push\(\{ pathname: "\/\(report\)\/map"/.test(form), "map choice wins over a late position");
+ok(/autoPlaceRun\.current\+\+;\n(?:\s*\/\/[^\n]*\n|\s*const start = [^\n]*\n)*\s*router\.push\(\{ pathname: "\/\(report\)\/map"/.test(form), "map choice wins over a late position");
 ok(/placeFromPhoto === `\$\{lat\},\$\{lng\}`/.test(form), "note hides when the place moves");
 for (const k of [
   "photoStart.found.title", "photoStart.found.body", "photoStart.found.camera", "photoStart.found.album", "photoStart.found.skip",
