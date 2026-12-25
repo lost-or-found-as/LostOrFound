@@ -4,7 +4,7 @@
 // T1.9DS fix: the items are set in the root layout, but the jump happens from the tab layout,
 // after navigation is ready and one tick later (as the package's own router helper does). Before,
 // router.push ran in the root layout before navigation was ready, and the app stayed on Forside.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { router, usePathname } from "expo-router";
 import { launchActionModule, quickActionsModule } from "./nativeExtras";
@@ -51,10 +51,40 @@ const pathOf = (href: string) => href.split("?")[0].replace(/\/\([^)]+\)/g, "") 
  * the layout mounting again), so the app stayed on Forside. The wanted screen is now kept until
  * the app is there, and the jump is tried again a few times and when the app comes to the front.
  */
-export function useQuickActionNavigation() {
+/**
+ * T1.9FZ: the action that started the app is read before the first frame, so Forside is never
+ * shown on the way (tester 25.12). Returns true while the jump is pending; the tab layout then
+ * covers Forside with the plain background, which the form screen also has.
+ */
+function primeStartAction() {
+  if (initialHandled) return;
+  try {
+    const mod = quickActionsModule();
+    if (!mod) return;
+    let href = hrefOf(mod.initial);
+    if (!href) href = hrefOf(launchActionModule()?.takePending?.());
+    if (href) {
+      initialHandled = true;
+      pendingHref = href;
+    }
+  } catch {
+    // Quick actions are a nicety; the app works without them.
+  }
+}
+
+export function useQuickActionNavigation(): boolean {
+  useState(() => {
+    primeStartAction();
+    return 0;
+  });
+  const [timedOut, setTimedOut] = useState(false);
   const pathname = usePathname();
   currentPath = pathname || "";
   if (pendingHref && pathOf(pendingHref) === currentPath) pendingHref = null;
+  useEffect(() => {
+    const id = setTimeout(() => setTimedOut(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const mod = quickActionsModule();
@@ -107,14 +137,16 @@ export function useQuickActionNavigation() {
       if (pendingHref) for (const ms of [0, 400]) timers.push(setTimeout(tryJump, ms));
     });
     takeKept();
-    // A jump that was cut short by the layout mounting again is finished here.
-    if (pendingHref) timers.push(setTimeout(tryJump, 0));
+    // A jump that was cut short by the layout mounting again, or read before the first frame
+    // (T1.9FZ), is finished here.
+    if (pendingHref) for (const ms of [0, 400, 1200, 2500]) timers.push(setTimeout(tryJump, ms));
     return () => {
       sub?.remove?.();
       appState.remove();
       timers.forEach(clearTimeout);
     };
   }, []);
+  return !!pendingHref && !timedOut;
 }
 
 /** Kept for older call sites. */

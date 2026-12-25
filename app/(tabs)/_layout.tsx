@@ -33,7 +33,8 @@ export default function TabsLayout() {
   const { t } = useI18n();
   const isGuest = isAnonymousUser(session?.user as any);
   // T1.9DS: long press on the app icon opens the chosen screen (navigation is ready here).
-  useQuickActionNavigation();
+  // T1.9FZ: while that jump is on its way, Forside is covered so it does not flash past.
+  const quickJumping = useQuickActionNavigation();
 
   // T1.9A: guests see a small lock on features that need an account.
   const withLock = (icon: React.ReactNode) =>
@@ -92,51 +93,56 @@ export default function TabsLayout() {
   }, [session, isGuest, refreshUnread]);
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.brand,
-        tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: styles.label,
-        // T1.9EM: on Android the app is drawn behind the system buttons (edge to edge); the bar
-        // grows by the bottom inset so Samsung's button row no longer covers the tabs.
-        tabBarStyle: Platform.OS === "android" ? [styles.bar, { height: 70 + insets.bottom, paddingBottom: 10 + insets.bottom }] : styles.bar,
-        tabBarBadgeStyle: styles.badge,
-        tabBarHideOnKeyboard: true,
-        // T1.9BQ: tab labels keep their size with very large text (iOS shows the large-content
-        // viewer on long press instead), so the bar never breaks.
-        tabBarAllowFontScaling: false,
-      }}
-      // T1.9BQ: a light tick when switching tabs.
-      screenListeners={{ tabPress: () => haptic.tap() }}
-    >
-      <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: tabIcon("home", "home-outline") }} />
-      <Tabs.Screen
-        name="cases"
-        options={{
-          title: t("tabs.cases"),
-          tabBarBadge: badgeText(caseNotices),
-          tabBarIcon: tabIcon("folder-open", "folder-open-outline", true),
+    <View style={styles.root}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.colors.brand,
+          tabBarInactiveTintColor: theme.colors.muted,
+          tabBarLabelStyle: styles.label,
+          // T1.9EM: on Android the app is drawn behind the system buttons (edge to edge); the bar
+          // grows by the bottom inset so Samsung's button row no longer covers the tabs.
+          tabBarStyle: Platform.OS === "android" ? [styles.bar, { height: 70 + insets.bottom, paddingBottom: 10 + insets.bottom }] : styles.bar,
+          tabBarBadgeStyle: styles.badge,
+          tabBarHideOnKeyboard: true,
+          // T1.9BQ: tab labels keep their size with very large text (iOS shows the large-content
+          // viewer on long press instead), so the bar never breaks.
+          tabBarAllowFontScaling: false,
         }}
-      />
-      <Tabs.Screen
-        name="inbox"
-        options={{
-          title: t("messages.title"),
-          tabBarBadge: badgeText(inboxCount),
-          tabBarIcon: tabIcon("chatbubbles", "chatbubbles-outline", true),
-        }}
-      />
-      <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person", "person-outline") }} />
+        // T1.9BQ: a light tick when switching tabs.
+        screenListeners={{ tabPress: () => haptic.tap() }}
+      >
+        <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: tabIcon("home", "home-outline") }} />
+        <Tabs.Screen
+          name="cases"
+          options={{
+            title: t("tabs.cases"),
+            tabBarBadge: badgeText(caseNotices),
+            tabBarIcon: tabIcon("folder-open", "folder-open-outline", true),
+          }}
+        />
+        <Tabs.Screen
+          name="inbox"
+          options={{
+            title: t("messages.title"),
+            tabBarBadge: badgeText(inboxCount),
+            tabBarIcon: tabIcon("chatbubbles", "chatbubbles-outline", true),
+          }}
+        />
+        <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person", "person-outline") }} />
 
-      <Tabs.Screen name="alerts" options={{ href: null }} />
-      <Tabs.Screen name="report" options={{ href: null }} />
-      <Tabs.Screen name="matches" options={{ href: null }} />
-    </Tabs>
+        <Tabs.Screen name="alerts" options={{ href: null }} />
+        <Tabs.Screen name="report" options={{ href: null }} />
+        <Tabs.Screen name="matches" options={{ href: null }} />
+      </Tabs>
+      {quickJumping && <View pointerEvents="none" style={styles.quickCover} />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  quickCover: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: theme.colors.bg },
   bar: {
     height: 80,
     paddingTop: 8,
