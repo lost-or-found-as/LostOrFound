@@ -1616,7 +1616,7 @@ export const en = {
   "register.details.mainColor": "{{color}}, main colour",
   "register.details.secondColor": "{{color}}, secondary colour",
   "register.details.moreColors": "More colours",
-  "register.details.colorHelp": "The first tap is the main colour, the second the secondary colour. Tap again to remove.",
+  "register.details.colorHelp": "Choose up to two colours. The first tap is the main colour, the second the secondary colour. Tap again to remove.",
   "register.details.brand": "Brand (optional)",
   "register.details.size": "Size (optional)",
   "register.details.sizePlaceholder": "E.g. M, 38, 128 cm",

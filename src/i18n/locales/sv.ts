@@ -1451,7 +1451,7 @@ export const sv: TranslationDictionary = {
   "register.details.mainColor": "{{color}}, huvudfärg",
   "register.details.secondColor": "{{color}}, extra färg",
   "register.details.moreColors": "Fler färger",
-  "register.details.colorHelp": "Första trycket är huvudfärg, andra är extra färg. Tryck igen för att ta bort.",
+  "register.details.colorHelp": "Välj upp till två färger. Första trycket är huvudfärg, andra är extra färg. Tryck igen för att ta bort.",
   "register.details.brand": "Märke (valfritt)",
   "register.details.size": "Storlek (valfritt)",
   "register.details.sizePlaceholder": "T.ex. M, 38, 128 cm",

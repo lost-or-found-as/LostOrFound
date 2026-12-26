@@ -1612,7 +1612,7 @@ export const no: TranslationDictionary = {
   "register.details.mainColor": "{{color}}, hovedfarge",
   "register.details.secondColor": "{{color}}, tilleggsfarge",
   "register.details.moreColors": "Flere farger",
-  "register.details.colorHelp": "Første trykk er hovedfarge, andre er tilleggsfarge. Trykk igjen for å fjerne.",
+  "register.details.colorHelp": "Velg opptil to farger. Første trykk er hovedfarge, andre er tilleggsfarge. Trykk igjen for å fjerne.",
   "register.details.brand": "Merke (valgfritt)",
   "register.details.size": "Størrelse (valgfritt)",
   "register.details.sizePlaceholder": "F.eks. M, 38, 128 cm",
