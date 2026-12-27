@@ -7,7 +7,11 @@
 // Settings (Render only, never in the app):
 //   REVENUECAT_SECRET_API_KEY   secret v1 key (sk_...) for GET /v1/subscribers/{app_user_id}
 //   REVENUECAT_WEBHOOK_AUTH     the Authorization header value set on the webhook in RevenueCat
-//   REVENUECAT_ALLOW_SANDBOX    "true" on staging: accept sandbox and Test Store purchases
+//   REVENUECAT_ALLOW_SANDBOX    sandbox and Test Store purchases are accepted unless this is "false".
+//                               T1.9GF: App Review and TestFlight buy in the sandbox against the
+//                               production server, so production must accept them. Only TestFlight,
+//                               App Review and Google license testers can make sandbox purchases; the
+//                               order is marked price_snapshot.sandbox and never counts as revenue.
 const crypto = require("crypto");
 
 const API_BASE = "https://api.revenuecat.com/v1";
@@ -17,7 +21,7 @@ function secretKey(env = process.env) {
 }
 
 function sandboxAllowed(env = process.env) {
-  return String(env.REVENUECAT_ALLOW_SANDBOX || "").toLowerCase() === "true";
+  return String(env.REVENUECAT_ALLOW_SANDBOX || "").trim().toLowerCase() !== "false";
 }
 
 /** Constant-time check of the webhook Authorization header. */

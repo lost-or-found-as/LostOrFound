@@ -32,7 +32,7 @@ function cellKey(lat, lng) {
 /**
  * raw = { users:[{created_at,is_anonymous}], reports:[{type,status,created_at,deleted_at,lat,lng,location_label}],
  *         matches:[{lost_id}], resolutions:[{context_type,status,responded_at}],
- *         orders:[{product_code,status,amount_ore,paid_at,created_at,refunded_at}] , reportIdsByType }
+ *         orders:[{product_code,status,amount_ore,paid_at,created_at,refunded_at,provider,price_snapshot}] , reportIdsByType }
  */
 function buildStats(raw, { now = Date.now(), minCell = MIN_CELL } = {}) {
   const t = (s) => (s ? Date.parse(s) : NaN);
@@ -80,6 +80,8 @@ function buildStats(raw, { now = Date.now(), minCell = MIN_CELL } = {}) {
   for (const o of orders) {
     if (o.status === "REFUNDED" || o.refunded_at) { refunds += 1; continue; }
     if (!PAID.has(o.status)) continue;
+    // T1.9GF: sandbox purchases (App Review, TestFlight, license testers) and test activations are not revenue.
+    if (o.price_snapshot?.sandbox === true || String(o.provider || "").toUpperCase() === "TEST") continue;
     const kr = (o.amount_ore || 0) / 100;
     revenue += kr;
     if (t(o.paid_at || o.created_at) >= since(30)) revenue30 += kr;

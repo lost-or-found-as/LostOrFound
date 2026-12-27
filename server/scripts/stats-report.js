@@ -53,7 +53,7 @@ async function main() {
     all(supa, "reports", "id,type,status,created_at,deleted_at,lat,lng,location_label"),
     all(supa, "matches", "lost_id"),
     all(supa, "resolution_proposals", "context_type,status,responded_at", (q) => q.eq("status", "ACCEPTED")),
-    all(supa, "report_orders", "product_code,status,amount_ore,paid_at,created_at,refunded_at"),
+    all(supa, "report_orders", "product_code,status,amount_ore,paid_at,created_at,refunded_at,provider,price_snapshot"),
   ]);
   const stats = buildStats({ users, reports, matches, resolutions, orders });
   fs.mkdirSync(resolvedOut, { recursive: true });
