@@ -109,14 +109,13 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
         )}
       </View>
 
-      {!free && <Text style={styles.test}>{t("cases.test.payment.notice")}</Text>}
       {!free && <WithdrawalConsent checked={consent} onChange={setConsent} />}
       {!!error && <InlineNotice tone="warning" title={t("caseDetail.actionFailed")} body={error} style={styles.notice} />}
 
       <View style={styles.actions}>
         <Button label={t("common.cancel")} variant="neutral" onPress={onClose} style={styles.flex} disabled={busy} />
         <Button
-          label={free ? t("longTerm.confirmFree") : t("cases.complete.test.payment")}
+          label={free || !quote ? t("longTerm.confirmFree") : t("longTerm.buy", { price: money(quote.amountOre) })}
           onPress={() => void buy()}
           style={styles.flex}
           busy={busy}
@@ -160,7 +159,6 @@ const styles = StyleSheet.create({
   strong: { fontSize: 16, fontWeight: "900", color: theme.colors.text },
   divider: { height: 1, backgroundColor: theme.colors.border },
   until: { fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary },
-  test: { fontSize: 13, lineHeight: 19, fontWeight: "600", color: theme.colors.textSecondary },
   notice: { marginTop: 0 },
   actions: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },

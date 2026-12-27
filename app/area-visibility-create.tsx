@@ -263,7 +263,6 @@ function AreaVisibilityCreateScreen() {
             <Text style={s.linkText}>{t("areaVisibility.chooseAlert")}</Text>
           </Pressable>
 
-          {!!quote && !quote.pilotFree && <Text style={s.help}>{t("areaAlertCreate.test.mode.no.real.payment.is.made.activation.cre")}</Text>}
           {!!reportId && <PublicReadyGate reportId={reportId} onReadyChange={setPublicReady} />}
           <WithdrawalConsent checked={consent} onChange={setConsent} />
           <Pressable

@@ -16,7 +16,8 @@ ok(/String\(order\.product_code \|\| ""\)\.startsWith\("LONG_TERM_WATCH"\)\) &&\
 ok(/pilotFree: extensionPilotFree\(\)/.test(route), "the quote says it is free");
 const sheet = read("src/ui/LongTermSheet.tsx");
 ok(/const free = !!quote\?\.pilotFree;/.test(sheet), "sheet reads the pilot flag");
-ok(/\{!free && <Text style=\{styles\.test\}>/.test(sheet) && /\{!free && <WithdrawalConsent/.test(sheet), "no test notice or consent when free");
+// T1.9GD: the test notice is gone in 1.0.1; the consent box still only shows when something is paid.
+ok(!/styles\.test\b/.test(sheet) && /\{!free && <WithdrawalConsent/.test(sheet), "no test notice, consent only when paid");
 ok(/disabled=\{!quote \|\| loading \|\| \(!free && !consent\)\}/.test(sheet), "free needs no consent");
 for (const f of ["src/i18n/locales/no.ts", "src/i18n/locales/en.ts"]) ok(read(f).includes('"longTerm.confirmFree":'), `button text in ${f}`);
 console.log(`T1.9DG OK (${n} checks)`);

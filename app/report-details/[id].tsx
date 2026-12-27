@@ -447,8 +447,6 @@ function Screen() {
         reactivationPrice == null
           ? null
           : `${t("areaAlertCreate.priceLabel")}: ${reactivationPrice === 0 ? t("areaAlertCreate.pilotFree") : formatMoney(reactivationPrice, STORED_MONEY_CURRENCY, language)}`,
-        // T1.9W: the test-payment note only when something would be charged.
-        reactivationPrice ? t("cases.test.payment.notice") : null,
       ]
         .filter(Boolean)
         .join("\n\n"),

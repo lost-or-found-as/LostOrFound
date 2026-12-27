@@ -595,15 +595,6 @@ function GeoAlertCreateScreen() {
               </View>
               {/* T1.9ET: no «usual price» while everything is free (store review: no paid feature without a purchase). */}
               <Text style={styles.rules}>{t("areaAlertCreate.rules")}</Text>
-              {/* T1.9W: the test-payment note only when something would be charged. */}
-              {!result.quote.pilotFree && (
-                <Text style={styles.warning}>
-                  {tr(
-                    language,
-                    "areaAlertCreate.test.mode.no.real.payment.is.made.activation.cre",
-                  )}
-                </Text>
-              )}
               {noticeView && (
                 <InlineNotice
                   tone={noticeView.tone}
@@ -629,7 +620,12 @@ function GeoAlertCreateScreen() {
                     <ActivityIndicator color="#fff" />
                   ) : (
                     <Text style={styles.activateText}>
-                      {tr(language, "areaAlertCreate.activate.test.area.alert")}
+                      {/* T1.9GD: a paid alert names its price on the button (no test wording in 1.0.1). */}
+                      {result.quote.pilotFree
+                        ? tr(language, "areaAlertCreate.activate.test.area.alert")
+                        : t("areaAlertCreate.sendPaid", {
+                            price: formatMoney(result.quote.amountOre / 100, STORED_MONEY_CURRENCY, language),
+                          })}
                     </Text>
                   )}
                 </Pressable>
@@ -772,13 +768,6 @@ const styles = StyleSheet.create({
   },
   priceLabel: { fontWeight: "800", color: theme.colors.text },
   price: { fontWeight: "900", fontSize: 23, color: "#1D4ED8" },
-  warning: {
-    marginTop: 10,
-    fontWeight: "700",
-    fontSize: 12,
-    color: "#92400E",
-    lineHeight: 18,
-  },
   activate: {
     marginTop: 14,
     minHeight: 48,
