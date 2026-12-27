@@ -33,6 +33,7 @@ import { InlineNotice } from "../../src/ui/InlineNotice";
 import { formatDate, formatDistance, formatLocalizedDateTime, formatMoney, formatTimeAgo } from "../../src/i18n/formatters";
 import { LongTermSheet } from "../../src/ui/LongTermSheet";
 import { useReactivationPrice } from "../../src/lib/useReactivationPrice";
+import { useStorePrice } from "../../src/lib/useStorePrice";
 import { WithdrawalConsent } from "../../src/ui/WithdrawalConsent";
 import { STORED_MONEY_CURRENCY } from "../../src/lib/market";
 import { reportDescriptionText } from "../../src/lib/reportDescription";
@@ -96,6 +97,8 @@ function Screen() {
   const [updatedOpen, setUpdatedOpen] = useState(updated === "1");
   const { language, t } = useI18n();
   const reactivationPrice = useReactivationPrice();
+  // T1.9GE: the store's price for an extension in the user's country (catalog price until it answers).
+  const reactivationStorePrice = useStorePrice(reactivationPrice ? "REPORT_REACTIVATION" : null);
   const [data, setData] = useState<D | null>(null);
   const [activity, setActivity] = useState<ReportActivity>(EMPTY_ACTIVITY);
   const [loading, setLoading] = useState(true);
@@ -446,7 +449,7 @@ function Screen() {
         t("caseDetail.extendLostBody", { count: activity.summary.paidExtensions + 1 }),
         reactivationPrice == null
           ? null
-          : `${t("areaAlertCreate.priceLabel")}: ${reactivationPrice === 0 ? t("areaAlertCreate.pilotFree") : formatMoney(reactivationPrice, STORED_MONEY_CURRENCY, language)}`,
+          : `${t("areaAlertCreate.priceLabel")}: ${reactivationPrice === 0 ? t("areaAlertCreate.pilotFree") : reactivationStorePrice?.priceString ?? formatMoney(reactivationPrice, STORED_MONEY_CURRENCY, language)}`,
       ]
         .filter(Boolean)
         .join("\n\n"),

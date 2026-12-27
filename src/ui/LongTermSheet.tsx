@@ -12,6 +12,7 @@ import { theme } from "./theme";
 import { InlineNotice } from "./InlineNotice";
 import { BottomSheet, Button } from "./kit";
 import { WithdrawalConsent } from "./WithdrawalConsent";
+import { useStorePrice } from "../lib/useStorePrice";
 
 type Props = {
   visible: boolean;
@@ -29,6 +30,10 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
   const [error, setError] = useState<string | null>(null);
   // T1.9R: consent that the service starts at once (right of withdrawal lapses).
   const [consent, setConsent] = useState(false);
+  // T1.9GE: the store's price in the user's country. In another currency than the catalog the NOK
+  // breakdown (price and credit) is left out, so the sum shown is the one the store charges.
+  const storePrice = useStorePrice(quote && !quote.pilotFree ? quote.productCode : null);
+  const foreignStore = !!storePrice?.currencyCode && storePrice.currencyCode !== (quote?.currency || "NOK");
   useEffect(() => {
     if (visible) setConsent(false);
   }, [visible]);
@@ -98,12 +103,12 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
           loading ? <ActivityIndicator color={theme.colors.primary} /> : null
         ) : (
           <>
-            <Row label={t("longTerm.price", { count: quote.years })} value={money(quote.baseAmountOre)} />
-            {quote.creditOre > 0 && (
+            {!foreignStore && <Row label={t("longTerm.price", { count: quote.years })} value={money(quote.baseAmountOre)} />}
+            {!foreignStore && quote.creditOre > 0 && (
               <Row label={t("longTerm.credit", { count: quote.creditedExtensions })} value={`− ${money(quote.creditOre)}`} />
             )}
             <View style={styles.divider} />
-            <Row label={t("longTerm.toPay")} value={free ? t("areaAlertCreate.pilotFree") : money(quote.amountOre)} strong />
+            <Row label={t("longTerm.toPay")} value={free ? t("areaAlertCreate.pilotFree") : storePrice?.priceString ?? money(quote.amountOre)} strong />
             <Text style={styles.until}>{t("longTerm.until", { date: formatDate(quote.endsAt, language) })}</Text>
           </>
         )}
@@ -115,7 +120,7 @@ export function LongTermSheet({ visible, reportId, onClose, onDone }: Props) {
       <View style={styles.actions}>
         <Button label={t("common.cancel")} variant="neutral" onPress={onClose} style={styles.flex} disabled={busy} />
         <Button
-          label={free || !quote ? t("longTerm.confirmFree") : t("longTerm.buy", { price: money(quote.amountOre) })}
+          label={free || !quote ? t("longTerm.confirmFree") : t("longTerm.buy", { price: storePrice?.priceString ?? money(quote.amountOre) })}
           onPress={() => void buy()}
           style={styles.flex}
           busy={busy}

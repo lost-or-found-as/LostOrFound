@@ -22,6 +22,7 @@ import { completeReportOrder, createReportOrder, fetchGeoAlertStatus, storePlatf
 import { areaAlertDateParts, classifyAreaAlertError } from "../src/lib/areaAlertStatus";
 import { knownErrorKey } from "../src/lib/userError";
 import { visibilityNoticeKey, VISIBILITY_RADII } from "../src/lib/areaVisibility";
+import { useStorePrice } from "../src/lib/useStorePrice";
 
 const DURATION_HOURS = 168;
 
@@ -43,6 +44,8 @@ function AreaVisibilityCreateScreen() {
 
   const [radiusM, setRadiusM] = useState(1000);
   const [quote, setQuote] = useState<GeoAlertPreviewResult["quote"] | null>(null);
+  // T1.9GE: the store's price in the user's country; the catalog price in NOK until it answers.
+  const storePrice = useStorePrice(quote && !quote.pilotFree ? quote.productCode : null);
   const [quoting, setQuoting] = useState(false);
   const [buying, setBuying] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -168,7 +171,7 @@ function AreaVisibilityCreateScreen() {
   const noFollowers = quote?.recipients.kind === "NONE" || noticeCode === "AREA_VISIBILITY_NO_FOLLOWERS";
   const errorInfo = noticeCode && noticeCode !== "AREA_VISIBILITY_NO_FOLLOWERS" ? classifyAreaAlertError(noticeCode) : null;
   const noticeKey = noticeCode ? visibilityNoticeKey(noticeCode) : null;
-  const price = quote ? (quote.pilotFree ? t("areaAlertCreate.pilotFree") : formatMoney(quote.amountOre / 100, STORED_MONEY_CURRENCY, language)) : "";
+  const price = quote ? (quote.pilotFree ? t("areaAlertCreate.pilotFree") : storePrice?.priceString ?? formatMoney(quote.amountOre / 100, STORED_MONEY_CURRENCY, language)) : "";
   const canBuy = !!quote && !noFollowers && consent && publicReady && !buying && !quoting;
 
   return (

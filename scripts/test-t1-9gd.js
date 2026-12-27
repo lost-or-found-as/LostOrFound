@@ -22,7 +22,8 @@ for (const f of screens) {
 const geo = read("app/geo-alert-create.tsx");
 ok(/result\.quote\.pilotFree\s*\?\s*tr\(language, "areaAlertCreate\.activate\.test\.area\.alert"\)\s*:\s*t\("areaAlertCreate\.sendPaid"/.test(geo), "area alert button names the price when paid");
 const sheet = read("src/ui/LongTermSheet.tsx");
-ok(sheet.includes('label={free || !quote ? t("longTerm.confirmFree") : t("longTerm.buy", { price: money(quote.amountOre) })}'), "historic case button names the price when paid");
+// T1.9GE: the price on the button is the store's price, with the catalog price as the fallback.
+ok(sheet.includes('label={free || !quote ? t("longTerm.confirmFree") : t("longTerm.buy", { price: storePrice?.priceString ?? money(quote.amountOre) })}'), "historic case button names the price when paid");
 ok(/\{!free && <WithdrawalConsent/.test(sheet), "consent box only when paid");
 ok(read("app/area-visibility-create.tsx").includes('t("areaVisibility.buy", { price })'), "visibility button already names the price");
 for (const lang of ["en", "no", "sv"]) {

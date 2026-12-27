@@ -60,6 +60,7 @@ import { WithdrawalConsent } from "../src/ui/WithdrawalConsent";
 import { Ionicons } from "@expo/vector-icons";
 import { deviceDistanceSystem, formatArea, formatDistance, formatMoney, formatNumber } from "../src/i18n/formatters";
 import { STORED_MONEY_CURRENCY } from "../src/lib/market";
+import { useStorePrice } from "../src/lib/useStorePrice";
 import type { Lang } from "../src/i18n/languages";
 
 function tr(language: Lang, key: TranslationKey): string {
@@ -105,6 +106,9 @@ function GeoAlertCreateScreen() {
   // T1.9ER: photos and text checked before anything is bought.
   const [publicReady, setPublicReady] = useState(false);
   const [result, setResult] = useState<GeoAlertPreviewResult | null>(null);
+  // T1.9GE: the store's price in the user's country; the catalog price in NOK until it answers.
+  const storePrice = useStorePrice(result && !result.quote.pilotFree ? result.quote.productCode : null);
+  const paidPrice = result ? storePrice?.priceString ?? formatMoney(result.quote.amountOre / 100, STORED_MONEY_CURRENCY, language) : "";
   const [activatedUntil, setActivatedUntil] = useState<string | null>(null);
   const [status, setStatus] = useState<GeoAlertStatus | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
@@ -588,9 +592,7 @@ function GeoAlertCreateScreen() {
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>{t("areaAlertCreate.priceLabel")}</Text>
                 <Text style={styles.price}>
-                  {result.quote.pilotFree
-                    ? t("areaAlertCreate.pilotFree")
-                    : formatMoney(result.quote.amountOre / 100, STORED_MONEY_CURRENCY, language)}
+                  {result.quote.pilotFree ? t("areaAlertCreate.pilotFree") : paidPrice}
                 </Text>
               </View>
               {/* T1.9ET: no «usual price» while everything is free (store review: no paid feature without a purchase). */}
@@ -623,9 +625,7 @@ function GeoAlertCreateScreen() {
                       {/* T1.9GD: a paid alert names its price on the button (no test wording in 1.0.1). */}
                       {result.quote.pilotFree
                         ? tr(language, "areaAlertCreate.activate.test.area.alert")
-                        : t("areaAlertCreate.sendPaid", {
-                            price: formatMoney(result.quote.amountOre / 100, STORED_MONEY_CURRENCY, language),
-                          })}
+                        : t("areaAlertCreate.sendPaid", { price: paidPrice })}
                     </Text>
                   )}
                 </Pressable>
