@@ -199,6 +199,8 @@
   "push.matchClaimRejected.body": "Försök beskriva något annat som bara ägaren vet om.",
   "push.claimPattern.title": "Möjligt fiske efter värdesaker",
   "push.claimPattern.body": "Ett konto har gjort anspråk på {{count}} olika fynd de senaste 30 dagarna.",
+  "push.trustRejectionPattern.title": "Möjligt fiske efter värdesaker",
+  "push.trustRejectionPattern.body": "Ett konto har fått «Stämmer inte» på kontrollfrågor i {{count}} olika samtal de senaste 30 dagarna.",
   "push.claimFlagged.title": "Ett anspråk har markerats som inte äkta",
   "push.claimFlagged.body": "En upphittare tror att ett anspråk på deras fynd inte är äkta."
 }

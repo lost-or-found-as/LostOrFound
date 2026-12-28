@@ -239,6 +239,8 @@
   "push.matchClaimRejected.body": "Prøv å beskrive noe annet som bare eieren vet om.",
   "push.claimPattern.title": "Mulig fisking etter verdisaker",
   "push.claimPattern.body": "En konto har gjort krav på {{count}} ulike funn de siste 30 dagene.",
+  "push.trustRejectionPattern.title": "Mulig fisking etter verdisaker",
+  "push.trustRejectionPattern.body": "En konto har fått «Stemmer ikke» på kontrollspørsmål i {{count}} ulike samtaler de siste 30 dagene.",
   "push.claimFlagged.title": "Et krav er markert som ikke ekte",
   "push.claimFlagged.body": "En finner mener at et krav på funnet deres ikke er ekte."
 }

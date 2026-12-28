@@ -194,6 +194,8 @@
   "push.matchClaimRejected.body": "Beschreibe etwas anderes, das nur der Eigentümer weiß.",
   "push.claimPattern.title": "Mögliches Fischen nach Wertsachen",
   "push.claimPattern.body": "Ein Konto hat in den letzten 30 Tagen {{count}} verschiedene Funde beansprucht.",
+  "push.trustRejectionPattern.title": "Mögliches Fischen nach Wertsachen",
+  "push.trustRejectionPattern.body": "Ein Konto hat in den letzten 30 Tagen in {{count}} verschiedenen Chats «Stimmt nicht» auf Kontrollfragen erhalten.",
   "push.claimFlagged.title": "Ein Anspruch wurde als nicht echt markiert",
   "push.claimFlagged.body": "Ein Finder hält einen Anspruch auf seinen Fund für nicht echt."
 }

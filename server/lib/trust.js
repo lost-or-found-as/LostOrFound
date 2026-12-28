@@ -55,7 +55,26 @@ function checkCode(row, typed, now = Date.now()) {
   return { result: "CODE_WRONG", failed: failed >= MAX_CODE_FAILS ? 0 : failed, lockedUntil };
 }
 
+// T1.9GP: an account turned down («Stemmer ikke») in this many different chats within the window
+// alerts the admins: someone may be claiming things that are not theirs.
+const REJECTION_THRESHOLD = 3;
+const REJECTION_WINDOW_DAYS = 30;
+
+/** Different chats (kind + id) among rows with a rejection inside the window. */
+function distinctRejectedChats(rows, now = Date.now(), days = REJECTION_WINDOW_DAYS) {
+  const since = now - days * 24 * 60 * 60 * 1000;
+  const seen = new Set();
+  for (const r of rows || []) {
+    const at = Date.parse(r?.rejected_at || "");
+    if (Number.isFinite(at) && at >= since && r.context_id) seen.add(`${r.context_type}:${r.context_id}`);
+  }
+  return seen.size;
+}
+
 module.exports = {
+  REJECTION_THRESHOLD,
+  REJECTION_WINDOW_DAYS,
+  distinctRejectedChats,
   MAX_QUESTIONS,
   MAX_ANSWER_TRIES,
   MAX_CODE_FAILS,

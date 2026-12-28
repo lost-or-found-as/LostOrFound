@@ -16,6 +16,7 @@ const { localizedPair } = require("../lib/messages");
 const { modelProblems } = require("../lib/contentSafety");
 const { parties, ownerAndHelper, canHandOver, closeAndAward } = require("../lib/resolutionCore");
 const trust = require("../lib/trust");
+const { notifyAdminsClaim } = require("../lib/adminAlert");
 
 const router = express.Router();
 const KINDS = new Set(["MATCH", "OBSERVATION"]);
@@ -207,6 +208,24 @@ router.post("/question/:qid/answer", requireUser, async (req, res) => {
   }
 });
 
+/** T1.9GP: keeps when this question was first turned down, then checks the pattern for the owner. */
+async function noteRejection(q) {
+  const now = new Date();
+  const up = await supaAdmin.from("control_questions").update({ rejected_at: now.toISOString() }).eq("id", q.id).is("rejected_at", null);
+  if (up.error) throw up.error;
+  const since = new Date(now.getTime() - trust.REJECTION_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supaAdmin.from("control_questions").select("id,context_type,context_id,rejected_at")
+    .eq("owner_id", q.owner_id).gte("rejected_at", since).limit(500);
+  if (error) throw error;
+  const rows = data || [];
+  // Only the first rejection in a chat can raise the alert, so one chat never alerts twice.
+  const firstInChat = !rows.some((r) => r.id !== q.id && r.context_type === q.context_type && r.context_id === q.context_id);
+  const count = trust.distinctRejectedChats(rows, now.getTime());
+  if (firstInChat && count >= trust.REJECTION_THRESHOLD) {
+    await notifyAdminsClaim({ type: "TRUST_REJECTION_PATTERN", key: "push.trustRejectionPattern", params: { count }, matchId: q.context_id });
+  }
+}
+
 router.post("/question/:qid/judge", requireUser, async (req, res) => {
   try {
     const q = await loadQuestion(req);
@@ -223,6 +242,8 @@ router.post("/question/:qid/judge", requireUser, async (req, res) => {
     if (verdict.status === "CONFIRMED") void notify(q.owner_id, c, "TRUST_CONFIRMED", "trustConfirmed");
     else if (verdict.status === "ASKED") void notify(q.owner_id, c, "TRUST_RETRY", "trustRetry");
     else void notify(q.owner_id, c, "TRUST_NO_MATCH", "trustNoMatch");
+    // T1.9GP: «Stemmer ikke» counts once per chat; three chats in 30 days alerts the admins.
+    if (verdict.status !== "CONFIRMED" && !q.rejected_at) void noteRejection(q).catch((e) => console.warn("[trust] rejection note failed", e?.message ?? e));
     return res.json({ ok: true, status: verdict.status, triesLeft: Math.max(0, trust.MAX_ANSWER_TRIES - q.attempts) });
   } catch (e) {
     console.error("[trust] judge failed", e?.message ?? e);
