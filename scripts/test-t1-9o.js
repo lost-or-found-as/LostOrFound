@@ -14,7 +14,8 @@ const ok = (cond, label) => {
 };
 
 const match = read("app/matches/[matchId].tsx");
-ok(/label=\{t\("matchDetail\.confirm\.match"\)\} onPress=\{\(\) => void setStatus\("CONFIRMED"\)\}/.test(match), "Bekreft treff confirms with one tap");
+// T1.9GK: still one tap when no claim is needed; with a claim the description sheet opens instead.
+ok(/onPress=\{confirmAsOwner\}/.test(match) && match.includes('if (claimRequired) openClaim();\n    else void setStatus("CONFIRMED");'), "Bekreft treff confirms with one tap");
 ok(!/sheet === "confirm"/.test(match), "no second confirmation sheet");
 ok(/visible=\{sheet === "dismiss"\}/.test(match), "Ikke min still asks first");
 const chat = read("app/chat/[matchId].tsx");

@@ -73,6 +73,11 @@ const EXACT: Record<string, TranslationKey> = {
   PHOTO_NOT_ALLOWED: "publicGate.heldTitle",
   CASE_LOCKED: "publicGate.lockedError",
   CANNOT_REPORT_OWN_CASE: "errors.cannotReportOwn",
+  // T1.9GK: claims before the chat opens.
+  CLAIM_DETAIL_TOO_SHORT: "claim.err.tooShort",
+  CLAIM_DETAIL_TOO_LONG: "claim.err.tooLong",
+  CLAIM_PENDING: "claim.err.pending",
+  NO_PENDING_CLAIM: "claim.err.noPending",
   // T1.9AE: store purchases
   STORE_NOT_READY: "purchases.storeNotReady",
   STORE_PRODUCT_NOT_FOUND: "purchase.productMissingBody",

@@ -15,6 +15,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -51,6 +52,15 @@ import {
   scoreLevel,
 } from "../../src/ui/kit";
 import { custodyText } from "../../src/lib/custodyDisplay";
+import {
+  CLAIM_DETAIL_MAX,
+  claimDetailReady,
+  claimTurnedDown,
+  decideClaim,
+  sendClaim,
+  type ClaimDecision,
+  type MatchClaim,
+} from "../../src/lib/matchClaims";
 import type { Lang } from "../../src/i18n/languages";
 
 type Reason = { k: string; v: any };
@@ -263,7 +273,14 @@ function MatchDetailsScreen() {
   const [unread, setUnread] = useState(false);
   // T1.9O: "Bekreft treff" confirms at once (the hint above the buttons explains what happens);
   // "Ikke min" still asks first.
-  const [sheet, setSheet] = useState<null | "dismiss">(null);
+  const [sheet, setSheet] = useState<null | "dismiss" | "flag">(null);
+  // T1.9GK: claim before the chat opens (server T1.9GJ decides when it is needed).
+  const [claimRequired, setClaimRequired] = useState(false);
+  const [claim, setClaim] = useState<MatchClaim | null>(null);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [claimText, setClaimText] = useState("");
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [viewer, setViewer] = useState<{ images: { uri: string }[]; index: number } | null>(null);
   const lastSeenRef = useRef<Record<string, string>>({});
@@ -304,6 +321,8 @@ function MatchDetailsScreen() {
       if (!r.ok) throw Object.assign(codedError(String(data?.error || "MATCH_LOAD_FAILED")), { status: r.status });
       const m: MatchFull = data.match;
       setMatch(m);
+      setClaimRequired(!!data.claim_required);
+      setClaim((data.claim as MatchClaim | null) ?? null);
       const load = async (rep: ReportFull) => {
         const paths = (rep?.report_images ?? []).slice(0, 10).map((x) => x.path).filter(Boolean);
         if (!paths.length) return;
@@ -375,9 +394,64 @@ function MatchDetailsScreen() {
         router.push(`/chat/${matchId}`);
       }
       await fetchMatch();
+    } catch (e: any) {
+      setSheet(null);
+      // T1.9GK: the server wants a description first (e.g. this screen was opened before it was on).
+      if (status === "CONFIRMED" && e?.code === "CLAIM_REQUIRED") {
+        setClaimRequired(true);
+        openClaim();
+        return;
+      }
+      setActionError(userErrorMessage(e, t, "matchDetail.unknown.error", "match.status"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // T1.9GK: the owner confirms. With a claim needed, the description sheet opens instead.
+  const openClaim = () => {
+    setClaimError(null);
+    setClaimText("");
+    setClaimOpen(true);
+  };
+  const confirmAsOwner = () => {
+    if (claimRequired) openClaim();
+    else void setStatus("CONFIRMED");
+  };
+  const submitClaim = async () => {
+    if (!matchId || !claimDetailReady(claimText)) return;
+    setClaimBusy(true);
+    setClaimError(null);
+    try {
+      const r = await sendClaim(matchId, claimText);
+      setClaim(r.claim);
+      setClaimOpen(false);
+    } catch (e: any) {
+      // Not needed after all (switched off): confirm the old way.
+      if (e?.code === "CLAIM_NOT_NEEDED") {
+        setClaimOpen(false);
+        setClaimRequired(false);
+        await setStatus("CONFIRMED");
+        return;
+      }
+      setClaimError(userErrorMessage(e, t, "claim.err.failed", "match.claim"));
+    } finally {
+      setClaimBusy(false);
+    }
+  };
+  // T1.9GK: the finder answers the owner's description.
+  const decide = async (decision: ClaimDecision) => {
+    if (!matchId) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await decideClaim(matchId, decision);
+      setSheet(null);
+      if (decision === "APPROVE") router.push(`/chat/${matchId}`);
+      await fetchMatch();
     } catch (e) {
       setSheet(null);
-      setActionError(userErrorMessage(e, t, "matchDetail.unknown.error", "match.status"));
+      setActionError(userErrorMessage(e, t, "matchDetail.unknown.error", "match.claim"));
     } finally {
       setBusy(false);
     }
@@ -505,6 +579,10 @@ function MatchDetailsScreen() {
   const showPreviewActions = preview && !dismissed;
   const showOwnerActions = youOwnLost && !confirmed && !dismissed && !preview;
   const showChatAction = confirmed;
+  // T1.9GK: where the claim stands for each side.
+  const ownerClaimPending = showOwnerActions && claimRequired && claim?.status === "PENDING";
+  const ownerClaimTurnedDown = showOwnerActions && claimRequired && claimTurnedDown(claim);
+  const finderClaimPending = !youOwnLost && !confirmed && !dismissed && !preview && claim?.status === "PENDING";
   const activateOwnCase = () => router.push({ pathname: "/report-details/[id]", params: { id: own.id, action: "activate" } });
 
   return (
@@ -623,10 +701,43 @@ function MatchDetailsScreen() {
             style={styles.noticeTight}
           />
         )}
-        {showOwnerActions && (
+        {showOwnerActions && !claimRequired && (
           <InlineNotice tone="info" icon="chatbubble-outline" title={t("matchDetail.ownerHint")} style={styles.noticeTight} />
         )}
-        {!youOwnLost && !confirmed && !dismissed && !preview && (
+        {showOwnerActions && claimRequired && (
+          ownerClaimPending ? (
+            <InlineNotice
+              tone="info"
+              icon="time-outline"
+              title={t("claim.owner.pendingTitle")}
+              body={t("claim.owner.pendingBody", { detail: claim?.detail ?? "" })}
+              style={styles.noticeTight}
+            />
+          ) : ownerClaimTurnedDown ? (
+            <InlineNotice
+              tone="warning"
+              icon="alert-circle-outline"
+              title={t("claim.owner.rejectedTitle")}
+              body={t("claim.owner.rejectedBody")}
+              style={styles.noticeTight}
+            />
+          ) : (
+            <InlineNotice tone="info" icon="shield-checkmark-outline" title={t("claim.owner.hint")} style={styles.noticeTight} />
+          )
+        )}
+        {finderClaimPending && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t("claim.finder.title")}</Text>
+            <Text style={styles.claimQuote}>{claim?.detail}</Text>
+            <Text style={styles.bodyText}>{t("claim.finder.question")}</Text>
+            <Text style={styles.hint}>{t("claim.finder.help")}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setSheet("flag")} style={styles.flagLink} disabled={busy}>
+              <Ionicons name="flag-outline" size={16} color={theme.colors.textSecondary} />
+              <Text style={styles.flagText}>{t("claim.finder.flag")}</Text>
+            </Pressable>
+          </View>
+        )}
+        {!youOwnLost && !confirmed && !dismissed && !preview && !finderClaimPending && (
           <InlineNotice
             tone="info"
             icon="time-outline"
@@ -651,7 +762,7 @@ function MatchDetailsScreen() {
         {!!other?.id && <ContentReportButton reportId={String(other.id)} />}
       </ScrollView>
 
-      {(showOwnerActions || showChatAction || showPreviewActions) && (
+      {(showOwnerActions || showChatAction || showPreviewActions || finderClaimPending) && (
         <View style={[styles.bar, { paddingBottom: Math.max(16, insets.bottom + 6) }]}>
           {showPreviewActions ? (
             <>
@@ -661,7 +772,24 @@ function MatchDetailsScreen() {
           ) : showOwnerActions ? (
             <>
               <Button label={t("matchDetail.notMine")} variant="neutral" onPress={() => setSheet("dismiss")} style={styles.flex1} />
-              <Button label={t("matchDetail.confirm.match")} onPress={() => void setStatus("CONFIRMED")} busy={busy} style={styles.flex2} />
+              <Button
+                label={
+                  ownerClaimPending
+                    ? t("claim.owner.waitingButton")
+                    : ownerClaimTurnedDown
+                      ? t("claim.owner.tryAgain")
+                      : t("matchDetail.confirm.match")
+                }
+                onPress={confirmAsOwner}
+                disabled={ownerClaimPending}
+                busy={busy}
+                style={styles.flex2}
+              />
+            </>
+          ) : finderClaimPending ? (
+            <>
+              <Button label={t("claim.finder.no")} variant="neutral" onPress={() => void decide("REJECT")} disabled={busy} style={styles.flex1} />
+              <Button label={t("claim.finder.yes")} onPress={() => void decide("APPROVE")} busy={busy} style={styles.flex2} />
             </>
           ) : (
             <Button
@@ -684,6 +812,41 @@ function MatchDetailsScreen() {
         destructive
         busy={busy}
       />
+      <ConfirmSheet
+        visible={sheet === "flag"}
+        title={t("claim.flag.title")}
+        body={t("claim.flag.body")}
+        confirmLabel={t("claim.finder.flag")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => void decide("FLAG")}
+        onCancel={() => setSheet(null)}
+        destructive
+        busy={busy}
+      />
+      <ConfirmSheet
+        visible={claimOpen}
+        title={t("claim.sheet.title")}
+        body={t(claimTurnedDown(claim) ? "claim.sheet.bodyRetry" : "claim.sheet.body")}
+        confirmLabel={t("claim.sheet.send")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => void submitClaim()}
+        onCancel={() => setClaimOpen(false)}
+        confirmDisabled={!claimDetailReady(claimText)}
+        busy={claimBusy}
+      >
+        <TextInput
+          value={claimText}
+          onChangeText={setClaimText}
+          placeholder={t("claim.sheet.placeholder")}
+          placeholderTextColor={theme.colors.textSecondary}
+          accessibilityLabel={t("claim.sheet.title")}
+          style={styles.claimInput}
+          multiline
+          maxLength={CLAIM_DETAIL_MAX}
+        />
+        <Text style={styles.hint}>{t("claim.sheet.help")}</Text>
+        {!!claimError && <InlineNotice tone="error" title={claimError} style={styles.noticeTight} />}
+      </ConfirmSheet>
     </View>
   );
 }
@@ -736,6 +899,30 @@ const styles = StyleSheet.create({
   },
   flex1: { flex: 1 },
   flex2: { flex: 2 },
+  claimQuote: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "700",
+    color: theme.colors.text,
+    backgroundColor: theme.colors.bg,
+    borderLeftWidth: 3,
+    borderLeftColor: theme.colors.primary,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  flagLink: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: 36 },
+  flagText: { fontSize: 14, fontWeight: "700", color: theme.colors.textSecondary, textDecorationLine: "underline" },
+  claimInput: {
+    minHeight: 96,
+    borderWidth: 1,
+    borderColor: theme.colors.fieldBorder,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 16,
+    color: theme.colors.text,
+    textAlignVertical: "top",
+  },
 });
 
 // T1.9A: registered accounts only; guests see the account-required screen.
