@@ -1769,7 +1769,7 @@ export const en = {
   "profile.deleteAccount.failed": "The account could not be deleted. Try again, or contact Lost or Found.",
   "legal.privacy": "Privacy",
   "legal.terms": "Terms",
-  "purchase.withdrawalConsent": "I want the service to start at once, and understand that the right of withdrawal then lapses.",
+  "purchase.withdrawalConsent": "I want the service to start at once. If I withdraw within 14 days, I pay for the time used. Once the service is fully provided, the right of withdrawal lapses.",
   "purchase.readTerms": "Read the terms",
   "signin.loginTitle": "Sign in",
   "signin.loginLead": "Follow your cases and chat with the person who found something.",

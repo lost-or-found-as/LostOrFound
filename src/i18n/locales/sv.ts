@@ -1604,7 +1604,7 @@ export const sv: TranslationDictionary = {
   "profile.deleteAccount.failed": "Kontot kunde inte raderas. Försök igen eller kontakta Lost or Found.",
   "legal.privacy": "Integritet",
   "legal.terms": "Villkor",
-  "purchase.withdrawalConsent": "Jag vill att tjänsten startar direkt och förstår att ångerrätten då upphör.",
+  "purchase.withdrawalConsent": "Jag vill att tjänsten startar direkt. Ångrar jag mig inom 14 dagar betalar jag för den tid som har använts. När tjänsten är helt levererad upphör ångerrätten.",
   "purchase.readTerms": "Läs villkoren",
   "signin.loginTitle": "Logga in",
   "signin.loginLead": "Följ dina ärenden och chatta med den som har hittat något.",

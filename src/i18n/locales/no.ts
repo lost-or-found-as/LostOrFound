@@ -1765,7 +1765,7 @@ export const no: TranslationDictionary = {
   "profile.deleteAccount.failed": "Kontoen kunne ikke slettes. Prøv igjen, eller ta kontakt med Lost or Found.",
   "legal.privacy": "Personvern",
   "legal.terms": "Vilkår",
-  "purchase.withdrawalConsent": "Jeg vil at tjenesten starter med en gang, og forstår at angreretten da faller bort.",
+  "purchase.withdrawalConsent": "Jeg vil at tjenesten starter med en gang. Angrer jeg innen 14 dager, betaler jeg for tiden som er brukt. Når tjenesten er levert fullt ut, faller angreretten bort.",
   "purchase.readTerms": "Les vilkårene",
   "signin.loginTitle": "Logg inn",
   "signin.loginLead": "Følg sakene dine og chat med den som har funnet noe.",
