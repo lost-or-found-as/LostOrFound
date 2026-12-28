@@ -183,5 +183,15 @@
   "share.home.footer": "Etwas verloren? lostorfound.app",
   "share.card.ask": "Hast du es gesehen? Tippe und sag Bescheid – ganz anonym.",
   "share.card.askFound": "Gehört es dir? Tippe und beschreibe es, dann meldet sich der Finder.",
-  "liveActivity.lastSeen": "Zuletzt gesehen {{when}}"
+  "liveActivity.lastSeen": "Zuletzt gesehen {{when}}",
+  "push.matchClaim.title": "Jemand hält deinen Fund für seinen",
+  "push.matchClaim.body": "Lies die Beschreibung und entscheide, ob der Chat geöffnet wird.",
+  "push.matchClaimApproved.title": "Der Finder hat deine Beschreibung erkannt",
+  "push.matchClaimApproved.body": "Der Chat ist offen. Vereinbart dort die Übergabe.",
+  "push.matchClaimRejected.title": "Der Finder hat die Beschreibung nicht erkannt",
+  "push.matchClaimRejected.body": "Beschreibe etwas anderes, das nur der Eigentümer weiß.",
+  "push.claimPattern.title": "Mögliches Fischen nach Wertsachen",
+  "push.claimPattern.body": "Ein Konto hat in den letzten 30 Tagen {{count}} verschiedene Funde beansprucht.",
+  "push.claimFlagged.title": "Ein Anspruch wurde als nicht echt markiert",
+  "push.claimFlagged.body": "Ein Finder hält einen Anspruch auf seinen Fund für nicht echt."
 }
