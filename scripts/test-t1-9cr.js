@@ -21,5 +21,5 @@ for (const [file, next] of [["app/feedback-admin.tsx", "/feedback-admin"], ["app
 ok(/reportHandledError\(e, "admin\.feedback"/.test(read("app/feedback-admin.tsx")), "other errors reach Sentry");
 ok(/console\.warn\("\[feedback\] admin list failed"/.test(read("server/routes/feedback.js")), "server logs the failure");
 const mfa = read("app/admin-mfa.tsx");
-ok(/ADMIN_TARGETS = new Set\(\["\/safety-reports", "\/feedback-admin"\]\)/.test(mfa), "code screen returns to both");
+ok(/ADMIN_TARGETS = new Set\(\["\/safety-reports", "\/feedback-admin"(, "\/held-photos")?\]\)/.test(mfa), "code screen returns to the admin screens");
 console.log(`OK: T1.9CR admin screens and 2FA ${n} checks`);

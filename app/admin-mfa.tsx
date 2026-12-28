@@ -15,7 +15,7 @@ import { supabase } from "../src/lib/supabase";
 type Phase = "loading" | "verified" | "enroll" | "setup" | "code";
 type Setup = { factorId: string; secret: string; uri: string };
 
-const ADMIN_TARGETS = new Set(["/safety-reports", "/feedback-admin"]);
+const ADMIN_TARGETS = new Set(["/safety-reports", "/feedback-admin", "/held-photos"]);
 
 function Screen() {
   const router = useRouter();

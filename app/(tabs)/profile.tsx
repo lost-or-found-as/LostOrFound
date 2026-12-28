@@ -182,6 +182,13 @@ export default function ProfileTab() {
             title: t("profile.adminFeedback"),
             onPress: () => openAdmin("/feedback-admin"),
           },
+          // T1.9GM: photos the automatic check held back.
+          {
+            key: "adminHeldPhotos",
+            icon: "images-outline" as const,
+            title: t("profile.adminHeldPhotos"),
+            onPress: () => openAdmin("/held-photos"),
+          },
           {
             key: "adminMfa",
             icon: "key-outline" as const,
