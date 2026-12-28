@@ -1101,6 +1101,7 @@ export const en = {
   "errors.serviceTitle": "Something went wrong on our side",
   "errors.serviceBody": "Please try again in a moment.",
   "errors.authTitle": "You are signed out",
+  "errors.appleSignInFailed": "Sign in with Apple did not work. Check that you are signed in with your Apple ID in Settings, or sign in with e-mail.",
   "errors.authBody": "Sign in again to continue.",
   "errors.retry": "Try again",
   "errorScreen.title": "Something went wrong",

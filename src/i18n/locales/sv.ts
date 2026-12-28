@@ -936,6 +936,7 @@ export const sv: TranslationDictionary = {
   "errors.serviceTitle": "Något gick fel hos oss",
   "errors.serviceBody": "Försök igen om en stund.",
   "errors.authTitle": "Du är utloggad",
+  "errors.appleSignInFailed": "Inloggning med Apple fungerade inte. Kontrollera att du är inloggad med ditt Apple-ID i Inställningar, eller logga in med e-post.",
   "errors.authBody": "Logga in igen för att fortsätta.",
   "errors.retry": "Försök igen",
   "errorScreen.title": "Något gick fel",

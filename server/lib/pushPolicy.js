@@ -49,6 +49,7 @@ const TYPES = Object.freeze({
   GEO_ALERT: ["nearby", "QUIET"],
   PUSH_TEST: ["account", "ALWAYS"],
   IMAGE_HELD: ["account", "ALWAYS"],
+  IMAGE_RELEASED: ["account", "ALWAYS"],
   REPORT_HIDDEN: ["account", "ALWAYS"],
   SAFETY_REPORT: ["account", "ALWAYS"],
   CONTENT_REPORT: ["account", "ALWAYS"],

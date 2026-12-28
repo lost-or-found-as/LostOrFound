@@ -1097,6 +1097,7 @@ export const no: TranslationDictionary = {
   "errors.serviceTitle": "Noe gikk galt hos oss",
   "errors.serviceBody": "Prøv igjen om litt.",
   "errors.authTitle": "Du er logget ut",
+  "errors.appleSignInFailed": "Innlogging med Apple fungerte ikke. Sjekk at du er logget inn med Apple-ID i Innstillinger, eller logg inn med e-post.",
   "errors.authBody": "Logg inn på nytt for å fortsette.",
   "errors.retry": "Prøv igjen",
   "errorScreen.title": "Noe gikk galt",

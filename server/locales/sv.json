@@ -81,7 +81,9 @@
   "share.report.back": "Tillbaka till ärendet",
   "bonus.awarded.pendingDays": "Den kan användas om {{days}} dag(ar).",
   "push.imageHeld.title": "En bild visas inte för andra",
-  "push.imageHeld.body": "Bilden finns i ditt ärende men visas inte på delningssidan, affischen eller för den andra vid en träff. Orsak:",
+  "push.imageHeld.body": "Bilden finns i ditt ärende men visas inte på delningssidan, affischen eller för den andra vid en träff. Orsak:",
+  "push.imageReleased.body": "Vi har tittat på bilden i ditt ärende. Den visas nu på delningssidan, affischen och vid träffar.",
+  "push.imageReleased.title": "Bilden visas nu för andra",
   "image.held.PERSON": "en person är huvudmotivet.",
   "image.held.NUDITY": "bilden visar nakenhet.",
   "image.held.DOCUMENT": "bilden visar ett kort eller dokument med personuppgifter. Ta gärna en ny bild där nummer och namn är täckta.",

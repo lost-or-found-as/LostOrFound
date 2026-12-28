@@ -1,7 +1,7 @@
 "use strict";
 // T1.9CN: the owner's morning report. Every morning at 07:00 (Oslo time) the server e-mails a short
 // summary of the last 24 hours: new users and cases, matches, cases solved, photo analyses and their
-// cost, pushes, and what is waiting for the admin (reported cases and chats, held photos, feedback).
+// cost, pushes, and what is waiting for the admin (reported cases and chats, feedback).
 // Counts only, no names, e-mails or places. Anything that needs the admin comes first.
 //
 // Server settings:
@@ -65,7 +65,7 @@ async function collectDailyStats(supa, now = Date.now()) {
       count(head("notifications").gte("push_sent_at", since)),
       count(head("content_reports").is("handled_at", null)),
       count(head("chat_reports").eq("status", "OPEN")),
-      count(head("report_images").eq("moderation_status", "HELD")),
+      count(head("report_images").eq("moderation_status", "HELD").gte("moderation_checked_at", since)),
       count(head("app_feedback").gte("created_at", since)),
       count(head("app_feedback").eq("status", "NEW")),
     ]);
@@ -119,7 +119,6 @@ function renderDailyReport(stats, now = Date.now(), lang = "no") {
   const waiting = [
     stats.openContent ? message(lang, "email.dailyReport.openContent", { count: stats.openContent }) : "",
     stats.openChats ? message(lang, "email.dailyReport.openChats", { count: stats.openChats }) : "",
-    stats.heldPhotos ? message(lang, "email.dailyReport.heldPhotos", { count: stats.heldPhotos }) : "",
     stats.openFeedback ? message(lang, "email.dailyReport.openFeedback", { count: stats.openFeedback }) : "",
     stats.analyses && stats.analysesFailed / stats.analyses > 0.2
       ? message(lang, "email.dailyReport.analysisFailures", { failed: stats.analysesFailed, total: stats.analyses })
@@ -136,6 +135,8 @@ function renderDailyReport(stats, now = Date.now(), lang = "no") {
     message(lang, "email.dailyReport.matches", { count: show(stats.newMatches) }),
     message(lang, "email.dailyReport.solved", { count: show(stats.solved) }),
     message(lang, "email.dailyReport.pushes", { count: show(stats.pushes) }),
+    // T1.9GM: held photos are handled by the automatic check; they no longer wait for the admin.
+    message(lang, "email.dailyReport.heldPhotos", { count: show(stats.heldPhotos) }),
     message(lang, "email.dailyReport.analyses", {
       count: show(stats.analyses),
       failed: show(stats.analysesFailed),

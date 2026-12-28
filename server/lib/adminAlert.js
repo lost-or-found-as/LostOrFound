@@ -127,6 +127,20 @@ async function notifyImageHeld(row, reason) {
   });
 }
 
+/** T1.9GM: the admin released a held photo. In-app only, like the held notice. */
+async function notifyImageReleased(row) {
+  if (!row?.created_by) return;
+  await notifyUser({
+    userId: row.created_by,
+    type: "IMAGE_RELEASED",
+    entityType: "report",
+    entityId: row.report_id,
+    titles: localizedPair("push.imageReleased.title"),
+    bodies: localizedPair("push.imageReleased.body"),
+    push: false,
+  });
+}
+
 /** T1.9GJ: a possible fishing pattern or a flagged claim. Push and in-app to admins. */
 async function notifyAdminsClaim({ type, key, params, matchId }) {
   for (const adminId of adminUserIds()) {
@@ -145,4 +159,4 @@ async function notifyAdminsClaim({ type, key, params, matchId }) {
   }
 }
 
-module.exports = { notifyAdmins, adminEmailRequest, notifyAdminsContent, notifyOwnerHidden, notifyImageHeld, notifyAdminsClaim };
+module.exports = { notifyAdmins, adminEmailRequest, notifyAdminsContent, notifyOwnerHidden, notifyImageHeld, notifyImageReleased, notifyAdminsClaim };
