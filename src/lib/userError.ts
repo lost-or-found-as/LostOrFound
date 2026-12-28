@@ -22,6 +22,12 @@ const EXACT: Record<string, TranslationKey> = {
   ACCOUNT_REQUIRED_FOR_LOST: "errors.guestNotAllowed",
   NOT_ALLOWED: "errors.notAllowed",
   AREA_ALERT_ACCESS_DENIED: "errors.notAllowed",
+  // T1.9GN: Apple's own sign-in failed (often no Apple ID signed in on the device).
+  ERR_REQUEST_UNKNOWN: "errors.appleSignInFailed",
+  ERR_REQUEST_FAILED: "errors.appleSignInFailed",
+  ERR_REQUEST_NOT_HANDLED: "errors.appleSignInFailed",
+  APPLE_SIGNIN_UNAVAILABLE: "errors.appleSignInFailed",
+  APPLE_NO_TOKEN: "errors.appleSignInFailed",
   // Network
   NETWORK_ERROR: "errors.networkBody",
   NETWORK_TIMEOUT: "errors.timeout",
