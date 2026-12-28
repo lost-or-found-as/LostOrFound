@@ -84,7 +84,7 @@
   "share.report.back": "Zurück zum Fall",
   "bonus.awarded.pendingDays": "Du kannst ihn in {{days}} Tag(en) nutzen.",
   "push.imageHeld.title": "Ein Foto wird anderen nicht gezeigt",
-  "push.imageHeld.body": "Das Foto ist in deinem Fall, wird aber nicht auf der Teilen-Seite, dem Plakat oder bei einem Treffer gezeigt. Grund:",
+  "push.imageHeld.body": "Das Foto ist in deinem Fall, wird aber nicht auf der Teilen-Seite, dem Plakat oder bei einem Treffer gezeigt. Grund:",
   "push.imageReleased.body": "Wir haben uns das Foto in deinem Fall angesehen. Es wird jetzt auf der Teilen-Seite, dem Aushang und bei Treffern gezeigt.",
   "push.imageReleased.title": "Das Foto wird jetzt anderen gezeigt",
   "image.held.PERSON": "eine Person ist das Hauptmotiv.",
@@ -194,6 +194,8 @@
   "push.matchClaimRejected.body": "Beschreibe etwas anderes, das nur der Eigentümer weiß.",
   "push.claimPattern.title": "Mögliches Fischen nach Wertsachen",
   "push.claimPattern.body": "Ein Konto hat in den letzten 30 Tagen {{count}} verschiedene Funde beansprucht.",
+  "push.trustRejectionPattern.title": "Mögliches Fischen nach Wertsachen",
+  "push.trustRejectionPattern.body": "Ein Konto hat in den letzten 30 Tagen in {{count}} verschiedenen Chats «Stimmt nicht» auf Kontrollfragen erhalten.",
   "push.claimFlagged.title": "Ein Anspruch wurde als nicht echt markiert",
   "push.claimFlagged.body": "Ein Finder hält einen Anspruch auf seinen Fund für nicht echt."
 }

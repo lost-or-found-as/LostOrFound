@@ -91,7 +91,7 @@
   "share.report.back": "Back to the case",
   "bonus.awarded.pendingDays": "You can use it in {{days}} day(s).",
   "push.imageHeld.title": "A photo is not shown to others",
-  "push.imageHeld.body": "The photo is in your case, but it is not shown on the share page, the poster or to the other side of a match. Reason:",
+  "push.imageHeld.body": "The photo is in your case, but it is not shown on the share page, the poster or to the other side of a match. Reason:",
   "push.imageReleased.body": "We have looked at the photo in your case. It is now shown on the share page, the poster and in matches.",
   "push.imageReleased.title": "Your photo is now shown to others",
   "image.held.PERSON": "a person is the main subject.",
@@ -239,6 +239,8 @@
   "push.matchClaimRejected.body": "Try describing something else only the owner would know.",
   "push.claimPattern.title": "Possible fishing for valuables",
   "push.claimPattern.body": "An account has claimed {{count}} different found items in the last 30 days.",
+  "push.trustRejectionPattern.title": "Possible fishing for valuables",
+  "push.trustRejectionPattern.body": "An account got «Does not match» on control questions in {{count}} different chats in the last 30 days.",
   "push.claimFlagged.title": "A claim was marked as not genuine",
   "push.claimFlagged.body": "A finder thinks a claim on their find is not genuine."
 }

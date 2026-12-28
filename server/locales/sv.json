@@ -81,7 +81,7 @@
   "share.report.back": "Tillbaka till ärendet",
   "bonus.awarded.pendingDays": "Den kan användas om {{days}} dag(ar).",
   "push.imageHeld.title": "En bild visas inte för andra",
-  "push.imageHeld.body": "Bilden finns i ditt ärende men visas inte på delningssidan, affischen eller för den andra vid en träff. Orsak:",
+  "push.imageHeld.body": "Bilden finns i ditt ärende men visas inte på delningssidan, affischen eller för den andra vid en träff. Orsak:",
   "push.imageReleased.body": "Vi har tittat på bilden i ditt ärende. Den visas nu på delningssidan, affischen och vid träffar.",
   "push.imageReleased.title": "Bilden visas nu för andra",
   "image.held.PERSON": "en person är huvudmotivet.",
@@ -199,6 +199,8 @@
   "push.matchClaimRejected.body": "Försök beskriva något annat som bara ägaren vet om.",
   "push.claimPattern.title": "Möjligt fiske efter värdesaker",
   "push.claimPattern.body": "Ett konto har gjort anspråk på {{count}} olika fynd de senaste 30 dagarna.",
+  "push.trustRejectionPattern.title": "Möjligt fiske efter värdesaker",
+  "push.trustRejectionPattern.body": "Ett konto har fått «Stämmer inte» på kontrollfrågor i {{count}} olika samtal de senaste 30 dagarna.",
   "push.claimFlagged.title": "Ett anspråk har markerats som inte äkta",
   "push.claimFlagged.body": "En upphittare tror att ett anspråk på deras fynd inte är äkta."
 }

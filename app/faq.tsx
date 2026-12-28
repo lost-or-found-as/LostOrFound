@@ -37,6 +37,8 @@ const SECTIONS: Section[] = [
       { id: "keep", q: "faq.found.keep.q", a: "faq.found.keep.a" },
       { id: "photo", q: "faq.found.photo.q", a: "faq.found.photo.a" },
       { id: "wrong", q: "faq.found.wrong.q", a: "faq.found.wrong.a" },
+      // T1.9GP: a photo only the owner sees.
+      { id: "held", q: "faq.found.held.q", a: "faq.found.held.a" },
     ],
   },
   {
@@ -59,6 +61,8 @@ const SECTIONS: Section[] = [
     items: [
       { id: "how", q: "faq.matches.how.q", a: "faq.matches.how.a" },
       { id: "got", q: "faq.matches.got.q", a: "faq.matches.got.a" },
+      // T1.9GP: the control question in «Trygg overlevering».
+      { id: "owner", q: "faq.matches.owner.q", a: "faq.matches.owner.a" },
       { id: "back", q: "faq.matches.back.q", a: "faq.matches.back.a" },
       { id: "identity", q: "faq.matches.identity.q", a: "faq.matches.identity.a" },
       { id: "solved", q: "faq.matches.solved.q", a: "faq.matches.solved.a" },

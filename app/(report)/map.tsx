@@ -279,6 +279,11 @@ export default function MapPickerScreen() {
       setNotice({ tone: "info", title: t("report.map.search.tooShort") });
       return;
     }
+    // T1.9GO: suggestions on screen → take the first. It costs a fraction of a full text search.
+    if (typeahead.suggestions.length) {
+      await chooseAddress(typeahead.suggestions[0]);
+      return;
+    }
     try {
       setSearching(true);
       const { data } = await supabase.auth.getSession();

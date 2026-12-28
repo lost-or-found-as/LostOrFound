@@ -50,6 +50,7 @@ const TYPES = Object.freeze({
   PUSH_TEST: ["account", "ALWAYS"],
   IMAGE_HELD: ["account", "ALWAYS"],
   IMAGE_RELEASED: ["account", "ALWAYS"],
+  TRUST_REJECTION_PATTERN: ["account", "ALWAYS"],
   REPORT_HIDDEN: ["account", "ALWAYS"],
   SAFETY_REPORT: ["account", "ALWAYS"],
   CONTENT_REPORT: ["account", "ALWAYS"],

@@ -91,7 +91,7 @@
   "share.report.back": "Tilbake til saken",
   "bonus.awarded.pendingDays": "Den kan brukes om {{days}} dag(er).",
   "push.imageHeld.title": "Et bilde vises ikke for andre",
-  "push.imageHeld.body": "Bildet ligger i saken din, men vises ikke på delingssiden, plakaten eller for den andre ved et treff. Grunn:",
+  "push.imageHeld.body": "Bildet ligger i saken din, men vises ikke på delingssiden, plakaten eller for den andre ved et treff. Grunn:",
   "push.imageReleased.body": "Vi har sett på bildet i saken din. Det vises nå på delingssiden, plakaten og ved treff.",
   "push.imageReleased.title": "Bildet vises nå for andre",
   "image.held.PERSON": "en person er hovedmotivet.",
@@ -239,6 +239,8 @@
   "push.matchClaimRejected.body": "Prøv å beskrive noe annet som bare eieren vet om.",
   "push.claimPattern.title": "Mulig fisking etter verdisaker",
   "push.claimPattern.body": "En konto har gjort krav på {{count}} ulike funn de siste 30 dagene.",
+  "push.trustRejectionPattern.title": "Mulig fisking etter verdisaker",
+  "push.trustRejectionPattern.body": "En konto har fått «Stemmer ikke» på kontrollspørsmål i {{count}} ulike samtaler de siste 30 dagene.",
   "push.claimFlagged.title": "Et krav er markert som ikke ekte",
   "push.claimFlagged.body": "En finner mener at et krav på funnet deres ikke er ekte."
 }
