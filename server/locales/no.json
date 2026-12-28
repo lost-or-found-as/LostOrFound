@@ -228,5 +228,15 @@
   "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For en bekreftet levering. Tusen takk for hjelpen! Den kan brukes om {{days}} dag(er).",
   "email.orgInbox.subject": "{{org}}: ny melding om {{item}}",
   "email.orgInbox.body": "Eieren har skrevet en melding om {{item}} i innboksen til {{org}}.\n\nLes og svar i bedriftsportalen:\n{{link}}\n\nDere får én e-post per samtale til noen har lest den.",
-  "email.orgInbox.item": "en gjenstand"
+  "email.orgInbox.item": "en gjenstand",
+  "push.matchClaim.title": "Noen mener funnet ditt er deres",
+  "push.matchClaim.body": "Les beskrivelsen og avgjør om chatten skal åpnes.",
+  "push.matchClaimApproved.title": "Finneren kjente igjen beskrivelsen din",
+  "push.matchClaimApproved.body": "Chatten er åpen. Avtal levering der.",
+  "push.matchClaimRejected.title": "Finneren kjente ikke igjen beskrivelsen",
+  "push.matchClaimRejected.body": "Prøv å beskrive noe annet som bare eieren vet om.",
+  "push.claimPattern.title": "Mulig fisking etter verdisaker",
+  "push.claimPattern.body": "En konto har gjort krav på {{count}} ulike funn de siste 30 dagene.",
+  "push.claimFlagged.title": "Et krav er markert som ikke ekte",
+  "push.claimFlagged.body": "En finner mener at et krav på funnet deres ikke er ekte."
 }

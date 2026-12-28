@@ -228,5 +228,15 @@
   "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "For a confirmed return. Thank you so much for helping! You can use it in {{days}} day(s).",
   "email.orgInbox.subject": "{{org}}: new message about {{item}}",
   "email.orgInbox.body": "The owner has written about {{item}} in the inbox of {{org}}.\n\nRead and reply in the business portal:\n{{link}}\n\nYou get one e-mail per conversation until someone has read it.",
-  "email.orgInbox.item": "an item"
+  "email.orgInbox.item": "an item",
+  "push.matchClaim.title": "Someone thinks your find is theirs",
+  "push.matchClaim.body": "Read the description and decide whether to open the chat.",
+  "push.matchClaimApproved.title": "The finder recognised your description",
+  "push.matchClaimApproved.body": "The chat is open. Arrange the handover there.",
+  "push.matchClaimRejected.title": "The finder did not recognise the description",
+  "push.matchClaimRejected.body": "Try describing something else only the owner would know.",
+  "push.claimPattern.title": "Possible fishing for valuables",
+  "push.claimPattern.body": "An account has claimed {{count}} different found items in the last 30 days.",
+  "push.claimFlagged.title": "A claim was marked as not genuine",
+  "push.claimFlagged.body": "A finder thinks a claim on their find is not genuine."
 }

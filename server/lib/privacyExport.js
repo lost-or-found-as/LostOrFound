@@ -40,6 +40,9 @@ const USER_TABLES = Object.freeze([
   ["live_activity_tokens", "user_id", ["push_token"]],
   // T1.9BV: that Apple sign-in can be revoked (not the token itself).
   ["apple_sign_in_tokens", "user_id", ["refresh_token"]],
+  // T1.9GJ: descriptions the user sent as owner, and claims on the user's finds (without the other id).
+  ["match_claims", "owner_id", ["finder_id"]],
+  ["match_claims", "finder_id", ["owner_id"]],
 ]);
 
 // Rows that belong to the user's own cases.

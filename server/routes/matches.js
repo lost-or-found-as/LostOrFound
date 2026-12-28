@@ -31,6 +31,8 @@ const { redactCustodyForViewer } = require("../lib/reportCustody");
 const { custodyLocked } = require("../lib/trust");
 const { checkLimit, limitResponse } = require("../lib/rateLimits");
 const { isChatClosed } = require("../lib/chatSafetyStore");
+const claims = require("../lib/matchClaims");
+const { notifyAdminsClaim } = require("../lib/adminAlert");
 
 if (!supaAdmin || typeof supaAdmin.from !== "function") {
   throw new Error(
@@ -382,9 +384,18 @@ router.get("/:id", requireUser, async (req, res) => {
       const otherReportId = match.lost?.user_id === user.id ? match.found?.id : match.lost?.id;
       if (otherReportId) void require("../lib/caseStats").bumpStat(supaAdmin, { reportId: otherReportId, kind: "view", viewer: `u:${user.id}` });
     }
+    // T1.9GJ: whether the owner must describe the item before the chat opens, and the latest claim.
+    let claimRequired = false;
+    let claim = null;
+    if (access === "full" && match.status !== "CONFIRMED") {
+      claimRequired = claims.claimCheckEnabled(match.lost?.user_id) && claims.claimNeededFor(match.found);
+      if (claimRequired) claim = claims.claimView(await latestClaim(match.id), user.id);
+    }
     return res.json({
       match: access === "preview" ? previewMatchForViewer(shown, user.id) : shown,
       counterpart_helper: access === "preview" ? null : counterpartHelper,
+      claim_required: claimRequired,
+      claim,
     });
   } catch (e) {
     return res.status(500).json({ error: e?.message ?? "Server error" });
@@ -406,7 +417,7 @@ router.post("/:id/status", requireUser, async (req, res) => {
     const { data: match, error: mErr } = await supaAdmin
       .from("matches")
       .select(
-        `id, status, lost_id, found_id, lost:lost_id ( user_id, status, visible_until, closed_at, archived_at, deleted_at ), found:found_id ( user_id, status, visible_until, closed_at, archived_at, deleted_at )`,
+        STATUS_SELECT,
       )
       .eq("id", matchId)
       .single();
@@ -429,63 +440,189 @@ router.post("/:id/status", requireUser, async (req, res) => {
       return res.status(403).json({ error: "Only LOST owner can confirm" });
     }
 
-    const { error: uErr } = await supaAdmin
-      .from("matches")
-      .update({ status })
-      .eq("id", matchId);
-    if (uErr) return res.status(400).json({ error: uErr.message });
-
-    // Create the conversation when the match is confirmed.
-    if (status === "CONFIRMED") {
-      const { error: cErr } = await supaAdmin
-        .from("conversations")
-        .insert({ id: matchId });
-      if (
-        cErr &&
-        !String(cErr.message || "")
-          .toLowerCase()
-          .includes("duplicate")
-      ) {
-        return res.status(500).json({ error: "Failed to create conversation" });
-      }
+    // T1.9GJ: a found item (not a pet) needs a claim the finder has approved before the chat opens.
+    if (status === "CONFIRMED" && match.status !== "CONFIRMED" && claims.claimCheckEnabled(user.id) && claims.claimNeededFor(match.found)) {
+      const latest = await latestClaim(matchId);
+      if (latest?.status !== "APPROVED") return res.status(409).json({ error: "CLAIM_REQUIRED", claim: claims.claimView(latest, user.id) });
     }
 
+    if (status !== "CONFIRMED") {
+      const { error: uErr } = await supaAdmin.from("matches").update({ status }).eq("id", matchId);
+      if (uErr) return res.status(400).json({ error: uErr.message });
+      return res.json({ ok: true });
+    }
+    const confirmed = await confirmMatch(match, { notifyUserId: match.found?.user_id, notifyKey: "push.matchConfirmed" });
+    if (confirmed.error) return res.status(confirmed.status).json({ error: confirmed.error });
+    return res.json({ ok: true });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message ?? "Server error" });
+  }
+});
+
+const STATUS_SELECT =
+  "id, status, lost_id, found_id, lost:lost_id ( user_id, status, visible_until, closed_at, archived_at, deleted_at ), found:found_id ( user_id, category, status, visible_until, closed_at, archived_at, deleted_at )";
+
+async function latestClaim(matchId) {
+  const { data, error } = await supaAdmin
+    .from("match_claims")
+    .select("id, match_id, found_id, owner_id, finder_id, detail, status, created_at, decided_at")
+    .eq("match_id", matchId)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return (data || [])[0] || null;
+}
+
+/**
+ * Confirms a match (once): status CONFIRMED, the conversation, the finder's bonus and one push to
+ * notifyUserId. Used by the owner's confirmation and by the finder approving a claim (T1.9GJ).
+ */
+async function confirmMatch(match, { notifyUserId, notifyKey }) {
+  const { error: uErr } = await supaAdmin.from("matches").update({ status: "CONFIRMED" }).eq("id", match.id);
+  if (uErr) return { status: 400, error: uErr.message };
+
+  // Create the conversation when the match is confirmed.
+  const { error: cErr } = await supaAdmin.from("conversations").insert({ id: match.id });
+  if (cErr && !String(cErr.message || "").toLowerCase().includes("duplicate")) {
+    return { status: 500, error: "Failed to create conversation" };
+  }
+
+  if (match.status !== "CONFIRMED") {
     // T1.9AS: the owner confirming the match gives the finder 3 bonus (once per match).
-    if (status === "CONFIRMED" && match.status !== "CONFIRMED" && match.found?.user_id) {
+    if (match.found?.user_id) {
       void awardSafely(
-        { userId: match.found.user_id, event: "MATCH_CONFIRMED", sourceType: "match", sourceId: matchId, reportId: match.found_id, counterpartUserId: match.lost?.user_id },
+        { userId: match.found.user_id, event: "MATCH_CONFIRMED", sourceType: "match", sourceId: match.id, reportId: match.found_id, counterpartUserId: match.lost?.user_id },
         { supa: supaAdmin },
       );
     }
-
-    // B2a: Notify the other party on the first confirmation.
-    if (status === "CONFIRMED" && match.status !== "CONFIRMED") {
-      const otherUserId = ownsLost
-        ? match.found?.user_id
-        : ownsFound
-          ? match.lost?.user_id
-          : null;
-
-      if (otherUserId && otherUserId !== user.id) {
-        try {
-          await notifyUser({
-            userId: otherUserId,
-            type: "MATCH_CONFIRMED",
-            entityType: "match",
-            entityId: matchId,
-            titles: localizedPair("push.matchConfirmed.title"),
-            bodies: localizedPair("push.matchConfirmed.body"),
-          });
-        } catch (nErr) {
-          console.warn(
-            "[matches] notify MATCH_CONFIRMED failed",
-            nErr?.message ?? nErr,
-          );
-        }
+    // B2a: notify the other party on the first confirmation.
+    if (notifyUserId) {
+      try {
+        await notifyUser({
+          userId: notifyUserId,
+          type: "MATCH_CONFIRMED",
+          entityType: "match",
+          entityId: match.id,
+          titles: localizedPair(`${notifyKey}.title`),
+          bodies: localizedPair(`${notifyKey}.body`),
+        });
+      } catch (nErr) {
+        console.warn("[matches] notify MATCH_CONFIRMED failed", nErr?.message ?? nErr);
       }
     }
+  }
+  return { ok: true };
+}
 
-    return res.json({ ok: true });
+async function loadForClaim(matchId) {
+  const { data, error } = await supaAdmin.from("matches").select(STATUS_SELECT).eq("id", matchId).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// T1.9GJ: POST /matches/:id/claim  { detail }
+// The owner describes something that does not show in the photo. The finder is told and decides.
+router.post("/:id/claim", requireUser, async (req, res) => {
+  try {
+    const user = req.user;
+    const match = await loadForClaim(req.params.id);
+    if (!match) return res.status(404).json({ error: "Match not found" });
+    if (match.lost?.user_id !== user.id) return res.status(403).json({ error: "Only LOST owner can claim" });
+    if (matchAccess(match, user.id) !== "full") return res.status(409).json({ error: "MATCH_PREVIEW_ONLY" });
+    if (match.status === "CONFIRMED") return res.status(409).json({ error: "MATCH_ALREADY_CONFIRMED" });
+    if (!claims.claimCheckEnabled(user.id) || !claims.claimNeededFor(match.found)) return res.status(409).json({ error: "CLAIM_NOT_NEEDED" });
+    const detail = claims.normalizeDetail(req.body?.detail);
+    if (detail.error) return res.status(400).json({ error: detail.error });
+
+    const { data: claim, error } = await supaAdmin
+      .from("match_claims")
+      .insert({ match_id: match.id, found_id: match.found_id, owner_id: user.id, finder_id: match.found?.user_id, detail: detail.value })
+      .select("id, match_id, found_id, owner_id, finder_id, detail, status, created_at, decided_at")
+      .single();
+    if (error) {
+      if (error.code === "23505") return res.status(409).json({ error: "CLAIM_PENDING" });
+      throw error;
+    }
+
+    try {
+      await notifyUser({
+        userId: match.found?.user_id,
+        type: "MATCH_CLAIM",
+        entityType: "match",
+        entityId: match.id,
+        titles: localizedPair("push.matchClaim.title"),
+        bodies: localizedPair("push.matchClaim.body"),
+      });
+    } catch (nErr) {
+      console.warn("[claims] notify finder failed", nErr?.message ?? nErr);
+    }
+
+    // Three claims on different found items within 30 days: tell the admins.
+    try {
+      const since = new Date(Date.now() - claims.FISHING_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+      const { data: recent } = await supaAdmin.from("match_claims").select("found_id, created_at").eq("owner_id", user.id).gte("created_at", since);
+      const count = claims.distinctClaimedItems(recent || []);
+      const firstForItem = (recent || []).filter((r) => r.found_id === match.found_id).length === 1;
+      if (count >= claims.FISHING_THRESHOLD && firstForItem) {
+        await notifyAdminsClaim({ type: "CLAIM_PATTERN", key: "push.claimPattern", params: { count }, matchId: match.id });
+      }
+    } catch (e) {
+      console.warn("[claims] pattern check failed", e?.message ?? e);
+    }
+
+    return res.status(201).json({ ok: true, claim: claims.claimView(claim, user.id) });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message ?? "Server error" });
+  }
+});
+
+// T1.9GJ: POST /matches/:id/claim/decide  { decision: "APPROVE" | "REJECT" | "FLAG" }
+// The finder decides. Approve confirms the match and opens the chat; reject and flag tell the
+// owner it was not recognised (flag also tells the admins). The owner may try again.
+router.post("/:id/claim/decide", requireUser, async (req, res) => {
+  try {
+    const user = req.user;
+    const status = claims.decisionStatus(req.body?.decision);
+    if (!status) return res.status(400).json({ error: "INVALID_DECISION" });
+    const match = await loadForClaim(req.params.id);
+    if (!match) return res.status(404).json({ error: "Match not found" });
+    if (match.found?.user_id !== user.id) return res.status(403).json({ error: "Only FOUND owner can decide" });
+    // Approving opens the chat, which needs the owner's case to be active (as when the owner confirms).
+    if (claims.decisionStatus(req.body?.decision) === "APPROVED" && matchAccess(match, match.lost?.user_id) !== "full") {
+      return res.status(409).json({ error: "MATCH_PREVIEW_ONLY" });
+    }
+    const pending = await latestClaim(match.id);
+    if (!pending || pending.status !== "PENDING") return res.status(409).json({ error: "NO_PENDING_CLAIM" });
+
+    const { data: decided, error } = await supaAdmin
+      .from("match_claims")
+      .update({ status, decided_at: new Date().toISOString() })
+      .eq("id", pending.id)
+      .eq("status", "PENDING")
+      .select("id, match_id, found_id, owner_id, finder_id, detail, status, created_at, decided_at")
+      .maybeSingle();
+    if (error) throw error;
+    if (!decided) return res.status(409).json({ error: "NO_PENDING_CLAIM" });
+
+    if (status === "APPROVED") {
+      const confirmed = await confirmMatch(match, { notifyUserId: match.lost?.user_id, notifyKey: "push.matchClaimApproved" });
+      if (confirmed.error) return res.status(confirmed.status).json({ error: confirmed.error });
+    } else {
+      try {
+        await notifyUser({
+          userId: match.lost?.user_id,
+          type: "MATCH_CLAIM_REJECTED",
+          entityType: "match",
+          entityId: match.id,
+          titles: localizedPair("push.matchClaimRejected.title"),
+          bodies: localizedPair("push.matchClaimRejected.body"),
+        });
+      } catch (nErr) {
+        console.warn("[claims] notify owner failed", nErr?.message ?? nErr);
+      }
+      if (status === "FLAGGED") await notifyAdminsClaim({ type: "CLAIM_FLAGGED", key: "push.claimFlagged", matchId: match.id });
+    }
+    return res.json({ ok: true, claim: claims.claimView(decided, user.id) });
   } catch (e) {
     return res.status(500).json({ error: e?.message ?? "Server error" });
   }

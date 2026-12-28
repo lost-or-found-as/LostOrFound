@@ -127,4 +127,22 @@ async function notifyImageHeld(row, reason) {
   });
 }
 
-module.exports = { notifyAdmins, adminEmailRequest, notifyAdminsContent, notifyOwnerHidden, notifyImageHeld };
+/** T1.9GJ: a possible fishing pattern or a flagged claim. Push and in-app to admins. */
+async function notifyAdminsClaim({ type, key, params, matchId }) {
+  for (const adminId of adminUserIds()) {
+    try {
+      await notifyUser({
+        userId: adminId,
+        type,
+        entityType: "match_claim",
+        entityId: matchId,
+        titles: localizedPair(`${key}.title`),
+        bodies: localizedPair(`${key}.body`, params),
+      });
+    } catch (e) {
+      console.warn("[claims] admin push failed", e?.message || e);
+    }
+  }
+}
+
+module.exports = { notifyAdmins, adminEmailRequest, notifyAdminsContent, notifyOwnerHidden, notifyImageHeld, notifyAdminsClaim };

@@ -188,5 +188,15 @@
   "bonus.awarded.bodyHeld.SIGHTING_USEFUL": "Ägaren tyckte att din observation var användbar. Den kan användas om {{days}} dag(ar).",
   "bonus.awarded.bodyHeld.MATCH_CONFIRMED": "För en bekräftad träff. Den kan användas om {{days}} dag(ar).",
   "bonus.awarded.bodyHeld.SIGHTING_RESOLVED": "Din observation hjälpte ägaren att lösa ärendet. Den kan användas om {{days}} dag(ar).",
-  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "För en bekräftad återlämning. Tusen tack för hjälpen! Den kan användas om {{days}} dag(ar)."
+  "bonus.awarded.bodyHeld.RETURN_CONFIRMED": "För en bekräftad återlämning. Tusen tack för hjälpen! Den kan användas om {{days}} dag(ar).",
+  "push.matchClaim.title": "Någon tror att ditt fynd är deras",
+  "push.matchClaim.body": "Läs beskrivningen och bestäm om chatten ska öppnas.",
+  "push.matchClaimApproved.title": "Upphittaren kände igen din beskrivning",
+  "push.matchClaimApproved.body": "Chatten är öppen. Kom överens om överlämningen där.",
+  "push.matchClaimRejected.title": "Upphittaren kände inte igen beskrivningen",
+  "push.matchClaimRejected.body": "Försök beskriva något annat som bara ägaren vet om.",
+  "push.claimPattern.title": "Möjligt fiske efter värdesaker",
+  "push.claimPattern.body": "Ett konto har gjort anspråk på {{count}} olika fynd de senaste 30 dagarna.",
+  "push.claimFlagged.title": "Ett anspråk har markerats som inte äkta",
+  "push.claimFlagged.body": "En upphittare tror att ett anspråk på deras fynd inte är äkta."
 }
