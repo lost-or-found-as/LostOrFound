@@ -443,6 +443,11 @@ function AlertAreasScreen() {
   const search = async () => {
     const value = query.trim();
     if (value.length < 3) return;
+    // T1.9GO: suggestions on screen → take the first. It costs a fraction of a full text search.
+    if (typeahead.suggestions.length) {
+      await chooseResult(typeahead.suggestions[0]);
+      return;
+    }
     try {
       setSearching(true);
       setEditorNotice(null);

@@ -4,6 +4,9 @@ const { requireUserOrGuest } = require("../mw/auth");
 const router = Router();
 const PLACES_BASE = "https://places.googleapis.com/v1";
 const { autocompleteBody, suggestionsFromPlaces, textSearchBody, resultsFromTextSearch } = require("../lib/placesSuggest");
+// T1.9GO: the same point or search within 10 minutes is answered from memory, not paid for again.
+const { createGeoCache, reverseKey, searchKey } = require("../lib/geoCache");
+const geoCache = createGeoCache();
 function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`Timeout (${ms}ms)`)), ms))]);
 }
@@ -17,6 +20,9 @@ router.get("/reverse", requireUserOrGuest, async (req, res) => {
     const lat = Number(req.query.lat), lng = Number(req.query.lng);
     const language = String(req.query.language || "no");
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return res.status(400).json({ error: "Invalid lat/lng" });
+    const cacheKey = reverseKey(lat, lng, language);
+    const cached = geoCache.get(cacheKey);
+    if (cached) return res.json(cached);
     const key = apiKey(res); if (!key) return;
     const url = "https://maps.googleapis.com/maps/api/geocode/json" +
       `?latlng=${encodeURIComponent(`${lat},${lng}`)}&key=${encodeURIComponent(key)}&language=${encodeURIComponent(language)}`;
@@ -24,7 +30,9 @@ router.get("/reverse", requireUserOrGuest, async (req, res) => {
     const json = await r.json().catch(() => null);
     const results = json?.results;
     const street = Array.isArray(results) ? results.find((x) => Array.isArray(x?.types) && x.types.includes("street_address")) : null;
-    return res.json({ label: street?.formatted_address || results?.[0]?.formatted_address || null, status: json?.status ?? null, error_message: json?.error_message ?? null });
+    const body = { label: street?.formatted_address || results?.[0]?.formatted_address || null, status: json?.status ?? null, error_message: json?.error_message ?? null };
+    if (body.label) geoCache.set(cacheKey, body);
+    return res.json(body);
   } catch (e) { return res.status(500).json({ error: e?.message || "Server error" }); }
 });
 router.get("/search", requireUserOrGuest, async (req, res) => {
@@ -32,6 +40,9 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
     const q = String(req.query.q || "").trim();
     const language = String(req.query.language || "no");
     if (q.length < 3) return res.status(400).json({ error: "QUERY_TOO_SHORT" });
+    const cacheKey = searchKey({ q, language, region: req.query.region, lat: req.query.lat, lng: req.query.lng });
+    const cached = geoCache.get(cacheKey);
+    if (cached) return res.json(cached);
     const key = apiKey(res); if (!key) return;
     // T1.9EH: place names (parks, stations, venues) through Places Text Search first; the geocoder
     // answers when Places is unavailable or finds nothing.
@@ -44,7 +55,11 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
       }), 8000);
       const pj = await pr.json().catch(() => null);
       const places = pr.ok ? resultsFromTextSearch(pj) : [];
-      if (places.length) return res.json({ results: places, source: "places" });
+      if (places.length) {
+        const body = { results: places, source: "places" };
+        geoCache.set(cacheKey, body);
+        return res.json(body);
+      }
       if (!pr.ok) console.warn("[geo] places text search unavailable, using geocode", pr.status, pj?.error?.status || "");
     } catch (e) {
       console.warn("[geo] places text search failed, using geocode", e?.message || e);
@@ -61,7 +76,9 @@ router.get("/search", requireUserOrGuest, async (req, res) => {
       latitude: x.geometry?.location?.lat,
       longitude: x.geometry?.location?.lng,
     })).filter((x) => Number.isFinite(x.latitude) && Number.isFinite(x.longitude)) : [];
-    return res.json({ results, status: json?.status ?? null, error_message: json?.error_message ?? null });
+    const body = { results, status: json?.status ?? null, error_message: json?.error_message ?? null };
+    if (results.length) geoCache.set(cacheKey, body);
+    return res.json(body);
   } catch (e) { return res.status(500).json({ error: e?.message || "Server error" }); }
 });
 // T1.9DX: suggestions while typing. Google Places Autocomplete (New) with a session token, near the

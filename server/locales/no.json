@@ -91,7 +91,7 @@
   "share.report.back": "Tilbake til saken",
   "bonus.awarded.pendingDays": "Den kan brukes om {{days}} dag(er).",
   "push.imageHeld.title": "Et bilde vises ikke for andre",
-  "push.imageHeld.body": "Bildet ligger i saken din, men vises ikke på delingssiden, plakaten eller for den andre ved et treff. Grunn:",
+  "push.imageHeld.body": "Bildet ligger i saken din, men vises ikke på delingssiden, plakaten eller for den andre ved et treff. Grunn:",
   "push.imageReleased.body": "Vi har sett på bildet i saken din. Det vises nå på delingssiden, plakaten og ved treff.",
   "push.imageReleased.title": "Bildet vises nå for andre",
   "image.held.PERSON": "en person er hovedmotivet.",
