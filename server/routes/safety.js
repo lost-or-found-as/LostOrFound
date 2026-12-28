@@ -18,6 +18,9 @@
 //   POST   /safety/admin/content/:reportId/close  T1.9BB: close the reports, leave the case as it is
 //   GET    /safety/admin/bonus-flags              accounts whose bonus looks arranged
 //   POST   /safety/admin/bonus/:ledgerId/revoke
+// T1.9GM: held photos (the automatic check keeps deciding; the admin can correct it).
+//   GET    /safety/admin/held-photos              held photos not reviewed yet
+//   POST   /safety/admin/held-photos/:id/decide   { action: "RELEASE" | "KEEP" }
 const express = require("express");
 const router = express.Router();
 const { supaAdmin } = require("../supabaseClient");
@@ -26,7 +29,8 @@ const { requireUser } = require("../mw/auth");
 const { isAdmin, normalizeReport, snapshotMessages, shouldAutoSuspend, AUTO_SUSPEND_WINDOW_DAYS } = require("../lib/chatSafety");
 const { requireAdmin, adminMfaRequired } = require("../mw/admin");
 const { chatParties, otherParty, loadChatState, chatMessages, activeSuspensions } = require("../lib/chatSafetyStore");
-const { notifyAdmins, notifyAdminsContent, notifyOwnerHidden } = require("../lib/adminAlert");
+const { notifyAdmins, notifyAdminsContent, notifyOwnerHidden, notifyImageReleased } = require("../lib/adminAlert");
+const heldPhotos = require("../lib/heldPhotos");
 const contentReports = require("../lib/contentReports");
 const { bonusFlags, revokeBonus } = require("../lib/helperBonus");
 
@@ -352,6 +356,27 @@ router.post("/admin/bonus/:ledgerId/revoke", requireUser, requireAdmin, async (r
     return res.json({ ok: true, revoked: ok });
   } catch (e) {
     return fail(res, e, "BONUS_REVOKE_FAILED");
+  }
+});
+
+router.get("/admin/held-photos", requireUser, requireAdmin, async (req, res) => {
+  try {
+    void logAdminAccess({ adminUserId: req.user.id, action: "VIEW_HELD_PHOTOS", entityType: "report_image", entityId: null });
+    return res.json({ ok: true, items: await heldPhotos.listHeld(supaAdmin) });
+  } catch (e) {
+    return fail(res, e, "HELD_PHOTOS_LIST_FAILED");
+  }
+});
+
+router.post("/admin/held-photos/:id/decide", requireUser, requireAdmin, async (req, res) => {
+  try {
+    const out = await heldPhotos.decideHeld(supaAdmin, req.params.id, req.body?.action, req.user.id);
+    if (out.error) return res.status(out.error === "HELD_PHOTO_BAD_ACTION" ? 400 : 404).json({ error: out.error });
+    if (out.decision === heldPhotos.ACTIONS.RELEASE) await notifyImageReleased(out.row).catch(() => {});
+    void logAdminAccess({ adminUserId: req.user.id, action: out.decision === heldPhotos.ACTIONS.RELEASE ? "RELEASE_HELD_PHOTO" : "KEEP_HELD_PHOTO", entityType: "report_image", entityId: String(out.row.id) });
+    return res.json({ ok: true, decision: out.decision });
+  } catch (e) {
+    return fail(res, e, "HELD_PHOTO_DECIDE_FAILED");
   }
 });
 
