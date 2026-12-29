@@ -25,6 +25,15 @@ export function caseNumber(id: string): string {
   return `LOF-${String(id || "").replace(/[^0-9a-f]/gi, "").slice(0, 8).toUpperCase()}`;
 }
 
+/** T1.9GT: whole days the case has been listed: from reporting until it was solved or closed, or until now. */
+export function daysListed(r: LossReport, now = new Date()): number | null {
+  const start = Date.parse(r.created_at || "");
+  if (!Number.isFinite(start)) return null;
+  const endIso = r.solved_at || r.closed_at;
+  const end = endIso && Number.isFinite(Date.parse(endIso)) ? Date.parse(endIso) : now.getTime();
+  return Math.max(0, Math.floor((end - start) / (24 * 60 * 60 * 1000)));
+}
+
 export function lossStatusKey(r: LossReport): TranslationKey {
   if (r.solved_at) return "lossConfirmation.status.found";
   if (r.closed_at || String(r.status || "").toUpperCase() === "CLOSED") return "lossConfirmation.status.closed";
@@ -50,6 +59,7 @@ export function lossConfirmationLines(
     row("lossConfirmation.reportedBy", details.email || null),
     row("lossConfirmation.reported", r.created_at ? formatDateTime(r.created_at) : null),
     row("lossConfirmation.lostAt", r.occurred_at ? formatDateTime(r.occurred_at) : null),
+    row("lossConfirmation.daysListed", daysListed(r, now) == null ? null : String(daysListed(r, now))),
     row("lossConfirmation.item", details.item),
     row("lossConfirmation.colors", details.colors || null),
     row("lossConfirmation.brand", String(details.brand || "").trim() || null),

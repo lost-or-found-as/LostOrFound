@@ -1468,6 +1468,7 @@ export const en = {
   "lossConfirmation.reportedBy": "Reported by",
   "lossConfirmation.reported": "Reported in Lost or Found",
   "lossConfirmation.lostAt": "Lost",
+  "lossConfirmation.daysListed": "Days the case has been listed",
   "lossConfirmation.item": "Item",
   "lossConfirmation.place": "Place",
   "lossConfirmation.statusLabel": "Status",

@@ -54,6 +54,9 @@ entries2.forEach((e, i) => ok(withPhoto.slice(Number(e.slice(0, 10)), Number(e.s
 ok(withPhoto.includes("/Length 29 >>\nstream\n\xff\xd8"), "JPEG bytes as they are");
 
 const lib = read("src/lib/lossConfirmation.ts");
+// Days listed: until solved or closed, else until now (same formula as in the library).
+ok(lib.includes("const endIso = r.solved_at || r.closed_at;") && lib.includes("Math.max(0, Math.floor((end - start) / (24 * 60 * 60 * 1000)))"), "days listed");
+ok(lib.includes('row("lossConfirmation.daysListed"'), "days listed in the PDF");
 ok(lib.includes('row("lossConfirmation.reportedBy", details.email || null)') && lib.includes('row("lossConfirmation.description"'), "reported by and description");
 ok(lib.includes("const image = await photoForPdf(photoUrl);") && lib.includes("jpegSize(jpeg)"), "first photo");
 ok(lib.includes("`LOF-${String(id || \"\").replace(/[^0-9a-f]/gi, \"\").slice(0, 8).toUpperCase()}`"), "case number");
@@ -64,7 +67,7 @@ const screen = read("app/report-details/[id].tsx");
 ok(screen.includes("{lost && !animal && (") && screen.includes('t("lossConfirmation.button")'), "card for lost items");
 for (const l of ["en", "no", "sv"]) {
   const loc = read(`src/i18n/locales/${l}.ts`);
-  for (const k of ["issuer", "reportedBy", "colors", "brand", "description", "cardTitle", "cardBody", "button", "title", "caseNumber", "reported", "lostAt", "item", "place", "statusLabel", "status.open", "status.found", "status.closed", "notPolice", "contact", "made", "needsUpdate", "failed"]) {
+  for (const k of ["issuer", "daysListed", "reportedBy", "colors", "brand", "description", "cardTitle", "cardBody", "button", "title", "caseNumber", "reported", "lostAt", "item", "place", "statusLabel", "status.open", "status.found", "status.closed", "notPolice", "contact", "made", "needsUpdate", "failed"]) {
     ok(loc.includes(`  "lossConfirmation.${k}": "`), `${l}: lossConfirmation.${k}`);
   }
 }

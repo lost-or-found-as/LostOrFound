@@ -1303,6 +1303,7 @@ export const sv: TranslationDictionary = {
   "lossConfirmation.reportedBy": "Anmält av",
   "lossConfirmation.reported": "Anmält i Lost or Found",
   "lossConfirmation.lostAt": "Tappat",
+  "lossConfirmation.daysListed": "Antal dagar ärendet har legat ute",
   "lossConfirmation.item": "Föremål",
   "lossConfirmation.place": "Plats",
   "lossConfirmation.statusLabel": "Status",

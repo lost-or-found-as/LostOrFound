@@ -1464,6 +1464,7 @@ export const no: TranslationDictionary = {
   "lossConfirmation.reportedBy": "Meldt av",
   "lossConfirmation.reported": "Meldt i Lost or Found",
   "lossConfirmation.lostAt": "Mistet",
+  "lossConfirmation.daysListed": "Antall dager saken har ligget ute",
   "lossConfirmation.item": "Gjenstand",
   "lossConfirmation.place": "Sted",
   "lossConfirmation.statusLabel": "Status",
