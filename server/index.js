@@ -322,6 +322,10 @@ app.listen(PORT, () => {
   const { notifyImageHeld } = require("./lib/adminAlert");
   scheduleImageModeration({ supa: supaAdmin, log: console, notifyHeld: notifyImageHeld });
   console.log(`[BOOT] imageModeration=${moderationEnabled() ? "on" : "off"}`);
+  // T1.9GU: the photos of two animal cases in a match are compared once (a hint for both parties).
+  const { schedulePhotoSimilarity, similarityEnabled } = require("./lib/photoSimilarity");
+  schedulePhotoSimilarity({ supa: supaAdmin, log: console });
+  console.log(`[BOOT] photoSimilarity=${similarityEnabled() ? "on" : "off"}`);
   // T1.9CG: push for new possible matches (every 5 minutes, with the push rules).
   const { scheduleMatchPush } = require("./lib/matchPush");
   const { deliverPush } = require("./lib/userNotify");

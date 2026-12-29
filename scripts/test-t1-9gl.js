@@ -13,12 +13,12 @@ let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 const no = read("server/legal/privacy.no.html");
-ok(no.includes("Sist oppdatert 28. desember 2026"), "no: date");
+ok(/Sist oppdatert 2[89]\. desember 2026/.test(no), "no: date (T1.9GU: 29 December)");
 ok(no.includes("<tr><td>Beskrivelse ved krav på et funn:"), "no: data row");
 ok(no.includes("Før chatten åpnes for et funn, ser finneren beskrivelsen eieren skriver."), "no: who sees it");
 ok(no.includes("<li>Beskrivelser ved krav på et funn slettes sammen med treffet, eller når kontoen slettes.</li>"), "no: retention");
 const en = read("server/legal/privacy.en.html");
-ok(en.includes("Last updated 28 December 2026"), "en: date");
+ok(/Last updated 2[89] December 2026/.test(en), "en: date (T1.9GU: 29 December)");
 ok(en.includes("<tr><td>Description when claiming a find:"), "en: data row");
 ok(en.includes("Before the chat opens for a found item, the finder sees the description the owner writes."), "en: who sees it");
 ok(en.includes("<li>Descriptions when claiming a find are deleted with the match, or when the account is deleted.</li>"), "en: retention");

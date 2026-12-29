@@ -92,10 +92,12 @@ type MatchFull = {
   found: ReportFull;
   // T1.9BO: the own case has expired; the other side's text and exact place are left out.
   preview_only?: boolean;
+  // T1.9GU: the AI comparison of the photos of two animal cases (a hint only; null when not shown).
+  photo_similarity?: "HIGH" | "SOME" | "LOW" | null;
 };
 type LastMsg = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string };
 type Mark = "good" | "partial" | "bad" | "unknown";
-type CompareRow = { key: string; labelKey: TranslationKey; value: string; mark: Mark };
+type CompareRow = { key: string; labelKey: TranslationKey; value: string; mark: Mark; hint?: string };
 
 const reasonVal = (reasons: Reason[] | undefined, key: string) => (reasons ?? []).find((r) => r?.k === key)?.v;
 
@@ -124,6 +126,18 @@ function colorsOf(rep: ReportFull) {
 // The rows of "How the cases compare". Each row says what was compared and how well it fits.
 function compareRows(m: MatchFull, language: Lang, t: (k: TranslationKey, p?: any) => string): CompareRow[] {
   const rows: CompareRow[] = [];
+  // T1.9GU: the photo comparison of two animal cases comes first. «Ligner lite» is grey, not red:
+  // another angle or light easily gives a wrong answer.
+  const photoLevel = m.photo_similarity;
+  if (photoLevel === "HIGH" || photoLevel === "SOME" || photoLevel === "LOW") {
+    rows.push({
+      key: "photos",
+      labelKey: "matchDetail.compare.photos",
+      value: `${t(photoLevel === "HIGH" ? "matchDetail.compare.photosHigh" : photoLevel === "SOME" ? "matchDetail.compare.photosSome" : "matchDetail.compare.photosLow")} · ${t("matchDetail.compare.photosAi")}`,
+      mark: photoLevel === "HIGH" ? "good" : photoLevel === "SOME" ? "partial" : "unknown",
+      hint: t("matchDetail.compare.photosHint"),
+    });
+  }
   // T1.9V: both sides gave the same private identifier. The number itself is never shown.
   if ([1, "1"].includes(reasonVal(m.reasons, "identifier_match") as any)) {
     rows.push({
@@ -554,7 +568,10 @@ function MatchDetailsScreen() {
                 <View key={row.key} style={[styles.compareRow, i < rows.length - 1 && styles.compareDivider]}>
                   <Ionicons name={mark.name} size={20} color={mark.color} accessibilityLabel={t(mark.labelKey)} />
                   <Text style={styles.compareLabel}>{t(row.labelKey)}</Text>
-                  <Text style={styles.compareValue}>{row.value}</Text>
+                  <View style={styles.flex1}>
+                    <Text style={styles.compareValue}>{row.value}</Text>
+                    {!!row.hint && <Text style={styles.compareHint}>{row.hint}</Text>}
+                  </View>
                 </View>
               );
             })}
@@ -717,7 +734,9 @@ const styles = StyleSheet.create({
   compareRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
   compareDivider: { borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   compareLabel: { width: 84, fontSize: 13, fontWeight: "700", color: theme.colors.textSecondary },
-  compareValue: { flex: 1, fontSize: 14, fontWeight: "700", color: theme.colors.text },
+  compareValue: { fontSize: 14, fontWeight: "700", color: theme.colors.text },
+  // T1.9GU: the note under the photo comparison.
+  compareHint: { marginTop: 2, fontSize: 12, color: theme.colors.textSecondary },
   factRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   factLabel: { fontSize: 14, fontWeight: "700", color: theme.colors.textSecondary },
   factValue: { flexShrink: 1, textAlign: "right", fontSize: 15, fontWeight: "800", color: theme.colors.text },

@@ -1,5 +1,6 @@
 const { awardSafely, bonusEnabled, helperStatus } = require("../lib/helperBonus");
 const { dropHeldImages } = require("../lib/imageModeration");
+const photoSimilarity = require("../lib/photoSimilarity");
 // server/routes/matches.js
 // Matches API:
 // - GET /matches?reportId=... retrieves matches for a report.
@@ -55,6 +56,7 @@ function isAllowedStatus(s) {
 
 const MATCH_SELECT = `
      id, score, status, reasons, created_at,
+     photo_similarity, photo_similarity_checked_at, photo_similarity_attempts,
      lost:lost_id (
        id, user_id, type, category, subcategory_key, title, description, color, secondary_color, brand, item_size,
        occurred_at, created_at, lat, lng, location_label,
@@ -306,6 +308,8 @@ async function loadReportMatches(reportId, userId) {
     .map((m) => redactCustodyForViewer(m, userId))
     // T1.9AZ: a photo held by the check is shown to its owner only.
     .map((m) => dropHeldImages(m, userId))
+    // T1.9GU: the photo comparison of two animal cases (a hint only).
+    .map(photoSimilarity.shapeSimilarity)
     .map((m) => (matchAccess(m, userId) === "preview" ? previewMatchForViewer(m, userId) : m));
   return { report, matches: filtered };
 }
@@ -366,7 +370,12 @@ router.get("/:id", requireUser, async (req, res) => {
       }
     }
 
+    // T1.9GU: two animal cases not compared yet are compared now; the answer shows on the next visit.
+    if (access === "full" && !match.photo_similarity && photoSimilarity.isAnimalMatch(match)) {
+      void photoSimilarity.compareMatchById(match.id, { supa: supaAdmin }).catch((e) => console.warn("[photo-similarity] failed", e?.message || e));
+    }
     let shown = dropHeldImages(redactCustodyForViewer(enrichMatchColorInfo(enrichMatchAreaInfo(match)), user.id), user.id);
+    shown = photoSimilarity.shapeSimilarity(shown);
     // T1.9BP: while the finder's control question is open or did not match, the owner does not
     // see where the item was handed in.
     if (shown?.lost?.user_id === user.id && shown?.found?.custody_place != null) {
