@@ -1,0 +1,3 @@
+# T1.9GS: the server locale files always use LF line endings (Windows checkouts wrote CRLF into
+# commits and made every small text change look like a rewrite of the whole file).
+server/locales/*.json text eol=lf
