@@ -1,10 +1,10 @@
 // src/lib/lossConfirmation.ts
 // T1.9GT: «Bekreftelse på tap» for the insurance company. A one-page PDF made in the app from the
-// owner's own case: case number, when it was reported and lost, the item, the approximate place
-// and the status. It says plainly that it is not a police report. Nothing is sent to the server.
+// owner's own case: case number, who reported it and when, the item with colour, brand and
+// description, the place, the status and the first photo. It says plainly that it is not a police report. Nothing is sent to the server.
 import { Platform, Share } from "react-native";
 import { File, Paths } from "expo-file-system";
-import { buildPdf, type PdfLine } from "./simplePdf";
+import { buildPdf, jpegSize, type PdfImage, type PdfLine } from "./simplePdf";
 import { sharingModule } from "./nativeExtras";
 import type { TranslationKey } from "../i18n/locales/en";
 
@@ -32,9 +32,11 @@ export function lossStatusKey(r: LossReport): TranslationKey {
 }
 
 /** The text of the confirmation, line by line (kept apart from the PDF so it can be tested). */
+export type LossDetails = { item: string; colors?: string; brand?: string | null; description?: string; email?: string | null };
+
 export function lossConfirmationLines(
   r: LossReport,
-  item: string,
+  details: LossDetails,
   t: T,
   formatDateTime: (iso: string) => string,
   now = new Date(),
@@ -45,9 +47,13 @@ export function lossConfirmationLines(
     { text: t("lossConfirmation.title"), size: 22, bold: true },
     { text: t("lossConfirmation.issuer"), size: 10, muted: true, gapBefore: 2 },
     row("lossConfirmation.caseNumber", caseNumber(r.id)),
+    row("lossConfirmation.reportedBy", details.email || null),
     row("lossConfirmation.reported", r.created_at ? formatDateTime(r.created_at) : null),
     row("lossConfirmation.lostAt", r.occurred_at ? formatDateTime(r.occurred_at) : null),
-    row("lossConfirmation.item", item),
+    row("lossConfirmation.item", details.item),
+    row("lossConfirmation.colors", details.colors || null),
+    row("lossConfirmation.brand", String(details.brand || "").trim() || null),
+    row("lossConfirmation.description", String(details.description || "").trim() || null),
     row("lossConfirmation.place", r.location_label || null),
     row("lossConfirmation.statusLabel", t(lossStatusKey(r))),
     { text: t("lossConfirmation.notPolice"), size: 11, gapBefore: 18 },
@@ -56,14 +62,32 @@ export function lossConfirmationLines(
   ].filter(Boolean) as PdfLine[];
 }
 
+/** The case's first photo as a JPEG for the PDF; null when it cannot be fetched or read. */
+async function photoForPdf(url: string | null | undefined): Promise<PdfImage | null> {
+  if (!url) return null;
+  try {
+    const target = new File(Paths.cache, `lof-loss-photo-${Date.now()}.jpg`);
+    const file = await File.downloadFileAsync(url, target);
+    const jpeg = await file.bytes();
+    try {
+      file.delete();
+    } catch {}
+    const size = jpegSize(jpeg);
+    return size ? { jpeg, ...size } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Makes the PDF and opens the phone's share sheet. Returns false when the phone cannot share files. */
-export async function shareLossConfirmation(lines: PdfLine[], title: string, id: string): Promise<boolean> {
+export async function shareLossConfirmation(lines: PdfLine[], title: string, id: string, photoUrl?: string | null): Promise<boolean> {
+  const image = await photoForPdf(photoUrl);
   const file = new File(Paths.cache, `${caseNumber(id)}.pdf`);
   try {
     if (file.exists) file.delete();
   } catch {}
   file.create();
-  await file.write(buildPdf(lines, title));
+  await file.write(buildPdf(lines, title, image));
   const sharing = sharingModule();
   if (sharing) {
     await sharing.shareAsync(file.uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });

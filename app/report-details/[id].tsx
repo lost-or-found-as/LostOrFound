@@ -657,8 +657,14 @@ function Screen() {
                 setLossError(null);
                 setLossBusy(true);
                 try {
-                  const lines = lossConfirmationLines(r as any, title, t as any, (iso) => formatLocalizedDateTime(iso, language));
-                  const ok = await shareLossConfirmation(lines, t("lossConfirmation.title"), String(r.id));
+                  const email = (await supabase.auth.getSession()).data.session?.user?.email ?? null;
+                  const lines = lossConfirmationLines(
+                    r as any,
+                    { item: title, colors, brand: (r as any).brand, description: reportDescriptionText(r.description), email },
+                    t as any,
+                    (iso) => formatLocalizedDateTime(iso, language),
+                  );
+                  const ok = await shareLossConfirmation(lines, t("lossConfirmation.title"), String(r.id), imgs[0]?.uri);
                   if (!ok) setLossError(t("lossConfirmation.needsUpdate"));
                 } catch {
                   setLossError(t("lossConfirmation.failed"));
