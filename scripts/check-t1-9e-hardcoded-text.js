@@ -28,6 +28,8 @@ const root = path.resolve(__dirname, "..");
 const EXCLUDE = [
   /^src\/i18n\/locales\//,
   /^src\/i18n\/catalog\.ts$/,
+  // T1.9GT: the PDF writer holds PDF syntax (operators, font names), not text for people.
+  /^src\/lib\/simplePdf\.ts$/,
 ];
 // Names and symbols that are the same in every language.
 const ALLOWED = new Set(["Lost or Found", "Google", "Apple", "VS", "OK", "GPS", "ID"]);

@@ -73,6 +73,7 @@ import { SolvedCelebration } from "../../src/ui/SolvedCelebration";
 import { maybeAskForReview, REVIEW_DELAY_MS } from "../../src/lib/reviewPrompt";
 import { PushAskSheet } from "../../src/ui/PushAskSheet";
 import { ShareCaseSheet } from "../../src/ui/ShareCaseSheet";
+import { lossConfirmationLines, shareLossConfirmation } from "../../src/lib/lossConfirmation";
 import { reachOffer } from "../../src/lib/areaVisibility";
 import type { TranslationKey } from "../../src/i18n/locales/en";
 
@@ -109,6 +110,9 @@ function Screen() {
   const [longTermOpen, setLongTermOpen] = useState(false);
   // T1.9AK: share link and poster.
   const [shareBusy, setShareBusy] = useState(false);
+  // T1.9GT: «Bekreftelse på tap» for the insurance company.
+  const [lossBusy, setLossBusy] = useState(false);
+  const [lossError, setLossError] = useState<string | null>(null);
   const [shareError, setShareError] = useState<string | null>(null);
   // T1.9CJ: the share sheet (Facebook first) and its addresses.
   const [shareSheet, setShareSheet] = useState<{ page: string; card: string; poster: string; story: string } | null>(null);
@@ -637,6 +641,33 @@ function Screen() {
               </Pressable>
             )}
             {!!shareError && <InlineNotice tone="warning" title={shareError} style={s.notice} />}
+          </View>
+        )}
+
+        {/* T1.9GT: a confirmation of the loss for the insurance company (lost items, not animals) */}
+        {lost && !animal && (
+          <View style={s.card}>
+            <Text style={s.h2}>{t("lossConfirmation.cardTitle")}</Text>
+            <Text style={s.shareBody}>{t("lossConfirmation.cardBody")}</Text>
+            <Button
+              label={t("lossConfirmation.button")}
+              variant="secondary"
+              busy={lossBusy}
+              onPress={async () => {
+                setLossError(null);
+                setLossBusy(true);
+                try {
+                  const lines = lossConfirmationLines(r as any, title, t as any, (iso) => formatLocalizedDateTime(iso, language));
+                  const ok = await shareLossConfirmation(lines, t("lossConfirmation.title"), String(r.id));
+                  if (!ok) setLossError(t("lossConfirmation.needsUpdate"));
+                } catch {
+                  setLossError(t("lossConfirmation.failed"));
+                } finally {
+                  setLossBusy(false);
+                }
+              }}
+            />
+            {!!lossError && <InlineNotice tone="warning" title={lossError} style={s.notice} />}
           </View>
         )}
 
