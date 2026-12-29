@@ -1,3 +1,7 @@
 # T1.9GS: the server locale files always use LF line endings (Windows checkouts wrote CRLF into
 # commits and made every small text change look like a rewrite of the whole file).
 server/locales/*.json text eol=lf
+
+# T1.9GW: the app locale files always use LF line endings too (CRLF in them made merges into
+# release-1.0.1 conflict on the whole file).
+src/i18n/locales/*.ts text eol=lf
