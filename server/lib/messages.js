@@ -36,7 +36,10 @@ function localizedPair(key, params) {
 function localizedStored(language, key, params, stored) {
   if (!key) return stored;
   try {
-    return message(language, key, params || undefined);
+    // T1.9GR: values that differ by language (the item name) are stored per language.
+    const byLang = params && params.__byLang;
+    const values = byLang ? byLang[normalizeLanguage(language)] || byLang.en || byLang.no : params;
+    return message(language, key, values || undefined);
   } catch {
     return stored;
   }

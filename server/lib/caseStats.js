@@ -132,19 +132,30 @@ function weeklyKind(stats, report, now = Date.now()) {
 function weeklyTexts(kind, stats, report, now = Date.now()) {
   const titles = {};
   const bodies = {};
+  const titleValues = {};
+  const bodyValues = {};
   const until = Date.parse(report?.visible_until || "");
   const daysLeft = Number.isFinite(until) ? Math.max(1, Math.ceil((until - now) / DAY_MS)) : null;
+  const expiring = kind === "EXPIRING";
+  const count = expiring ? stats.total.views + stats.total.linkOpens + stats.total.nearby : stats.views + stats.linkOpens + stats.nearby;
+  // T1.9GR: «sett 1 gang», not «1 ganger».
+  const titleKey = expiring ? "push.weeklyStatus.expiringTitle" : "push.weeklyStatus.title";
+  const bodyKey = expiring
+    ? (count === 1 ? "push.weeklyStatus.expiringBodyOne" : "push.weeklyStatus.expiringBody")
+    : (count === 1 ? "push.weeklyStatus.bodyOne" : "push.weeklyStatus.body");
   for (const l of SUPPORTED_LANGUAGES) {
     const item = reportItemText(report, l) || message(l, "push.weeklyStatus.itemFallback");
-    if (kind === "EXPIRING") {
-      const seenTotal = stats.total.views + stats.total.linkOpens + stats.total.nearby;
-      titles[l] = message(l, "push.weeklyStatus.expiringTitle", { item, days: daysLeft });
-      bodies[l] = message(l, "push.weeklyStatus.expiringBody", { count: seenTotal });
-    } else {
-      titles[l] = message(l, "push.weeklyStatus.title", { item });
-      bodies[l] = message(l, "push.weeklyStatus.body", { count: stats.views + stats.linkOpens + stats.nearby });
-    }
+    titleValues[l] = expiring ? { item, days: daysLeft } : { item };
+    bodyValues[l] = { count };
+    titles[l] = message(l, titleKey, titleValues[l]);
+    bodies[l] = message(l, bodyKey, bodyValues[l]);
   }
+  // T1.9GR: the key and the values per language ride along, so the list in the app shows the
+  // notice in the app's language and not in the language the phone had when it was sent.
+  Object.defineProperty(titles, "__key", { value: titleKey, enumerable: false });
+  Object.defineProperty(titles, "__params", { value: { __byLang: titleValues }, enumerable: false });
+  Object.defineProperty(bodies, "__key", { value: bodyKey, enumerable: false });
+  Object.defineProperty(bodies, "__params", { value: { __byLang: bodyValues }, enumerable: false });
   return { titles, bodies };
 }
 
