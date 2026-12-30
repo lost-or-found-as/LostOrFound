@@ -38,6 +38,13 @@ async function deleteAccount(userId, { supa, deleteOwnedReport, log = console })
       throw new AccountDeletionError("ACCOUNT_DELETE_FAILED", `report ${r.id}`);
     }
   }
+  // T1.9GV: photos of pets registered in advance. The rows go with the sign-in, the files do not.
+  try {
+    await require("./pets").removeFilesOfUser(supa, userId);
+  } catch (e) {
+    log.error("[account] delete: pet photos failed", e?.message || e);
+    throw new AccountDeletionError("ACCOUNT_DELETE_FAILED", "pet photos");
+  }
   for (const { table, column } of LEFTOVER_ROWS) {
     const del = await supa.from(table).delete().eq(column, userId);
     if (del.error) log.warn(`[account] delete: ${table} cleanup failed`, del.error.message);

@@ -290,6 +290,8 @@ try { const trustRoutes=require("./routes/trust"); app.use("/trust",trustRoutes)
 // T1.9BS: QR tags (owner API) and the public tag pages behind the QR codes.
 try { const tagRoutes=require("./routes/tags"); app.use("/tags",tagRoutes); console.log("[BOOT] Mounted /tags routes"); } catch(e){ console.warn("[BOOT] /tags NOT mounted:",e?.message||e); }
 try { const tagPageRoutes=require("./routes/tagPages"); app.use("/t",tagPageRoutes); console.log("[BOOT] Mounted /t routes"); } catch(e){ console.warn("[BOOT] /t NOT mounted:",e?.message||e); }
+// T1.9GV: «Mine dyr», pets registered in advance (owner only).
+try { const petRoutes=require("./routes/pets"); app.use("/pets",petRoutes); console.log("[BOOT] Mounted /pets routes"); } catch(e){ console.warn("[BOOT] /pets NOT mounted:",e?.message||e); }
 // T1.9BT: Live Activities on the lock screen (off unless LIVE_ACTIVITIES_ENABLED=true).
 try { const liveRoutes=require("./routes/liveActivities"); app.use("/live-activities",liveRoutes); console.log("[BOOT] Mounted /live-activities routes"); } catch(e){ console.warn("[BOOT] /live-activities NOT mounted:",e?.message||e); }
 // T1.9FG: business portal (hidden behind ORG_PORTAL_ENABLED).
@@ -322,6 +324,10 @@ app.listen(PORT, () => {
   const { notifyImageHeld } = require("./lib/adminAlert");
   scheduleImageModeration({ supa: supaAdmin, log: console, notifyHeld: notifyImageHeld });
   console.log(`[BOOT] imageModeration=${moderationEnabled() ? "on" : "off"}`);
+  // T1.9GU: the photos of two animal cases in a match are compared once (a hint for both parties).
+  const { schedulePhotoSimilarity, similarityEnabled } = require("./lib/photoSimilarity");
+  schedulePhotoSimilarity({ supa: supaAdmin, log: console });
+  console.log(`[BOOT] photoSimilarity=${similarityEnabled() ? "on" : "off"}`);
   // T1.9CG: push for new possible matches (every 5 minutes, with the push rules).
   const { scheduleMatchPush } = require("./lib/matchPush");
   const { deliverPush } = require("./lib/userNotify");
