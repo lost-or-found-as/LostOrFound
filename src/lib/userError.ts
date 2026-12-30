@@ -84,6 +84,9 @@ const EXACT: Record<string, TranslationKey> = {
   CLAIM_DETAIL_TOO_LONG: "claim.err.tooLong",
   CLAIM_PENDING: "claim.err.pending",
   NO_PENDING_CLAIM: "claim.err.noPending",
+  // T1.9GV: «Mine dyr»
+  PET_LIMIT: "pets.err.limit",
+  PET_PHOTO_LIMIT: "pets.err.photoLimit",
   // T1.9AE: store purchases
   STORE_NOT_READY: "purchases.storeNotReady",
   STORE_PRODUCT_NOT_FOUND: "purchase.productMissingBody",

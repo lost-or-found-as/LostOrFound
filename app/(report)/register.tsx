@@ -138,7 +138,7 @@ const SECTION_OF: Partial<Record<TranslationKey, Section>> = {
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ type?: string; longAgo?: string; editReportId?: string; camera?: string }>();
+  const params = useLocalSearchParams<{ fromPet?: string; petPhotosMissing?: string; type?: string; longAgo?: string; editReportId?: string; camera?: string }>();
   // T1.9BC: editing an existing case.
   const editId = typeof params.editReportId === "string" && params.editReportId ? params.editReportId : null;
   const isEdit = !!editId;
@@ -846,6 +846,18 @@ export default function RegisterScreen() {
               icon="lock-closed-outline"
               title={t("publicGate.lockedTitle", { date: formatDateTimeCustom(new Date(lockedUntil), language, { day: "numeric", month: "short" }) })}
               body={t("publicGate.lockedBody")}
+              style={s.notice}
+            />
+          )}
+          {/* T1.9GV: filled in from «Mine dyr»; the owner adds when and where. */}
+          {!isEdit && !!params.fromPet && (
+            <InlineNotice
+              tone="info"
+              icon="paw-outline"
+              title={t("pets.filled.title", { name: String(params.fromPet) })}
+              body={t(params.petPhotosMissing === "1" ? "pets.filled.bodyPhotosMissing" : "pets.filled.body")}
+              actionLabel={t("pets.filled.action")}
+              onAction={() => scrollRef.current?.scrollTo({ y: Math.max(0, sectionY.current.when - 12), animated: true })}
               style={s.notice}
             />
           )}
