@@ -33,7 +33,6 @@ ok(/revoke execute on function public\.geo_alert_watch_area_distances\(uuid, uui
 const p = require(path.join(root, "server/lib/geoAlertPricing.js"));
 eq(p.recipientBand(4000, 1500), { kind: "ABOUT", value: 1500, min: 1500, max: null, capped: true }, "capped band");
 eq(p.recipientBand(1200, 1500).capped, undefined, "under the cap is a range");
-eq([p.tierForRadius(3219), p.tierForRadius(3000), p.tierForRadius(4828)], [2, 2, 3], "2 miles costs like 3 km");
 const map = read("app/(report)/map.tsx");
 const ar = read("src/lib/alertRadius.ts");
 ok(/ALERT_CIRCLE_METRIC = \[1000, 2000, 3000, 5000\]/.test(ar) && /ALERT_CIRCLE_IMPERIAL = \[805, 1609, 3219, 4828\]/.test(ar) && /ALERT_CIRCLE_OPTIONS = alertCircleOptions\(IMPERIAL\)/.test(map), "1, 2, 3, 5 km or ½, 1, 2, 3 miles");

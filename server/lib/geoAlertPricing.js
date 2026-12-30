@@ -1,16 +1,17 @@
 "use strict";
 // T1.9T: an area alert is one push to everyone who follows the area, and it stays in
-// "I nærheten" for 7 days. The price depends only on the size of the area:
-//   up to 1 km radius: 149 kr · up to 3 km: 249 kr · larger: 399 kr.
+// "I nærheten" for 7 days. T1.9GX: the price depends on how many people get the push:
+//   under 100: 149 kr · 100-499: 299 kr · 500 or more (at most 1 500): 499 kr.
 // GEO_ALERT_PILOT_FREE=true on the server makes it free during the pilot (no new app needed).
 
 const TIER_PRICES_ORE = Object.freeze({
   1: 14900,
-  2: 24900,
-  3: 39900,
+  2: 29900,
+  3: 49900,
 });
-// T1.9DT: tier 2 reaches 3 220 m so 2 miles (3 219 m) costs the same as 3 km.
-const TIER_MAX_RADIUS_M = Object.freeze({ 1: 1000, 2: 3220 });
+// The limits match the ranges shown before the purchase (RECIPIENT_RANGES), so the range the
+// customer sees always belongs to one price.
+const TIER_MAX_RECIPIENTS = Object.freeze({ 1: 99, 2: 499 });
 const MAX_TIER = 3;
 
 function finite(value, fallback = 0) {
@@ -30,10 +31,21 @@ function radiusOf(input) {
   return Math.sqrt((areaSqKm * 1_000_000) / Math.PI);
 }
 
-function tierForRadius(radiusM) {
-  if (radiusM <= TIER_MAX_RADIUS_M[1] + 0.5) return 1;
-  if (radiusM <= TIER_MAX_RADIUS_M[2] + 0.5) return 2;
+/** The price tier for a number of push recipients. */
+function tierForRecipients(count) {
+  const n = Math.max(0, Math.round(finite(count)));
+  if (n <= TIER_MAX_RECIPIENTS[1]) return 1;
+  if (n <= TIER_MAX_RECIPIENTS[2]) return 2;
   return MAX_TIER;
+}
+
+/**
+ * True when the alert now reaches so many more people that it costs more than the app showed.
+ * The app sends the tier it showed; builds that do not send it are let through.
+ */
+function costsMoreThanShown(quote, shownTier) {
+  const shown = Number(shownTier);
+  return !quote.pilotFree && Number.isInteger(shown) && shown >= 1 && quote.tier > shown;
 }
 
 /**
@@ -66,28 +78,13 @@ function recipientBand(count, cap = null) {
   return { kind: "ABOUT", value: Math.round(n / 10) * 10, min, max };
 }
 
-// T1.9BG: with places (place, route or area, up to three) the tier follows the joined area,
-// with the same limits as the circles: up to 1 km radius (about 3.1 km²) and up to 3 km
-// (about 28.3 km²). One store product per tier, so one purchase covers all places.
-const TIER_MAX_AREA_SQ_KM = Object.freeze({
-  1: (Math.PI * TIER_MAX_RADIUS_M[1] * TIER_MAX_RADIUS_M[1]) / 1_000_000,
-  2: (Math.PI * TIER_MAX_RADIUS_M[2] * TIER_MAX_RADIUS_M[2]) / 1_000_000,
-});
-
-function tierForArea(areaSqKm) {
-  const a = Math.max(0, finite(areaSqKm, 0));
-  if (a <= TIER_MAX_AREA_SQ_KM[1] + 0.0001) return 1;
-  if (a <= TIER_MAX_AREA_SQ_KM[2] + 0.0001) return 2;
-  return MAX_TIER;
-}
-
 function calculateGeoAlertQuote(input, env = process.env) {
   const byPlaces = Array.isArray(input?.places) && input.places.length > 0;
   const radiusM = byPlaces ? null : radiusOf(input);
   const areaSqKm = Math.max(0, finite(input?.areaSqKm, 0));
-  const tier = byPlaces ? tierForArea(areaSqKm) : tierForRadius(radiusM);
   const pilotFree = isPilotFree(env);
   const pushRecipients = Math.max(0, Math.round(finite(input?.estimatedEligibleInstallations ?? input?.pushRecipients)));
+  const tier = tierForRecipients(pushRecipients);
   return {
     productCode: `GEO_ALERT_TIER_${tier}`,
     tier,
@@ -98,7 +95,7 @@ function calculateGeoAlertQuote(input, env = process.env) {
     validForMinutes: 15,
     recipients: recipientBand(pushRecipients, require("./areaAlertCaps").MAX_PUSH_RECIPIENTS),
     priceSnapshot: {
-      version: byPlaces ? 3 : 2,
+      version: 4, // 4: tier by recipients (2 and 3: by size)
       radius_m: byPlaces ? null : Math.round(radiusM),
       ...(byPlaces ? { area_sq_km: Math.round(areaSqKm * 100) / 100, places: input.places.length } : {}),
       tier,
@@ -109,4 +106,4 @@ function calculateGeoAlertQuote(input, env = process.env) {
   };
 }
 
-module.exports = { calculateGeoAlertQuote, recipientBand, isPilotFree, tierForRadius, tierForArea, TIER_PRICES_ORE };
+module.exports = { calculateGeoAlertQuote, recipientBand, isPilotFree, tierForRecipients, costsMoreThanShown, TIER_PRICES_ORE, RECIPIENT_RANGES };

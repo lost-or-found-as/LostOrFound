@@ -270,6 +270,8 @@ function GeoAlertCreateScreen() {
           populationDensityBand: result.preview.populationDensityBand,
           durationHours: DURATION_HOURS,
           reminderCount: REMINDER_COUNT,
+          // T1.9GX: the price shown here; the server refuses to charge more than this.
+          shownTier: result.quote.tier,
         },
       });
       orderCreated = true;
@@ -287,7 +289,8 @@ function GeoAlertCreateScreen() {
         await loadStatus();
         return;
       }
-      setNotice({ info, nothingOrdered: !orderCreated, retry: "activate" });
+      // T1.9GX: the alert now reaches more people and costs more: calculate and show it again.
+      setNotice({ info, nothingOrdered: !orderCreated, retry: isPriceChanged(info) ? "calculate" : "activate" });
     } finally {
       setActivating(false);
     }
@@ -638,6 +641,8 @@ function GeoAlertCreateScreen() {
   );
 }
 
+const isPriceChanged = (info: AreaAlertErrorInfo) => String(info.code || "").toUpperCase().includes("PRICE_CHANGED");
+
 type Translate = (key: TranslationKey, params?: Record<string, string | number | null | undefined>) => string;
 
 function noticeContent(notice: AreaAlertNotice, t: Translate) {
@@ -645,6 +650,8 @@ function noticeContent(notice: AreaAlertNotice, t: Translate) {
   // T1.9BG: the places together are larger than an alert can cover.
   if (String(notice.info.code || "").toUpperCase().includes("ALERT_AREA_TOO_LARGE"))
     return { tone: "info" as const, icon: "resize-outline" as const, title: t("areaAlertCreate.tooLargeTitle"), body: t("areaAlertCreate.tooLargeBody") };
+  if (isPriceChanged(notice.info))
+    return { tone: "info" as const, icon: "people-outline" as const, title: t("areaAlertCreate.priceChangedTitle"), body: t("areaAlertCreate.priceChangedBody") + nothing };
   switch (notice.info.kind) {
     case "network":
       return { tone: "warning" as const, icon: "wifi-outline" as const, title: t("errors.networkTitle"), body: t("errors.networkBody") + nothing };
