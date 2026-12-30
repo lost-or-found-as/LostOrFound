@@ -20,8 +20,13 @@ const cfg = read("fingerprint.config.js");
 ok(cfg.includes('ignorePaths: ["../eas-environment-secrets/**"]'), "secrets folder still left out");
 ok(cfg.includes("sourceSkips: DEFAULT_SOURCE_SKIPS & ~SourceSkips.ExpoConfigVersions"), "version counts");
 
-const { DEFAULT_SOURCE_SKIPS, SourceSkips } = require(path.join(root, "node_modules/expo/fingerprint"));
-const config = require(path.join(root, "fingerprint.config.js"));
-ok((config.sourceSkips & SourceSkips.ExpoConfigVersions) === 0, "versions not skipped");
-ok((config.sourceSkips | SourceSkips.ExpoConfigVersions) === DEFAULT_SOURCE_SKIPS, "everything else as the default");
+// The computed value needs the app packages. The check on GitHub does not install them; the text
+// check above still runs there.
+const expoFingerprint = path.join(root, "node_modules/expo/fingerprint.js");
+if (fs.existsSync(expoFingerprint)) {
+  const { DEFAULT_SOURCE_SKIPS, SourceSkips } = require(expoFingerprint);
+  const config = require(path.join(root, "fingerprint.config.js"));
+  ok((config.sourceSkips & SourceSkips.ExpoConfigVersions) === 0, "versions not skipped");
+  ok((config.sourceSkips | SourceSkips.ExpoConfigVersions) === DEFAULT_SOURCE_SKIPS, "everything else as the default");
+}
 console.log(`T1.9GC OK (${n} checks)`);
