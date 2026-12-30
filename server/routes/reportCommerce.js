@@ -14,7 +14,7 @@ const supaAdmin =
   supaModule;
 const authModule = require("../mw/auth");
 const requireUser = authModule?.requireUser || authModule;
-const { calculateGeoAlertQuote } = require("../lib/geoAlertPricing");
+const { calculateGeoAlertQuote, costsMoreThanShown } = require("../lib/geoAlertPricing");
 const { normalizeAlertPlaces, MAX_TOTAL_AREA_SQ_KM } = require("../lib/alertPlaces");
 const { dispatchAreaAlertCampaign, dispatchAreaVisibilityCampaign } = require("../lib/geoAlertDispatch");
 const {
@@ -579,6 +579,11 @@ router.post("/orders", requireUser, async (req, res) => {
       .eq("client_request_id", clientRequestId)
       .maybeSingle();
     if (existing) return res.json({ order: existing, idempotentReplay: true });
+
+    // T1.9GX: the number of recipients can pass a price limit after the price was shown. Nothing is
+    // ordered then; the app shows the new price first.
+    if (isGeoAlertProduct(productCode) && geoQuote && costsMoreThanShown(geoQuote, req.body?.geoAlert?.shownTier))
+      return res.status(409).json({ error: "PRICE_CHANGED" });
 
     // T1.8E.5H: refuse a new area-alert order while one is live or the limit is reached.
     if (isGeoAlertProduct(productCode)) {

@@ -20,13 +20,12 @@ const eq = (a, b, label) => {
 
 // 1. Pricing.
 const p = require(path.join(root, "server", "lib", "geoAlertPricing.js"));
-eq(p.TIER_PRICES_ORE, { 1: 14900, 2: 24900, 3: 39900 }, "three push prices");
-eq([250, 1000, 1500, 3000, 5000, 50000].map(p.tierForRadius), [1, 1, 2, 2, 3, 3], "size decides the tier");
+eq(p.TIER_PRICES_ORE, { 1: 14900, 2: 29900, 3: 49900 }, "three push prices (T1.9GX)");
 const q = p.calculateGeoAlertQuote({ radiusM: 1500, estimatedEligibleInstallations: 37 }, {});
-eq([q.productCode, q.amountOre, q.pilotFree, q.recipients], ["GEO_ALERT_TIER_2", 24900, false, { kind: "ABOUT", value: 40, min: 10, max: 50 }], "normal quote");
+eq([q.productCode, q.amountOre, q.pilotFree, q.recipients], ["GEO_ALERT_TIER_1", 14900, false, { kind: "ABOUT", value: 40, min: 10, max: 50 }], "normal quote");
 const pilot = p.calculateGeoAlertQuote({ radiusM: 500, estimatedEligibleInstallations: 3 }, { GEO_ALERT_PILOT_FREE: "true" });
 eq([pilot.amountOre, pilot.listPriceOre, pilot.pilotFree, pilot.recipients.kind], [0, 14900, true, "FEW"], "free during the pilot");
-eq(p.calculateGeoAlertQuote({ areaSqKm: Math.PI * 9 }, {}).tier, 2, "radius from area");
+eq(p.calculateGeoAlertQuote({ areaSqKm: Math.PI * 9 }, {}).priceSnapshot.radius_m, 3000, "radius from area");
 eq([p.recipientBand(0).kind, p.recipientBand(9).kind, p.recipientBand(14).value], ["NONE", "FEW", 10], "recipient band");
 ok(!/eligibleUsers|eligibleInstallations: Number/.test(read("server/routes/geoAlertPreview.js")), "exact counts never sent to the app");
 
@@ -65,7 +64,7 @@ ok(/if \(row\?\.pilot_free\) return 0;/.test(read("src/lib/reportLifecycle.ts"))
 // 4. Catalog.
 const sql = read("supabase/migrations/20261102100000_t1_9t_prices_and_area_alert_rules.sql");
 const prices = Object.fromEntries([...sql.matchAll(/\('([A-Z0-9_]+)', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]));
-for (const [tier, price] of Object.entries(p.TIER_PRICES_ORE)) eq(prices[`GEO_ALERT_TIER_${tier}`], price, `catalog tier ${tier}`);
+// T1.9GX: the area alert was priced anew later; test-t1-9gx.js checks the catalog prices.
 eq([prices.LONG_TERM_WATCH_1Y, prices.LONG_TERM_WATCH_2Y, prices.LONG_TERM_WATCH_3Y], [19900, 34900, 44900], "historic case prices");
 eq([prices.LONG_TERM_WATCH_1Y_C2, prices.LONG_TERM_WATCH_3Y_C1], [9900, 39900], "credit variants");
 ok(/set base_price_ore = 4900, active = true where code = 'REPORT_REACTIVATION'/.test(sql), "extension 49 kr");

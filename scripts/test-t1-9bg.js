@@ -32,11 +32,10 @@ eq(places.placesCenter(cleaned), pt(59.9, 10.7), "center is the first point");
 
 // 2. Price by joined area, same limits as the circles.
 const p = require(path.join(root, "server/lib/geoAlertPricing.js"));
-// T1.9DT: tier 2 reaches 3 220 m radius (about 32.6 km²), so 2 miles costs like 3 km.
-eq([1, 3.1, 3.2, 28, 32.5, 33, 300].map(p.tierForArea), [1, 1, 2, 2, 2, 3, 3], "tier by area");
+// T1.9GX: the number of recipients decides the price (test-t1-9gx.js).
 const q = p.calculateGeoAlertQuote({ places: cleaned, areaSqKm: 9.4, estimatedEligibleInstallations: 37 }, {});
-eq([q.productCode, q.priceSnapshot.version, q.priceSnapshot.places, q.priceSnapshot.radius_m], ["GEO_ALERT_TIER_2", 3, 3, null], "places quote");
-eq(p.calculateGeoAlertQuote({ radiusM: 1500, estimatedEligibleInstallations: 5 }, {}).productCode, "GEO_ALERT_TIER_2", "radius quote unchanged");
+eq([q.productCode, q.priceSnapshot.version, q.priceSnapshot.places, q.priceSnapshot.radius_m], ["GEO_ALERT_TIER_1", 4, 3, null], "places quote");
+eq(p.calculateGeoAlertQuote({ radiusM: 1500, estimatedEligibleInstallations: 5 }, {}).productCode, "GEO_ALERT_TIER_1", "radius quote priced the same way");
 
 // 3. Migration.
 const sql = read("supabase/migrations/20261121100000_t1_9bg_area_alert_places.sql");

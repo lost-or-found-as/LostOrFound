@@ -28,7 +28,7 @@ const en = read("src/i18n/locales/en.ts");
 for (const k of ["areaAlertCreate.info.body", "areaVisibility.info.body", "register.reward.infoBody", "register.custody.infoBody", "notifications.info.body", "pushSettings.info.body"]) {
   ok(no.includes(`"${k}":`) && en.includes(`"${k}":`), `text ${k} in both languages`);
 }
-ok(/høyst to ganger/.test(no) && /avhenger av hvor stort området er/.test(no), "area alert text matches the rules (two per case, price by size)");
+ok(/høyst to ganger/.test(no) && /avhenger av hvor mange som får varselet/.test(no), "area alert text matches the rules (two per case, price by recipients)");
 ok(/ser eieren stedet først når dere har bekreftet treffet/.test(no), "hand-in place only after confirmation");
 
 console.log(`T1.9BA OK (${n} checks)`);

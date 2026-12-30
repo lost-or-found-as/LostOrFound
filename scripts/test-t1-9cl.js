@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const root = path.join(__dirname, "..");
-const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8").replace(/\r\n/g, "\n");
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 
