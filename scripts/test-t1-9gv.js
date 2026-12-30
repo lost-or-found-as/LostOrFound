@@ -73,10 +73,37 @@ stub("server/mw/auth.js", { requireUser: (req, res, next) => {
 } });
 
 const lib = require("../server/lib/pets");
-const express = require(path.join(root, "server/node_modules/express"));
-const app = express();
-app.use(express.json());
-app.use("/pets", require("../server/routes/pets"));
+// A minimal router in place of express: the check on GitHub has no server packages installed.
+const routes = [];
+const router = {};
+for (const m of ["get", "post", "patch", "delete"]) router[m] = (pattern, ...handlers) => { routes.push({ method: m.toUpperCase(), parts: pattern.split("/").filter(Boolean), handlers }); };
+const Module = require("module");
+const realLoad = Module._load;
+Module._load = function load(request, ...rest) {
+  return request === "express" ? { Router: () => router } : realLoad.call(this, request, ...rest);
+};
+require("../server/routes/pets");
+Module._load = realLoad;
+
+/** Runs the matching route with its middleware and returns { status, body }. */
+async function dispatch(method, url, headers, body) {
+  const parts = url.split("/").filter(Boolean);
+  const route = routes.find((r) => r.method === method && r.parts.length === parts.length && r.parts.every((x, i) => x.startsWith(":") || x === parts[i]));
+  assert(route, `route ${method} ${url}`);
+  const params = {};
+  route.parts.forEach((x, i) => { if (x.startsWith(":")) params[x.slice(1)] = parts[i]; });
+  const req = { params, body: body || {}, header: (name) => headers[name.toLowerCase()] };
+  let out = null;
+  let status = 200;
+  const res = { status(c) { status = c; return res; }, json(b) { out = { status, body: JSON.parse(JSON.stringify(b)) }; return res; } };
+  for (const handler of route.handlers) {
+    let next = false;
+    await handler(req, res, () => { next = true; });
+    if (!next) break;
+  }
+  assert(out, `answer ${method} ${url}`);
+  return out;
+}
 
 // A JPEG with an EXIF segment, and one without.
 const exif = Buffer.concat([Buffer.from([0xff, 0xe1, 0x00, 0x0a]), Buffer.from("Exif\0\0GP")]);
@@ -96,14 +123,7 @@ const jpegWithExif = Buffer.concat([Buffer.from([0xff, 0xd8]), exif, body]);
   eq(code(() => lib.normalizePetInput({ name: "A", species: "CAT", description: "x".repeat(501) })), "INVALID_PET_DESCRIPTION", "too long is refused, not cut");
   eq(code(() => lib.normalizePetInput({ name: "A", species: "CAT", chip_number: "12" })), "INVALID_IDENTIFIER", "chip like on a case");
 
-  const server = app.listen(0, "127.0.0.1");
-  await new Promise((r) => server.once("listening", r));
-  const call = async (method, url, { user = "u1", json } = {}) => {
-    const r = await fetch(`http://127.0.0.1:${server.address().port}/pets${url}`, {
-      method, headers: { "content-type": "application/json", ...(user ? { "x-user": user } : {}) }, body: json ? JSON.stringify(json) : undefined,
-    });
-    return { status: r.status, body: await r.json() };
-  };
+  const call = (method, url, { user = "u1", json } = {}) => dispatch(method, url, user ? { "x-user": user } : {}, json);
   const quiet = console.error;
   console.error = () => {};
   try {
@@ -178,7 +198,6 @@ const jpegWithExif = Buffer.concat([Buffer.from([0xff, 0xd8]), exif, body]);
     eq(order, [0], "no pet files left when the sign-in goes");
   } finally {
     console.error = quiet;
-    server.close();
   }
 
   // Data export
