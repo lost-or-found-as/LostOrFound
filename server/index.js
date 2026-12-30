@@ -290,6 +290,8 @@ try { const trustRoutes=require("./routes/trust"); app.use("/trust",trustRoutes)
 // T1.9BS: QR tags (owner API) and the public tag pages behind the QR codes.
 try { const tagRoutes=require("./routes/tags"); app.use("/tags",tagRoutes); console.log("[BOOT] Mounted /tags routes"); } catch(e){ console.warn("[BOOT] /tags NOT mounted:",e?.message||e); }
 try { const tagPageRoutes=require("./routes/tagPages"); app.use("/t",tagPageRoutes); console.log("[BOOT] Mounted /t routes"); } catch(e){ console.warn("[BOOT] /t NOT mounted:",e?.message||e); }
+// T1.9GV: «Mine dyr», pets registered in advance (owner only).
+try { const petRoutes=require("./routes/pets"); app.use("/pets",petRoutes); console.log("[BOOT] Mounted /pets routes"); } catch(e){ console.warn("[BOOT] /pets NOT mounted:",e?.message||e); }
 // T1.9BT: Live Activities on the lock screen (off unless LIVE_ACTIVITIES_ENABLED=true).
 try { const liveRoutes=require("./routes/liveActivities"); app.use("/live-activities",liveRoutes); console.log("[BOOT] Mounted /live-activities routes"); } catch(e){ console.warn("[BOOT] /live-activities NOT mounted:",e?.message||e); }
 // T1.9FG: business portal (hidden behind ORG_PORTAL_ENABLED).

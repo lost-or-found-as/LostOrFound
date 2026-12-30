@@ -1872,7 +1872,7 @@ export const en = {
   "matchDetail.compare.photos": "Photos",
   "matchDetail.compare.photosHigh": "Look very alike",
   "matchDetail.compare.photosSome": "Look somewhat alike",
-  "matchDetail.compare.photosLow": "Look little alike",
+  "matchDetail.compare.photosLow": "Don't look alike",
   "matchDetail.compare.photosAi": "AI",
   "matchDetail.compare.photosHint": "Only a hint. Look at the photos yourself.",
   "feedback.title": "Give feedback",

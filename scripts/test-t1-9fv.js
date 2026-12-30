@@ -19,7 +19,7 @@ for (const [name, s] of [["no", no], ["en", en]]) {
   ok(s.includes("<tr><td>Resend</td>"), `${name}: Resend is a processor`);
   // T1.9GL: v12 (28 December 2026) keeps everything v11 added.
   // T1.9GU: v13 (29 December 2026) adds the pet photo comparison.
-  ok(/2[789]\. desember 2026|2[789] December 2026/.test(s), `${name}: dated 27-29 December 2026`);
+  ok(/(2[789]|30)\. desember 2026|(2[789]|30) December 2026/.test(s), `${name}: dated 27-30 December 2026`);
   const heads = [...s.matchAll(/<h2>(\d+)\. /g)].map((m) => Number(m[1]));
   ok(heads.join(",") === "1,2,3,4,5,6,7,8,9,10,11", `${name}: sections 1-11 in order`);
 }

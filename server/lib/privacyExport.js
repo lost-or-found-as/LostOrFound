@@ -36,6 +36,8 @@ const USER_TABLES = Object.freeze([
   // T1.9BS: the user's QR tags and the conversations finders started (no finder token or visitor key).
   ["item_tags", "owner_id", []],
   ["tag_threads", "owner_id", ["finder_token_hash", "visitor_key"]],
+  // T1.9GV: pets registered in advance.
+  ["pets", "user_id", []],
   // T1.9BT: Live Activities the user started (without the device token).
   ["live_activity_tokens", "user_id", ["push_token"]],
   // T1.9BV: that Apple sign-in can be revoked (not the token itself).
@@ -99,6 +101,14 @@ async function buildPrivacyExport(supa, account, now = new Date()) {
     const r = await readTable(supa, table, column, reportIds, omit);
     out.tables[table] = r.rows;
     if (r.error) out.problems.push({ table, error: r.error });
+  }
+  // T1.9GV: photos of the user's pets.
+  const petIds = (out.tables.pets || []).map((p) => p.id).filter(Boolean);
+  out.tables.pet_photos = [];
+  if (petIds.length) {
+    const r = await readTable(supa, "pet_photos", "pet_id", petIds, []);
+    out.tables.pet_photos = r.rows;
+    if (r.error) out.problems.push({ table: "pet_photos", error: r.error });
   }
   // T1.9BS: messages in the user's tag conversations.
   const threadIds = (out.tables.tag_threads || []).map((t) => t.id).filter(Boolean);

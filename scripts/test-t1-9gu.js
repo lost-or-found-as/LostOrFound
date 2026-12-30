@@ -113,8 +113,8 @@ const row = (extra = {}) => ({ id: "m1", photo_similarity: null, photo_similarit
   // Privacy policy
   const pno = read("server/legal/privacy.no.html");
   const pen = read("server/legal/privacy.en.html");
-  ok(pno.includes("Sist oppdatert 29. desember 2026") && pno.includes("<li>Sammenligning av dyrebilder:"), "no: privacy");
-  ok(pen.includes("Last updated 29 December 2026") && pen.includes("<li>Comparing pet photos:"), "en: privacy");
+  ok(/Sist oppdatert (29|30)\. desember 2026/.test(pno) && pno.includes("<li>Sammenligning av dyrebilder:"), "no: privacy");
+  ok(/Last updated (29|30) December 2026/.test(pen) && pen.includes("<li>Comparing pet photos:"), "en: privacy");
   ok(pno.includes("sammenligning av dyrebilder og automatisk kontroll") && pen.includes("comparing pet photos and automatic checks"), "processor row");
 
   console.log(`T1.9GU OK (${n} checks)`);
