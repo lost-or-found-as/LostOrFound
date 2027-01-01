@@ -32,7 +32,7 @@ n++;
 ok(lt.isLongTermProduct("LONG_TERM_WATCH_2Y_C1") && !lt.isLongTermProduct("LONG_TERM_WATCH_ANNUAL"), "per-year products only");
 eq(lt.yearsOfProduct("LONG_TERM_WATCH_3Y_C1"), 3, "years from code");
 
-const paid = (extra = {}) => ({ product_code: "REPORT_REACTIVATION", status: "ACTIVE", paid_at: iso(-DAY), ...extra });
+const paid = (extra = {}) => ({ product_code: "REPORT_REACTIVATION", status: "ACTIVE", amount_ore: 4900, paid_at: iso(-DAY), ...extra });
 eq(lt.extensionCredits([paid(), paid({ status: "SUPERSEDED" })], false), 2, "two paid extensions");
 eq(lt.extensionCredits([paid(), paid({ refunded_at: iso(0) }), paid({ paid_at: null })], false), 1, "refunded and unpaid do not count");
 eq(lt.extensionCredits([paid(), paid(), paid()], false), 2, "at most two credits");

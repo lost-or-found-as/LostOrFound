@@ -54,7 +54,7 @@ function isLiveWatch(watch, now = Date.now()) {
   return !Number.isFinite(end) || end > now;
 }
 
-/** Paid, not refunded 30-day extensions of a case. */
+/** Activated, not refunded 30-day extensions of a case, free pilot ones included (limit of two). */
 function paidExtensionCount(orders) {
   return (orders || []).filter(
     (o) =>
@@ -89,13 +89,18 @@ function lostExtensionEnd(report, now = Date.now()) {
   return new Date(base + LOST_EXTENSION_DAYS * DAY_MS).toISOString();
 }
 
+/** T1.9GZ: whether money was paid for an order. Free pilot orders are activated with amount 0. */
+function orderCostMoney(order) {
+  return Number(order?.amount_ore || 0) > 0;
+}
+
 /**
- * Paid extensions that still count as credit. Credit is given once: not when the case has
+ * Paid extensions that still count as credit. T1.9GZ: free pilot extensions give no credit. Credit is given once: not when the case has
  * already had a historic period (the earlier purchase used it).
  */
 function extensionCredits(orders, hadLongTermBefore) {
   if (hadLongTermBefore) return 0;
-  return Math.min(MAX_EXTENSION_CREDITS, paidExtensionCount(orders));
+  return Math.min(MAX_EXTENSION_CREDITS, paidExtensionCount((orders || []).filter(orderCostMoney)));
 }
 
 /** Whether a historic period can be bought for this case, and whether it renews a live one. */
