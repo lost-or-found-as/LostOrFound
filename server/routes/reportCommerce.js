@@ -150,7 +150,7 @@ async function loadLongTermContext(reportId, userId) {
       .maybeSingle(),
     supaAdmin
       .from("report_orders")
-      .select("product_code, status, paid_at, refunded_at")
+      .select("product_code, status, amount_ore, paid_at, refunded_at")
       .eq("report_id", reportId)
       .eq("user_id", userId),
   ]);
