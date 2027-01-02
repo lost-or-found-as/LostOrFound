@@ -71,7 +71,7 @@ refuses({ backup: undefined }, "BACKUP_REQUIRED");
 ok(lc.checkOptions({ ...good, backup: undefined, confirm: false }, NOW), "a dry run needs no backup");
 
 // 5. A run against a small imitation of the database.
-function fakeDb({ orders = [], created = "2027-01-15T12:00:00Z", failOn = null, files = {} } = {}) {
+function fakeDb({ orders = [], created = "2027-01-15T12:00:00Z", failOn = null, status = 403, files = {} } = {}) {
   const rows = {};
   for (const t of all) rows[t] = [{ id: `${t}-1` }, { id: `${t}-2` }];
   rows.reports = rows.reports.map((r) => ({ ...r, created_at: created }));
@@ -79,16 +79,17 @@ function fakeDb({ orders = [], created = "2027-01-15T12:00:00Z", failOn = null, 
   const store = new Set(["reports/a/1.jpg", "reports/a/2.jpg", "reports/b/3.jpg", "pets/p/4.jpg"]);
   const calls = { deletes: [], removed: [] };
   const from = (t) => {
-    const q = { mode: "select", head: false, gte: null, range: null };
+    const q = { mode: "select", gte: null, range: null };
     const api = {
-      select(_c, o = {}) { q.head = !!o.head; return api; },
+      select(_c, o = {}) { assert.ok(!o.head, "no HEAD requests"); q.counted = o.count === "exact"; return api; },
       delete() { q.mode = "delete"; return api; },
       not() { q.filtered = true; return api; },
       order() { return api; },
+      limit(k) { q.range = [0, k - 1]; return api; },
       gte(_c, v) { q.gte = v; return api; },
       range(a, b) { q.range = [a, b]; return api; },
       then(done) {
-        if (t === failOn) return done({ count: null, data: null, error: { message: "boom" } });
+        if (t === failOn) return done({ count: null, data: null, error: { message: "boom" }, status });
         if (q.mode === "delete") {
           assert.ok(q.filtered, "a delete has a filter");
           const count = rows[t].length;
@@ -98,8 +99,7 @@ function fakeDb({ orders = [], created = "2027-01-15T12:00:00Z", failOn = null, 
         }
         let list = rows[t];
         if (q.gte) list = list.filter((r) => r.created_at >= q.gte);
-        if (q.head) return done({ count: list.length, data: null, error: null });
-        return done({ data: list.slice(q.range[0], q.range[1] + 1), error: null });
+        return done({ count: q.counted ? list.length : null, data: list.slice(q.range[0], q.range[1] + 1), error: null, status: 200 });
       },
     };
     return api;
@@ -144,7 +144,8 @@ const run = { bucket: "report-images", before: "2027-02-01T12:00:00Z", log: { lo
   };
   await stops({ orders: [{ id: "o1", ...order({}) }] }, /REAL_PURCHASES/);
   await stops({ created: "2027-02-01T12:00:01Z" }, /CASES_AFTER_LIMIT/);
-  await stops({ failOn: "profiles" }, /COUNT_FAILED/);
+  await stops({ failOn: "profiles" }, /COUNT_FAILED: profiles: 403 \| boom/);
+  await stops({ failOn: "notifications", status: 401 }, /KEY_REJECTED/);
 
   // Files that could not be removed are found again by the next run.
   const half = fakeDb({ files: { fail: true } });
