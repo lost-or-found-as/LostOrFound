@@ -118,13 +118,17 @@ function checkOptions({ url, ref, before, backup, confirm }, now = Date.now()) {
   return { ref: actual, before: new Date(limit).toISOString() };
 }
 
-async function countRows(supa, table, column) {
-  const { count, error } = await supa.from(table).select(column, { count: "exact", head: true });
-  if (error) throw new CleanupError("COUNT_FAILED", `${table}: ${error.message || "no message"}`);
+// Not a HEAD request: its answer has no body, so the reason for an error would be lost.
+async function exactCount(query, label) {
+  const { count, error, status } = await query.limit(1);
+  if (status === 401) throw new CleanupError("KEY_REJECTED", "the key does not belong to this project, or is switched off");
+  if (error) throw new CleanupError("COUNT_FAILED", `${label}: ${[status, error.code, error.message, error.hint].filter(Boolean).join(" | ") || "no message"}`);
   // A missing count must never pass for an empty table.
-  if (!Number.isInteger(count)) throw new CleanupError("COUNT_FAILED", `${table}: no count`);
+  if (!Number.isInteger(count)) throw new CleanupError("COUNT_FAILED", `${label}: no count`);
   return count;
 }
+
+const countRows = (supa, table, column) => exactCount(supa.from(table).select(column, { count: "exact" }), table);
 
 async function allRows(supa, table, columns) {
   const rows = [];
@@ -161,11 +165,10 @@ async function inspect(supa, { bucket, before }) {
   const orders = await allRows(supa, "report_orders", "id,amount_ore,provider,provider_transaction_id,paid_at,refunded_at,price_snapshot");
   const realPurchases = orders.filter(isRealPurchase).map((o) => o.id);
 
-  const newer = await supa.from("reports").select("id", { count: "exact", head: true }).gte("created_at", before);
-  if (newer.error || !Number.isInteger(newer.count)) throw new CleanupError("COUNT_FAILED", "reports newer than --before");
+  const newerReports = await exactCount(supa.from("reports").select("id", { count: "exact" }).gte("created_at", before), "reports after --before");
 
   const files = await listFiles(supa.storage.from(bucket), REPORT_FOLDER);
-  return { remove, keep, realPurchases, newerReports: newer.count, files };
+  return { remove, keep, realPurchases, newerReports, files };
 }
 
 /** Why a real run must not start, as codes. Empty when it may. */
